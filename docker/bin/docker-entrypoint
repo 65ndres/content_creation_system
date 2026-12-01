@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Prepares persistent state under /data, syncs gems with the (possibly
+# bind-mounted) Gemfile.locks, then hands over to supervisord.
+set -euo pipefail
+
+PGDATA=/data/postgres
+: "${POSTGRES_USER:=postgres}"
+: "${POSTGRES_PASSWORD:=postgres}"
+
+mkdir -p "$PGDATA" /data/redis /var/run/postgresql
+chown -R postgres:postgres "$PGDATA" /var/run/postgresql
+chown -R redis:redis /data/redis
+chmod 700 "$PGDATA"
+
+# First start: create the cluster. Rails' db:prepare creates the databases.
+if [ ! -s "$PGDATA/PG_VERSION" ]; then
+  echo "docker-entrypoint: initializing postgres in $PGDATA"
+  pwfile="$(mktemp)"
+  printf '%s\n' "$POSTGRES_PASSWORD" > "$pwfile"
+  chown postgres "$pwfile"
+  runuser -u postgres -- "$PG_BIN/initdb" -D "$PGDATA" -U "$POSTGRES_USER" \
+    --pwfile="$pwfile" --encoding=UTF8 --auth-local=trust --auth-host=scram-sha-256
+  rm -f "$pwfile"
+  # Reachable from the host only if docker-compose.yml publishes the port.
+  echo "listen_addresses = '*'" >> "$PGDATA/postgresql.conf"
+  echo "host all all 0.0.0.0/0 scram-sha-256" >> "$PGDATA/pg_hba.conf"
+fi
+
+# Left over from a previous run of this container.
+rm -f /tmp/ccs.db-ready
+
+# The source folders are usually bind-mounted from the host, so a Gemfile.lock
+# may have moved on since the image was built.
+app-env ccs bash -c 'bundle check >/dev/null || bundle install --jobs 4'
+app-env ve  bash -c 'bundle check >/dev/null || bundle install --jobs 4'
+
+exec "$@"

@@ -1,0 +1,39 @@
+#!/usr/bin/env bash
+# Run a command inside one app's environment: its folder, its Ruby, its gems,
+# its port and its database name.
+#
+#   app-env ccs bin/rails console     # content_creation_system (Ruby 3.4)
+#   app-env ve  bin/rails console     # video_editor            (Ruby 3.2)
+set -euo pipefail
+
+app="${1:?usage: app-env <ccs|ve> <command...>}"
+shift
+
+case "$app" in
+  ccs|content|content_creation_system)
+    cd "$APPS_ROOT/content_creation_system"
+    export PORT="${CCS_PORT:-3000}"
+    export POSTGRES_DB="${CCS_POSTGRES_DB:-reel_generator_development}"
+    ;;
+  ve|video|video_editor)
+    cd "$APPS_ROOT/video_editor"
+    # The base image's GEM_HOME and PATH point at the Ruby 3.4 install.
+    export GEM_HOME="$VE_GEM_HOME"
+    export BUNDLE_APP_CONFIG="$VE_GEM_HOME"
+    export PATH="$VE_GEM_HOME/bin:$VE_RUBY/bin:$PATH"
+    # content_creation_system calls video_editor on localhost:3003.
+    export PORT="${VE_PORT:-3003}"
+    export POSTGRES_DB="${VE_POSTGRES_DB:-video_editor_development}"
+    ;;
+  *)
+    echo "app-env: unknown app '$app' (use ccs or ve)" >&2
+    exit 64
+    ;;
+esac
+
+export BUNDLE_GEMFILE="$PWD/Gemfile"
+
+if [ "$#" -eq 0 ]; then
+  exec bash
+fi
+exec "$@"

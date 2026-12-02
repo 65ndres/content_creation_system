@@ -41,23 +41,36 @@
 
 <% if @stories.empty? %>
   <section class="empty">
-    <p>No stories yet.</p>
-    <p class="muted">Create a source and a story type, then open New story.</p>
+    <p>Start your first story</p>
+    <p class="muted">Pick a source and a story type, and the studio writes, illustrates, narrates, and edits the video. <%= link_to "Create a story", new_story_path %></p>
   </section>
 <% else %>
-  <ul class="story-list">
+  <ul class="story-grid">
     <% @stories.each do |story| %>
+      <% poster = story_poster_url(story) %>
+      <% final_video = story_final_video_url(story) %>
+      <% type = story.story_type %>
       <li>
-        <%= link_to story_path(story), class: "story-row" do %>
-          <span class="story-id">#<%= story.id %></span>
-          <span class="story-body">
-            <strong><%= story.story_type&.name.presence || "Untitled" %></strong>
-            <span class="muted"><%= truncate(story.text.to_s.presence || story.source&.text.to_s, length: 120) %></span>
+        <%= link_to story_path(story), class: "story-card" do %>
+          <span class="story-poster"<% if type&.output_width.to_i.positive? && type&.output_height.to_i.positive? %> style="aspect-ratio: <%= type.output_width %> / <%= type.output_height %>"<% end %>>
+            <% if poster %>
+              <img src="<%= poster %>" alt="" loading="lazy" decoding="async">
+            <% else %>
+              <span class="story-poster-empty"><%= type&.name.presence || "Untitled" %></span>
+            <% end %>
+            <% if final_video %>
+              <video src="<%= final_video %>" muted playsinline loop preload="none" data-hover-play aria-hidden="true"></video>
+            <% end %>
+            <span class="story-id">#<%= story.id %></span>
+            <span class="pill <%= story_status_tone(story) %>"><%= story_status(story) %></span>
           </span>
-          <span class="meta">
-            <span class="pill"><%= story_status(story) %></span>
-            <span class="muted"><%= story.scenes.size %> scenes</span>
-            <time datetime="<%= story.created_at.iso8601 %>"><%= story.created_at.strftime("%b %-d, %Y") %></time>
+          <span class="story-card-body">
+            <strong class="story-card-title"><%= story_hook(story) %></strong>
+            <span class="story-card-meta"><%= type&.name.presence || "Untitled" %></span>
+            <span class="story-card-meta">
+              <%= pluralize(story.scenes.size, "scene") %> ·
+              <time datetime="<%= story.created_at.iso8601 %>"><%= story.created_at.strftime("%b %-d, %Y") %></time>
+            </span>
           </span>
         <% end %>
       </li>

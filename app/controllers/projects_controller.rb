@@ -51,6 +51,7 @@ class ProjectsController < ActionController::Base
     # Not :project: that name is taken by the slug in the URL (/projects/:project/settings).
     params.require(:settings).permit(
       :name,
+      :accent_color,
       :default_story_type_id,
       :default_image_generation_model,
       :default_video_generation_model,

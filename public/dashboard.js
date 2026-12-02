@@ -154,3 +154,28 @@
   document.querySelectorAll("[data-composer]").forEach(initComposer);
   initScenesToggle();
 })();
+
+// Story cards: play the finished video, muted, while the pointer or focus is on the card.
+// preload="none" keeps the Stories page from fetching every video up front.
+(() => {
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduceMotion) return;
+
+  document.querySelectorAll("[data-hover-play]").forEach((video) => {
+    const card = video.closest(".story-card");
+    if (!card) return;
+
+    const start = () => {
+      video.play().then(() => video.classList.add("is-playing")).catch(() => {});
+    };
+    const stop = () => {
+      video.classList.remove("is-playing");
+      video.pause();
+    };
+
+    card.addEventListener("mouseenter", start);
+    card.addEventListener("focus", start);
+    card.addEventListener("mouseleave", stop);
+    card.addEventListener("blur", stop);
+  });
+})();

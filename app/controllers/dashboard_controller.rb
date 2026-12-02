@@ -2,7 +2,8 @@ class DashboardController < ActionController::Base
   include ProjectScoped
 
   layout "dashboard"
-  helper_method :scene_audio_url, :scene_video_url, :scene_merged_video_url, :story_final_video_url, :story_status
+  helper_method :scene_audio_url, :scene_video_url, :scene_merged_video_url, :story_final_video_url, :story_status,
+                :story_status_tone, :story_poster_url, :story_hook
 
   def index
     stories  = @project.stories
@@ -151,6 +152,34 @@ class DashboardController < ActionController::Base
     return if url.blank?
 
     url.match?(/\Ahttps?:\/\//i) ? url : yield
+  end
+
+  # Pill style for story_status: gold when there's a video, red on failure,
+  # a pulsing dot while the pipeline runs, dashed when nothing is happening.
+  def story_status_tone(story)
+    case story_status(story)
+    when "Final video" then "pill-ready"
+    when "Failed" then "pill-failed"
+    when "Cancelled", "Draft" then "pill-quiet"
+    when /\AQueued/ then ""
+    else "pill-progress"
+    end
+  end
+
+  # The story's opening line, without [SCENE: …] directions, for the card title.
+  # Falls back to the source text, then the story type name.
+  def story_hook(story)
+    text = (story.text.presence || story.source&.text).to_s.gsub(/\[[^\]]*\]/, " ").squish
+    first = text[/\A.+?[.!?](?=\s|\z)/] || text
+    first.presence&.truncate(110, separator: " ") || story.story_type&.name.presence || "Untitled"
+  end
+
+  # The card image: the first scene's first still, else the character seed.
+  # Scenes come preloaded on the Stories page, so this runs no queries there.
+  def story_poster_url(story)
+    first_scene = story.scenes.min_by(&:id)
+    still = Array(first_scene&.images_data).filter_map { |image| image["static_url"].presence }.first
+    still || story.character_seed_image_url.presence
   end
 
   def story_status(story)

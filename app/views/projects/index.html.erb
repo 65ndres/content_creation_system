@@ -13,7 +13,7 @@
       <li>
         <%= link_to stories_path(project: project), class: "story-row" do %>
           <span class="story-body">
-            <strong><%= project.name %></strong>
+            <strong><span class="project-dot" style="--dot: <%= project.accent %>" aria-hidden="true"></span><%= project.name %></strong>
             <span class="muted">
               <%= pluralize(project.stories.count, "story") %> ·
               <%= pluralize(project.story_types.count, "story type") %> ·

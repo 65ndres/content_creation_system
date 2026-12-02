@@ -1,0 +1,138 @@
+<% content_for :title, "Approvals" %>
+
+<header class="page-head">
+  <div>
+    <p class="kicker"><%= current_project.name %></p>
+    <h1>Approvals</h1>
+  </div>
+</header>
+
+<% if @accounts.empty? %>
+  <section class="empty">
+    <p>Link where this project posts</p>
+    <p class="muted">Connect a Facebook Page and its Instagram account in <%= link_to "Settings", project_settings_path %>. Finished videos then wait here for your approval.</p>
+  </section>
+<% end %>
+
+<section aria-labelledby="pending-title">
+  <h2 class="section-title" id="pending-title">Waiting for approval<% if @pending.any? %> · <%= @pending.size %><% end %></h2>
+
+  <% if @pending.empty? %>
+    <p class="muted approvals-empty">Nothing to approve. New final videos show up here, or send any finished story from its page.</p>
+  <% else %>
+    <ul class="approval-list">
+      <% @pending.each do |post| %>
+        <% story = post.story %>
+        <li class="approval-card" id="post-<%= post.id %>">
+          <div class="approval-media">
+            <% if (src = story_video_src(story)) %>
+              <video controls preload="metadata" playsinline src="<%= src %>"<% if (poster = story_poster_url(story)) %> poster="<%= poster %>"<% end %>></video>
+            <% else %>
+              <div class="placeholder">No final video</div>
+            <% end %>
+          </div>
+
+          <%= form_with url: approve_post_path(post), method: :post, local: true, class: "approval-form" do %>
+            <p class="approval-story">
+              <%= link_to "Story ##{story.id}", story_path(story) %>
+              <span class="muted">· <%= story.story_type&.name %></span>
+            </p>
+
+            <label class="field-label" for="caption-<%= post.id %>">Caption</label>
+            <textarea id="caption-<%= post.id %>" name="caption" class="box caption-box" rows="7"
+                      placeholder="<%= post.caption_error.present? ? 'Write the caption here.' : 'Writing a caption…' %>"><%= post.caption %></textarea>
+            <% if post.caption_error.present? %>
+              <p class="is-error field-help">The caption couldn't be drafted: <%= post.caption_error %></p>
+            <% end %>
+
+            <fieldset class="approval-accounts">
+              <legend class="field-label">Post to</legend>
+              <% if @accounts.empty? %>
+                <p class="muted">No accounts linked yet.</p>
+              <% end %>
+              <% @accounts.each do |account| %>
+                <label class="checkbox-field">
+                  <input type="checkbox" name="social_account_ids[]" value="<%= account.id %>" checked>
+                  <span><strong><%= account.platform_label %></strong> <span class="muted"><%= account.handle %></span></span>
+                </label>
+              <% end %>
+            </fieldset>
+
+            <fieldset class="approval-when">
+              <legend class="field-label">When</legend>
+              <label class="radio-field"><input type="radio" name="when" value="now" checked> Post now</label>
+              <label class="radio-field"><input type="radio" name="when" value="schedule"> Schedule</label>
+              <input type="datetime-local" name="scheduled_at" class="select schedule-input" aria-label="Scheduled time"
+                     min="<%= local_time(Time.current).strftime('%Y-%m-%dT%H:%M') %>">
+              <span class="muted schedule-zone"><%= local_time(Time.current).strftime("%Z") %></span>
+            </fieldset>
+
+            <div class="approval-actions">
+              <button type="submit" class="btn btn-primary">Approve</button>
+              <button type="submit" class="btn" formaction="<%= redraft_post_caption_path(post) %>" formnovalidate>Rewrite caption</button>
+              <button type="submit" class="btn btn-quiet" formaction="<%= decline_post_path(post) %>" formnovalidate>Decline</button>
+            </div>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+</section>
+
+<% if @scheduled.any? %>
+  <section aria-labelledby="scheduled-title" class="approvals-section">
+    <h2 class="section-title" id="scheduled-title">Scheduled</h2>
+    <ul class="story-list">
+      <% @scheduled.each do |post| %>
+        <li class="story-row post-row">
+          <span class="story-id">#<%= post.story_id %></span>
+          <span class="story-body">
+            <%= link_to post.caption.to_s.lines.first.to_s.truncate(90), story_path(post.story) %>
+            <span class="muted"><%= post.post_targets.map { |t| "#{t.social_account.platform_label} #{t.social_account.handle}" }.to_sentence %></span>
+          </span>
+          <span class="meta">
+            <% if post.publishing? %>
+              <span class="pill pill-progress">Publishing</span>
+            <% else %>
+              <span class="pill pill-ready"><%= local_time(post.scheduled_at).strftime("%b %-d · %-l:%M %p") %></span>
+              <%= button_to "Move back", unschedule_post_path(post), method: :post, class: "btn btn-small" %>
+            <% end %>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>
+
+<% if @recent.any? %>
+  <section aria-labelledby="recent-title" class="approvals-section">
+    <h2 class="section-title" id="recent-title">Recent</h2>
+    <ul class="story-list">
+      <% @recent.each do |post| %>
+        <li class="story-row post-row">
+          <span class="story-id">#<%= post.story_id %></span>
+          <span class="story-body">
+            <%= link_to post.caption.to_s.lines.first.to_s.truncate(90), story_path(post.story) %>
+            <span class="target-list">
+              <% post.post_targets.each do |target| %>
+                <span class="target">
+                  <% if target.published? %>
+                    <span class="pill pill-ready"><%= target.social_account.platform_label %></span>
+                    <% if target.permalink.present? %><a href="<%= target.permalink %>" target="_blank" rel="noopener">View post</a><% end %>
+                  <% else %>
+                    <span class="pill pill-failed"><%= target.social_account.platform_label %></span>
+                    <span class="is-error target-error"><%= target.error.to_s.truncate(160) %></span>
+                    <%= button_to "Retry", retry_post_target_path(target), method: :post, class: "btn btn-small" %>
+                  <% end %>
+                </span>
+              <% end %>
+            </span>
+          </span>
+          <span class="meta">
+            <time datetime="<%= (post.published_at || post.updated_at).iso8601 %>"><%= local_time(post.published_at || post.updated_at).strftime("%b %-d, %-l:%M %p") %></time>
+          </span>
+        </li>
+      <% end %>
+    </ul>
+  </section>
+<% end %>

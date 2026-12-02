@@ -1,0 +1,16 @@
+promesas_instagram:
+  project: promesas
+  platform: instagram
+  external_id: "17841400000000001"
+  name: Promesas
+  username: promesas.app
+  page_id: "100000000000001"
+  access_token: page-token-promesas
+
+promesas_facebook:
+  project: promesas
+  platform: facebook
+  external_id: "100000000000001"
+  name: Promesas
+  page_id: "100000000000001"
+  access_token: page-token-promesas

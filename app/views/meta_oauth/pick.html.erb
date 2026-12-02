@@ -1,0 +1,40 @@
+<% content_for :title, "Link accounts" %>
+
+<header class="page-head">
+  <div>
+    <p class="kicker"><%= current_project.name %> · Settings</p>
+    <h1>Link accounts</h1>
+  </div>
+</header>
+
+<%= form_with url: link_meta_accounts_path, method: :post, local: true, class: "composer" do %>
+  <% if @pages.empty? %>
+    <p>Facebook didn't return any Pages.</p>
+    <p class="muted">Make sure you manage the Page, and that you ticked it when Facebook asked which Pages the app can use. Then connect again.</p>
+  <% else %>
+    <p class="muted">Pick the accounts <%= current_project.name %> posts to. Instagram accounts appear under the Facebook Page they're connected to.</p>
+    <ul class="pick-list">
+      <% @pages.each do |page| %>
+        <li class="pick-page">
+          <label class="checkbox-field">
+            <input type="checkbox" name="page_ids[]" value="<%= page[:id] %>" <%= "checked" if @linked.include?("facebook:#{page[:id]}") %>>
+            <span><strong><%= page[:name] %></strong> <span class="muted">Facebook Page</span></span>
+          </label>
+          <% if (ig = page[:instagram]) %>
+            <label class="checkbox-field pick-instagram">
+              <input type="checkbox" name="instagram_ids[]" value="<%= ig[:id] %>" <%= "checked" if @linked.include?("instagram:#{ig[:id]}") %>>
+              <span><strong>@<%= ig[:username] %></strong> <span class="muted">Instagram</span></span>
+            </label>
+          <% else %>
+            <p class="muted pick-instagram">No Instagram professional account is connected to this Page.</p>
+          <% end %>
+        </li>
+      <% end %>
+    </ul>
+  <% end %>
+
+  <div class="composer-bar">
+    <%= link_to "Cancel", project_settings_path, class: "btn btn-quiet" %>
+    <% if @pages.any? %><button type="submit" class="btn btn-primary">Link accounts</button><% end %>
+  </div>
+<% end %>

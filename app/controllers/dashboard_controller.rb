@@ -3,7 +3,7 @@ class DashboardController < ActionController::Base
 
   layout "dashboard"
   helper_method :scene_audio_url, :scene_video_url, :scene_merged_video_url, :story_final_video_url, :story_status,
-                :story_status_tone, :story_poster_url, :story_hook
+                :story_status_tone, :story_poster_url, :story_hook, :post_status_tone
 
   def index
     stories  = @project.stories
@@ -180,6 +180,10 @@ class DashboardController < ActionController::Base
     first_scene = story.scenes.min_by(&:id)
     still = Array(first_scene&.images_data).filter_map { |image| image["static_url"].presence }.first
     still || story.character_seed_image_url.presence
+  end
+
+  def post_status_tone(post)
+    { "published" => "pill-ready", "failed" => "pill-failed", "publishing" => "pill-progress", "declined" => "pill-quiet" }[post.status].to_s
   end
 
   def story_status(story)

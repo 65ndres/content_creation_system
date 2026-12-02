@@ -26,6 +26,9 @@
             <%= link_to "Stories", stories_path, class: "tab #{'is-active' if controller_name == 'dashboard' && action_name.in?(%w[index show new create])}" %>
             <%= link_to "Story types", story_types_path, class: "tab #{'is-active' if controller_name == 'story_types' || action_name == 'new_story_type'}" %>
             <%= link_to "Sources", sources_path, class: "tab #{'is-active' if controller_name == 'sources' || action_name == 'new_source'}" %>
+            <%= link_to approvals_path, class: "tab #{'is-active' if controller_name == 'approvals'}" do %>
+              Approvals<% if (waiting = Post.for_project(current_project).pending.count).positive? %> <span class="tab-count"><%= waiting %></span><% end %>
+            <% end %>
             <%= link_to "Outro videos", outro_videos_path, class: "tab #{'is-active' if controller_name == 'outro_videos'}" %>
             <%= link_to "Settings", project_settings_path, class: "tab #{'is-active' if controller_name == 'projects' && action_name.in?(%w[edit update])}" %>
           </nav>
@@ -35,6 +38,9 @@
       <main class="stage">
         <% if notice.present? %>
           <p class="is-success flash"><%= notice %></p>
+        <% end %>
+        <% if alert.present? %>
+          <p class="flash flash-alert is-error" role="alert"><%= alert %></p>
         <% end %>
         <%= yield %>
       </main>

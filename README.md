@@ -20,3 +20,17 @@ Ensure redis is running
 ## Docker
 
 The whole pipeline (Postgres, Redis, this app + Sidekiq, and `../video_editor`) runs in one container: `docker compose up --build`. See [docker/README.md](docker/README.md).
+
+## Publishing to Instagram and Facebook
+
+Finished videos wait in each project's **Approvals** tab. Nothing is posted until you approve it, either now or at a time you pick. One caption goes to every account; it's drafted from the narration and the project's caption style (Settings), and you can edit it.
+
+**One-time Meta setup**
+
+1. The Instagram account must be a professional (Business or Creator) account connected to a Facebook Page.
+2. At [developers.facebook.com/apps](https://developers.facebook.com/apps), use or create an app (type "Business") with **Facebook Login for Business**. Add `http://localhost:3000/auth/meta/callback` as a valid OAuth redirect URI.
+3. Your Facebook profile needs a role on the app (admin, developer or tester) and admin access to the Page. While the app is in development mode, that's all; App Review is only needed if other people will connect their own accounts.
+4. Put the app's ID and secret (App settings → Basic) in `.env` as `META_APP_ID` and `META_APP_SECRET`, then restart.
+5. In the project's **Settings → Social accounts**, click **Connect Facebook and Instagram** and pick the Page and Instagram account.
+
+Publishing uploads the final video to the S3 bucket for a public link. Facebook gets a Reel when the video is 90 seconds or shorter, and a regular Page video when it's longer (Facebook's Reels limit). Instagram posts it as a Reel.

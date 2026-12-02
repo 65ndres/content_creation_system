@@ -3,6 +3,10 @@ class Story < ApplicationRecord
   belongs_to :story_type
   has_many   :scenes
   has_one    :project, through: :story_type
+  has_one    :post, dependent: :destroy
+
+  # A finished final video lands in the project's Approvals queue.
+  after_update_commit :draft_post, if: -> { saved_change_to_video_url? && video_url.present? }
 
   validate :source_in_story_type_project
 
@@ -227,6 +231,12 @@ class Story < ApplicationRecord
   end
 
   private
+
+  def draft_post
+    Post.draft_for(self)
+  rescue StandardError => e
+    Rails.logger.error("Story #{id}: could not draft a post: #{e.message}")
+  end
 
   def source_in_story_type_project
     return if source.nil? || story_type.nil? || source.project_id == story_type.project_id

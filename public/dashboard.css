@@ -1357,3 +1357,33 @@ a.pill:hover {
     max-width: 240px;
   }
 }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.account-mode {
+  display: block;
+  font-size: 0.82rem;
+}
+
+.privacy-field {
+  display: block;
+  max-width: 18rem;
+  margin: 0.4rem 0 0 1.8rem;
+}
+
+.select-small {
+  width: auto;
+  padding: 0.35rem 0.55rem;
+  font-size: 0.85rem;
+}
+
+.mode-form {
+  margin: 0;
+}

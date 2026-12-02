@@ -62,6 +62,8 @@ Rails.application.routes.draw do
     get "social/meta/pick", to: "meta_oauth#pick", as: :pick_meta_accounts
     post "social/meta/link", to: "meta_oauth#link", as: :link_meta_accounts
     post "social_accounts/:id/remove", to: "meta_oauth#remove", as: :remove_social_account
+    post "social/tiktok/connect", to: "tiktok_oauth#start", as: :connect_tiktok
+    post "social_accounts/:id/mode", to: "tiktok_oauth#update_mode", as: :social_account_mode
 
     get "approvals", to: "approvals#index", as: :approvals
     post "stories/:story_id/post", to: "approvals#draft", as: :draft_story_post
@@ -74,6 +76,7 @@ Rails.application.routes.draw do
 
   # Facebook Login sends people back here (one fixed URL for every project).
   get "auth/meta/callback", to: "meta_oauth#callback", as: :meta_callback
+  get "auth/tiktok/callback", to: "tiktok_oauth#callback", as: :tiktok_callback
 
   # Video files written by video_editor; story and scene ids are global.
   get "media/scenes/:id/:kind", to: "media#scene", as: :scene_media, constraints: { kind: /video|merged/ }

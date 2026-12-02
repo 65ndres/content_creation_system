@@ -33,7 +33,8 @@ class ApprovalsController < ActionController::Base
       return redirect_to(approvals_path(anchor: "post-#{post.id}"), alert: "Pick a date and time to schedule it.")
     end
 
-    post.approve!(caption: params[:caption], accounts: accounts.to_a, at: at)
+    privacy = params.fetch(:tiktok_privacy, {}).to_unsafe_h
+    post.approve!(caption: params[:caption], accounts: accounts.to_a, at: at, privacy: privacy)
     notice = at ? "Scheduled for #{local_time(at).strftime('%b %-d at %-l:%M %p')}." : "Publishing now."
     redirect_to approvals_path, notice: notice
   rescue ArgumentError => e

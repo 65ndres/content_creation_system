@@ -33,9 +33,19 @@ class Post < ApplicationRecord
 
   # Approve with the chosen accounts, now or at a time. Scheduling enqueues
   # PublishPostJob, which checks the time again before it publishes.
-  def approve!(caption:, accounts:, at: nil)
+  # privacy: { account_id => TikTok privacy level } for TikTok direct posts,
+  # which need one picked for every post.
+  def approve!(caption:, accounts:, at: nil, privacy: {})
     raise ArgumentError, "Pick at least one account." if accounts.empty?
     raise ArgumentError, "Write a caption first." if caption.to_s.strip.empty?
+
+    privacy = privacy.to_h.transform_keys(&:to_s)
+    accounts.select(&:needs_privacy_choice?).each do |account|
+      level = privacy[account.id.to_s].to_s
+      unless level.in?(account.privacy_choices)
+        raise ArgumentError, "Choose who can see the TikTok post on #{account.handle}."
+      end
+    end
 
     publish_at = at.presence || Time.current
     raise ArgumentError, "Pick a time in the future." if at.present? && publish_at < 1.minute.ago
@@ -43,7 +53,10 @@ class Post < ApplicationRecord
     transaction do
       update!(caption: caption.strip, status: "scheduled", scheduled_at: publish_at, approved_at: Time.current)
       post_targets.where.not(social_account_id: accounts.map(&:id)).delete_all
-      accounts.each { |account| post_targets.find_or_create_by!(social_account: account) }
+      accounts.each do |account|
+        target = post_targets.find_or_create_by!(social_account: account)
+        target.update!(privacy_level: account.needs_privacy_choice? ? privacy[account.id.to_s] : nil)
+      end
     end
     PublishPostJob.set(wait_until: publish_at).perform_later(self)
   end
@@ -83,6 +96,25 @@ class Post < ApplicationRecord
 
     attach_local_video!(source) unless video.attached?
     video.url(expires_in: 24.hours, disposition: :inline)
+  end
+
+  # The final video as a file on disk, for platforms that take an upload
+  # (TikTok). Remote renders are downloaded to a temp file first.
+  def with_local_video
+    source = story.video_url.to_s
+    if source.match?(/\Ahttps?:\/\//i)
+      Tempfile.create([ "story-#{story_id}", ".mp4" ], binmode: true) do |file|
+        response = HTTParty.get(source, stream_body: true, timeout: 300) { |chunk| file.write(chunk) }
+        raise "Couldn't download the final video (HTTP #{response.code})." unless response.success?
+
+        file.flush
+        yield file.path
+      end
+    else
+      raise "The final video file is missing (#{source.presence || 'no path'})." unless source.present? && File.file?(source)
+
+      yield source
+    end
   end
 
   private

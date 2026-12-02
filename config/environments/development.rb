@@ -54,6 +54,11 @@ Rails.application.configure do
   # Raise an error on page load if there are pending migrations.
   config.active_record.migration_error = :page_load
 
+  # db/schema.rb is rewritten after migrations, from whatever database ran them.
+  # The Docker container sets DUMP_SCHEMA=0: its database isn't the one schema.rb
+  # is kept from, and the file is shared with the host checkout.
+  config.active_record.dump_schema_after_migration = ENV["DUMP_SCHEMA"] != "0"
+
   # Highlight code that triggered database queries in logs.
   config.active_record.verbose_query_logs = true
 

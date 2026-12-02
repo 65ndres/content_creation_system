@@ -29,6 +29,7 @@ Finished videos wait in each project's **Approvals** tab. Nothing is posted unti
 
 1. The Instagram account must be a professional (Business or Creator) account connected to a Facebook Page.
 2. At [developers.facebook.com/apps](https://developers.facebook.com/apps), use or create an app (type "Business") with **Facebook Login for Business**. Add `http://localhost:3000/auth/meta/callback` as a valid OAuth redirect URI.
+   Under Facebook Login for Business → **Configurations**, create one (token type: User access token) with `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `business_management`, `instagram_basic` and `instagram_content_publish`, and put its ID in `.env` as `META_CONFIG_ID`. (Apps with classic Facebook Login can skip this; the permissions are requested directly.)
 3. Your Facebook profile needs a role on the app (admin, developer or tester) and admin access to the Page. While the app is in development mode, that's all; App Review is only needed if other people will connect their own accounts.
 4. Put the app's ID and secret (App settings → Basic) in `.env` as `META_APP_ID` and `META_APP_SECRET`, then restart.
 5. In the project's **Settings → Social accounts**, click **Connect Facebook and Instagram** and pick the Page and Instagram account.

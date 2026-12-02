@@ -1,72 +1,62 @@
-version: '3.8'
+# The whole pipeline in ONE container: postgres, redis, content_creation_system
+# (web + sidekiq) and video_editor. Expects video_editor as a sibling folder:
+#
+#   codes/
+#     content_creation_system/   <- run `docker compose up` here
+#     video_editor/
+#
+#   docker compose up --build      # first time, or after Dockerfile changes
+#   docker compose up -d           # afterwards
+#   docker compose logs -f         # every process, interleaved
+#
+# See docker/README.md for consoles, migrations and moving existing data in.
+
+name: content-studio
 
 services:
-  # Service for the Ruby on Rails web application
-  api:
-    build: .  # Build the service's image from the current directory
-    command: bundle exec rails s -p 3000 -b '0.0.0.0'  # Command to start the Rails server
+  app:
+    build:
+      context: ..
+      dockerfile: content_creation_system/docker/Dockerfile
+    image: content-studio:dev
     ports:
-      - "3000:3000"  # Expose ports for accessing the application
-    volumes:
-      - .:/app  # Mount the current directory inside the container
-    depends_on:
-      - db
-      - cache
+      - "3000:3000"     # content_creation_system (+ /sidekiq dashboard)
+      - "3003:3003"     # video_editor
+      # - "5433:5432"   # postgres, for a GUI client (user/password below)
+    env_file:
+      # API keys. Values in `environment:` below win over these files.
+      - path: ../video_editor/.env
+        required: false
+      - path: .env
+        required: false
     environment:
-      - RAILS_ENV=${RAILS_ENV}
-      - POSTGRES_DB=${POSTGRES_DB}
-      - POSTGRES_HOST=${POSTGRES_HOST}
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - RAILS_MASTER_KEY=${RAILS_MASTER_KEY}
-      - XAI_API_KEY=${XAI_API_KEY}
-      - XAI_MODEL=${XAI_MODEL}
-      - LEONARDO_KEY=${LEONARDO_KEY}
-      - JSON2VIDEO_KEY=${JSON2VIDEO_KEY}
-      - AWS_ACCESS_KEY=${AWS_ACCESS_KEY}
-      - AWS_ACCESS_SECRET=${AWS_ACCESS_SECRET}
-      - ELEVENLABS_KEY=${ELEVENLABS_KEY}
-      - VIDEO_EDITOR_LOCAL_IP=${VIDEO_EDITOR_LOCAL_IP}
-    networks:
-      - some-net
-
-  # Service for the PostgreSQL database
-  db:
-    image: postgres:13  # Use the official PostgreSQL version 13 image
-    ports:
-      - "5432:5432"  # Expose port for accessing the database
+      RAILS_ENV: development
+      # Postgres and Redis run inside this container, not on the host.
+      POSTGRES_HOST: localhost
+      POSTGRES_PORT: "5432"
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      REDIS_URL: redis://localhost:6379/0
+      # Each app gets its own database (app-env sets POSTGRES_DB per process).
+      CCS_POSTGRES_DB: reel_generator_development
+      VE_POSTGRES_DB: video_editor_development
     volumes:
-      - postgres_data:/var/lib/postgresql/data  # Create a volume for storing database data
-    environment:
-      - POSTGRES_DB=${POSTGRES_DB}
-      - POSTGRES_USER=${POSTGRES_USER}
-      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
-      - REDIS_URL=${REDIS_URL}
-      - REDIS_HOST=${REDIS_HOST}
-      - REDIS_PORT=${REDIS_PORT}
-      - REDIS_PASSWORD=${REDIS_PASSWORD}
-    command: "postgres"
-    networks:
-      - some-net
-  cache:
-    image: redis:6.2-alpine
-    restart: always
-    ports:
-      - '6379:6379'
-    command: redis-server
-    volumes: 
-      - ./cache:/data
-    networks:
-      - some-net
+      # Live source: edits on the host apply without rebuilding. Rendered
+      # story-{id}/ media also lands in ../video_editor, as it does today.
+      - .:/apps/content_creation_system
+      - ../video_editor:/apps/video_editor
+      # Keep tmp/ (bootsnap cache, pids) inside the container, apart from the host's.
+      - /apps/content_creation_system/tmp
+      - /apps/video_editor/tmp
+      # Postgres and Redis data.
+      - data:/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS localhost:3000/up && curl -fsS localhost:3003/up"]
+      interval: 30s
+      timeout: 5s
+      start_period: 120s
+      retries: 3
+    restart: unless-stopped
 
-# Define a volume for storing PostgreSQL data
 volumes:
-  postgres_data:
-
-networks:
-  some-net:
-    driver: bridge
-    ipam:
-      driver: default
-      config:
-        - subnet: 172.16.138.0/24
+  data:

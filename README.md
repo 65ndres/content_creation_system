@@ -17,3 +17,6 @@ Ensure redis is running
     3. When the video and the audio per scene have been completed I will call VideoEditorClient.merge_audio_video
     to merge the records. This will also called CheckMergedAudioVideoGenerationStatusJob which by checking
     if story.scenes_audio_video_merge_completed? will merge all the videos together
+## Docker
+
+The whole pipeline (Postgres, Redis, this app + Sidekiq, and `../video_editor`) runs in one container: `docker compose up --build`. See [docker/README.md](docker/README.md).

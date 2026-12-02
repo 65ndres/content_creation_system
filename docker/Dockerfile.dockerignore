@@ -1,0 +1,23 @@
+# Build context is the parent folder (../), which holds many unrelated
+# projects. Send only the two apps, minus secrets, git history and media.
+*
+!content_creation_system
+!video_editor
+
+**/.git
+**/.github
+**/.DS_Store
+**/.env*
+**/.byebug_history
+**/config/master.key
+**/config/credentials/*.key
+**/log/*
+**/tmp/*
+**/storage/*
+**/cache/*
+**/node_modules
+
+# Rendered media from video_editor (story-{id}/ folders) and scratch files
+video_editor/story-*
+video_editor/down-net_http*
+video_editor/input.txt

@@ -6,6 +6,10 @@ require "httparty"
 # Setup (developers.facebook.com): a Meta app with Facebook Login, the
 # permissions in SCOPES, and http://localhost:3000/auth/meta/callback as a
 # valid OAuth redirect URI. META_APP_ID and META_APP_SECRET go in .env.
+#
+# Business apps use Facebook Login for Business, where the permissions live in
+# a "configuration" instead: set META_CONFIG_ID to its ID and the login asks
+# for that configuration rather than SCOPES.
 class MetaClient
   class Error < StandardError; end
   class NotConfigured < Error; end
@@ -43,13 +47,12 @@ class MetaClient
   def self.authorize_url(state:)
     raise NotConfigured, "Set META_APP_ID and META_APP_SECRET in .env first." unless configured?
 
-    query = {
-      client_id: ENV["META_APP_ID"],
-      redirect_uri: redirect_uri,
-      state: state,
-      scope: SCOPES.join(","),
-      response_type: "code"
-    }
+    query = { client_id: ENV["META_APP_ID"], redirect_uri: redirect_uri, state: state, response_type: "code" }
+    if ENV["META_CONFIG_ID"].present?
+      query[:config_id] = ENV["META_CONFIG_ID"]
+    else
+      query[:scope] = SCOPES.join(",")
+    end
     "https://www.facebook.com/#{version}/dialog/oauth?#{query.to_query}"
   end
 

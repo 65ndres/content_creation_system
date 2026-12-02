@@ -3,7 +3,7 @@ require "minitest/mock"
 
 class MetaClientTest < ActiveSupport::TestCase
   test "the login URL asks for the publishing permissions and returns to the callback" do
-    with_env("META_APP_ID" => "123", "META_APP_SECRET" => "shh") do
+    with_env("META_APP_ID" => "123", "META_APP_SECRET" => "shh", "META_CONFIG_ID" => nil) do
       url = URI(MetaClient.authorize_url(state: "abc"))
       query = Rack::Utils.parse_query(url.query)
 
@@ -12,6 +12,16 @@ class MetaClientTest < ActiveSupport::TestCase
       assert_equal "abc", query["state"]
       assert_equal "http://localhost:3000/auth/meta/callback", query["redirect_uri"]
       assert_includes query["scope"].split(","), "instagram_content_publish"
+    end
+  end
+
+  test "with a Facebook Login for Business configuration, the login asks for it instead of scopes" do
+    with_env("META_APP_ID" => "123", "META_APP_SECRET" => "shh", "META_CONFIG_ID" => "987654") do
+      query = Rack::Utils.parse_query(URI(MetaClient.authorize_url(state: "abc")).query)
+
+      assert_equal "987654", query["config_id"]
+      assert_nil query["scope"]
+      assert_equal "code", query["response_type"]
     end
   end
 

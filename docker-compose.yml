@@ -31,6 +31,8 @@ services:
         required: false
     environment:
       RAILS_ENV: development
+      # Don't rewrite the shared db/schema.rb from the container's database.
+      DUMP_SCHEMA: "0"
       # Postgres and Redis run inside this container, not on the host.
       POSTGRES_HOST: localhost
       POSTGRES_PORT: "5432"

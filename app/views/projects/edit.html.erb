@@ -79,10 +79,41 @@
     <%= form.text_area :caption_style, class: "box", rows: 5,
           placeholder: "Tone, length, call to action and hashtags. For example: warm and short, end with a link to the app, add three hashtags." %>
   </label>
-  <p class="muted field-help">Used to draft post captions once publishing is added.</p>
+  <p class="muted field-help">Used to draft each post's caption on the Approvals page. You can still edit it there.</p>
 
   <div class="composer-bar">
     <p class="muted">Changes apply to stories and story types you create from now on.</p>
     <%= form.submit "Save settings", class: "btn btn-primary" %>
   </div>
 <% end %>
+
+<section class="composer settings-social" aria-labelledby="social-title">
+  <h2 class="section-title" id="social-title">Social accounts</h2>
+  <% accounts = current_project.social_accounts.ordered %>
+  <% if accounts.any? %>
+    <ul class="account-list">
+      <% accounts.each do |account| %>
+        <li class="account-row">
+          <span class="pill <%= account.instagram? ? 'pill-ready' : '' %>"><%= account.platform_label %></span>
+          <span class="account-name"><strong><%= account.handle %></strong><% if account.instagram? && account.name.present? && account.name != account.username %> <span class="muted"><%= account.name %></span><% end %></span>
+          <%= button_to "Remove", remove_social_account_path(account), method: :post, class: "btn btn-small btn-quiet",
+                form: { onsubmit: "return confirm('Remove #{j account.platform_label} #{j account.handle} from #{j current_project.name}? Scheduled posts to it are dropped.')" } %>
+        </li>
+      <% end %>
+    </ul>
+  <% else %>
+    <p class="muted">No accounts yet. Finished videos for <%= current_project.name %> go to the accounts you link here, after you approve them.</p>
+  <% end %>
+
+  <div class="composer-bar">
+    <p class="muted">
+      <% if MetaClient.configured? %>
+        Sign in with Facebook, then pick this project's Page and its Instagram account.
+      <% else %>
+        Add <code>META_APP_ID</code> and <code>META_APP_SECRET</code> to <code>.env</code> and restart to connect accounts.
+      <% end %>
+    </p>
+    <%= button_to "Connect Facebook and Instagram", connect_meta_path, method: :post, class: "btn",
+          disabled: !MetaClient.configured? %>
+  </div>
+</section>

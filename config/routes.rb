@@ -56,7 +56,24 @@ Rails.application.routes.draw do
     post "story_types/:id/outro", to: "story_types#update_outro", as: :story_type_outro
 
     resources :outro_videos, only: [ :index, :create ]
+
+    # Social accounts (Settings) and the Approvals queue.
+    post "social/meta/connect", to: "meta_oauth#start", as: :connect_meta
+    get "social/meta/pick", to: "meta_oauth#pick", as: :pick_meta_accounts
+    post "social/meta/link", to: "meta_oauth#link", as: :link_meta_accounts
+    post "social_accounts/:id/remove", to: "meta_oauth#remove", as: :remove_social_account
+
+    get "approvals", to: "approvals#index", as: :approvals
+    post "stories/:story_id/post", to: "approvals#draft", as: :draft_story_post
+    post "posts/:id/approve", to: "approvals#approve", as: :approve_post
+    post "posts/:id/decline", to: "approvals#decline", as: :decline_post
+    post "posts/:id/unschedule", to: "approvals#unschedule", as: :unschedule_post
+    post "posts/:id/caption", to: "approvals#redraft_caption", as: :redraft_post_caption
+    post "post_targets/:id/retry", to: "approvals#retry_target", as: :retry_post_target
   end
+
+  # Facebook Login sends people back here (one fixed URL for every project).
+  get "auth/meta/callback", to: "meta_oauth#callback", as: :meta_callback
 
   # Video files written by video_editor; story and scene ids are global.
   get "media/scenes/:id/:kind", to: "media#scene", as: :scene_media, constraints: { kind: /video|merged/ }

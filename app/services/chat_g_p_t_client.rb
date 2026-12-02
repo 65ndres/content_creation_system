@@ -165,6 +165,27 @@ class ChatGPTClient
     ""
   end
 
+  POST_CAPTION_PROMPT = <<~PROMPT.freeze
+    Write one social media caption for this short vertical video. The same caption is posted to
+    Instagram Reels and Facebook, so keep it natural on both.
+
+    Rules:
+    - Open with a hook from the story in one short line. Never start with "In this video".
+    - 2 to 4 short lines in total, plain text, no markdown, no quotation marks around it.
+    - Follow the project's caption style below for tone, call to action and hashtags. If it gives
+      no hashtags, add 3 to 5 relevant ones on the last line.
+    - Write in the same language as the narration.
+
+    Return ONLY the caption.
+  PROMPT
+
+  def self.generate_post_caption(story)
+    narration = story.text.to_s.gsub(/\[[^\]]*\]/, " ").squish
+    style = story.project&.caption_style.presence || "Warm, short, inviting."
+    input = "#{POST_CAPTION_PROMPT}\nProject: #{story.project&.name}\nCaption style: #{style}\n\nNarration:\n#{narration}"
+    responses_request(input).to_s.strip.gsub(/\A["'`]+|["'`]+\z/, "").strip
+  end
+
   def self.generate_scene_images_prompts(story)
     story_type = story.story_type
     input = story_type.scenes_json_prompts.to_s + " " + story.text.to_s

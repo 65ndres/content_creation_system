@@ -35,5 +35,14 @@ module ReelGenerator
     config.middleware.use config.session_store, config.session_options
     # Flash messages (notice/alert) for the HTML dashboard pages.
     config.middleware.use ActionDispatch::Flash
+
+    # Social account tokens are encrypted at rest. There is no master key on
+    # disk, so the keys come from the environment (.env); tests use fixed ones.
+    config.active_record.encryption.primary_key = ENV["ACTIVE_RECORD_ENCRYPTION_PRIMARY_KEY"]
+    config.active_record.encryption.deterministic_key = ENV["ACTIVE_RECORD_ENCRYPTION_DETERMINISTIC_KEY"]
+    config.active_record.encryption.key_derivation_salt = ENV["ACTIVE_RECORD_ENCRYPTION_KEY_DERIVATION_SALT"]
+
+    # Schedule times typed on the Approvals page are read in this zone.
+    config.x.studio_time_zone = ENV.fetch("STUDIO_TIME_ZONE", "America/New_York")
   end
 end

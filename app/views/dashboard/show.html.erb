@@ -44,6 +44,11 @@
     <% unless @scenes.empty? %>
       <button type="button" class="btn" data-scenes-toggle>Show all scenes</button>
     <% end %>
+    <% if (post = @story.post) %>
+      <%= link_to approvals_path(anchor: "post-#{post.id}"), class: "pill #{post_status_tone(post)}" do %>Post: <%= post.status.humanize.downcase %><% end %>
+    <% elsif @story.video_url.present? && current_project.social_accounts.any? %>
+      <%= button_to "Send to approvals", draft_story_post_path(@story), method: :post, class: "btn" %>
+    <% end %>
   </div>
   <% if @story.queue_failed? && @story.last_error.present? %>
     <p class="is-error">Stopped: <%= @story.last_error %></p>

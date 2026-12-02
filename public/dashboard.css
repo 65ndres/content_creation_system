@@ -1106,3 +1106,254 @@ audio {
     animation: none;
   }
 }
+
+/* ---- Approvals and social accounts ------------------------------------ */
+
+.flash-alert {
+  border-color: var(--danger-line);
+  background: rgba(229, 139, 114, 0.08);
+  color: var(--danger);
+}
+
+.tab-count {
+  display: inline-block;
+  min-width: 1.35rem;
+  margin-left: 0.35rem;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: var(--on-gold);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35rem;
+  text-align: center;
+}
+
+.btn-quiet {
+  border-color: transparent;
+  color: var(--muted);
+}
+
+.btn-quiet:hover {
+  color: var(--text);
+}
+
+.approvals-empty {
+  margin: 0 0 2rem;
+}
+
+.approvals-section {
+  margin-top: 2.5rem;
+}
+
+.approval-list {
+  display: grid;
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.approval-card {
+  display: grid;
+  grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+  gap: 1.5rem;
+  padding: 1.25rem;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+.approval-card:target {
+  border-color: var(--gold-deep);
+}
+
+.approval-media video,
+.approval-media .placeholder {
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: 10px;
+}
+
+.approval-media .placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.approval-form {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.approval-story {
+  margin: 0 0 1rem;
+  font-size: 0.9rem;
+}
+
+.approval-story a {
+  color: var(--gold-soft);
+}
+
+.caption-box {
+  min-height: 9rem;
+}
+
+.approval-accounts,
+.approval-when {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  border: 0;
+}
+
+.approval-accounts .checkbox-field {
+  margin-top: 0.5rem;
+}
+
+.approval-when {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+}
+
+.approval-when legend {
+  width: 100%;
+}
+
+.radio-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  cursor: pointer;
+}
+
+.radio-field input {
+  accent-color: var(--gold);
+}
+
+.schedule-input {
+  width: auto;
+  min-width: 14rem;
+}
+
+.schedule-input::-webkit-calendar-picker-indicator {
+  filter: invert(0.8);
+}
+
+.schedule-zone {
+  font-size: 0.8rem;
+}
+
+.approval-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: auto;
+  padding-top: 1.5rem;
+}
+
+.post-row .story-body a {
+  color: var(--text);
+}
+
+.post-row .story-body a:hover {
+  color: var(--gold-soft);
+}
+
+.post-row .meta form {
+  margin: 0;
+}
+
+.target-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin-top: 0.35rem;
+}
+
+.target {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.88rem;
+}
+
+.target a {
+  color: var(--gold-soft);
+}
+
+.target form {
+  margin: 0;
+}
+
+.target-error {
+  font-size: 0.85rem;
+}
+
+.settings-social {
+  margin-top: 1.5rem;
+}
+
+.account-list,
+.pick-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.account-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.account-row .account-name {
+  flex: 1;
+  min-width: 0;
+}
+
+.account-row strong {
+  font-weight: 500;
+}
+
+.account-row form {
+  margin: 0;
+}
+
+.pick-page {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.pick-page .checkbox-field {
+  margin-top: 0.4rem;
+}
+
+.pick-instagram {
+  margin-left: 1.9rem;
+}
+
+p.pick-instagram {
+  margin-top: 0.4rem;
+  font-size: 0.88rem;
+}
+
+a.pill:hover {
+  border-color: var(--gold-deep);
+}
+
+@media (max-width: 800px) {
+  .approval-card {
+    grid-template-columns: 1fr;
+  }
+
+  .approval-media {
+    max-width: 240px;
+  }
+}

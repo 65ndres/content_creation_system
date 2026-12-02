@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -87,6 +87,37 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.index ["project_id"], name: "index_outro_videos_on_project_id"
   end
 
+  create_table "post_targets", force: :cascade do |t|
+    t.bigint "post_id", null: false
+    t.bigint "social_account_id", null: false
+    t.string "status", default: "pending", null: false
+    t.string "container_id"
+    t.string "external_id"
+    t.string "permalink"
+    t.text "error"
+    t.integer "attempts", default: 0, null: false
+    t.datetime "published_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["post_id", "social_account_id"], name: "index_post_targets_on_post_id_and_social_account_id", unique: true
+    t.index ["post_id"], name: "index_post_targets_on_post_id"
+    t.index ["social_account_id"], name: "index_post_targets_on_social_account_id"
+  end
+
+  create_table "posts", force: :cascade do |t|
+    t.bigint "story_id", null: false
+    t.string "status", default: "pending", null: false
+    t.text "caption"
+    t.string "caption_error"
+    t.datetime "scheduled_at"
+    t.datetime "approved_at"
+    t.datetime "published_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["status", "scheduled_at"], name: "index_posts_on_status_and_scheduled_at"
+    t.index ["story_id"], name: "index_posts_on_story_id", unique: true
+  end
+
   create_table "products", primary_key: "product_id", id: :serial, force: :cascade do |t|
     t.string "product_name", limit: 255
     t.integer "category_id"
@@ -132,6 +163,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
     t.string "start_frame_gen_id"
     t.string "start_frame_image_id"
     t.string "start_frame_image_type"
+  end
+
+  create_table "social_accounts", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.string "platform", null: false
+    t.string "external_id", null: false
+    t.string "name", null: false
+    t.string "username"
+    t.string "page_id"
+    t.text "access_token"
+    t.datetime "token_expires_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "platform", "external_id"], name: "idx_on_project_id_platform_external_id_dce77a3c98", unique: true
+    t.index ["project_id"], name: "index_social_accounts_on_project_id"
   end
 
   create_table "sources", force: :cascade do |t|
@@ -206,8 +252,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_120000) do
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
   add_foreign_key "outro_videos", "projects"
+  add_foreign_key "post_targets", "posts", on_delete: :cascade
+  add_foreign_key "post_targets", "social_accounts", on_delete: :cascade
+  add_foreign_key "posts", "stories"
   add_foreign_key "projects", "outro_videos", column: "default_outro_video_id", on_delete: :nullify
   add_foreign_key "projects", "story_types", column: "default_story_type_id", on_delete: :nullify
+  add_foreign_key "social_accounts", "projects"
   add_foreign_key "sources", "projects"
   add_foreign_key "stories", "sources"
   add_foreign_key "stories", "story_types"

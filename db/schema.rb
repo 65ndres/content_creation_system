@@ -10,9 +10,9 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[7.2].define(version: 2026_11_26_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_120000) do
   # These are extensions that must be enabled in order to support this database
-  enable_extension "plpgsql"
+  enable_extension "pg_catalog.plpgsql"
 
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
@@ -83,6 +83,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_26_120000) do
     t.string "name", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "project_id", null: false
+    t.index ["project_id"], name: "index_outro_videos_on_project_id"
   end
 
   create_table "products", primary_key: "product_id", id: :serial, force: :cascade do |t|
@@ -90,6 +92,23 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_26_120000) do
     t.integer "category_id"
     t.string "unit", limit: 255
     t.decimal "price", precision: 10, scale: 2
+  end
+
+  create_table "projects", force: :cascade do |t|
+    t.string "name", null: false
+    t.string "slug", null: false
+    t.bigint "default_story_type_id"
+    t.string "default_image_generation_model"
+    t.string "default_video_generation_model"
+    t.boolean "default_auto_produce", default: true, null: false
+    t.string "default_voice_id"
+    t.bigint "default_outro_video_id"
+    t.text "caption_style"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["default_outro_video_id"], name: "index_projects_on_default_outro_video_id"
+    t.index ["default_story_type_id"], name: "index_projects_on_default_story_type_id"
+    t.index ["slug"], name: "index_projects_on_slug", unique: true
   end
 
   create_table "scenes", force: :cascade do |t|
@@ -118,6 +137,8 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_26_120000) do
     t.text "text"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "project_id", null: false
+    t.index ["project_id"], name: "index_sources_on_project_id"
   end
 
   create_table "stories", force: :cascade do |t|
@@ -164,7 +185,9 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_26_120000) do
     t.jsonb "cast", default: [], null: false
     t.boolean "extend_cast", default: false, null: false
     t.jsonb "render_settings", default: {}, null: false
+    t.bigint "project_id", null: false
     t.index ["outro_video_id"], name: "index_story_types_on_outro_video_id"
+    t.index ["project_id"], name: "index_story_types_on_project_id"
   end
 
   create_table "testproducts", primary_key: "testproduct_id", id: :serial, force: :cascade do |t|
@@ -181,7 +204,12 @@ ActiveRecord::Schema[7.2].define(version: 2026_11_26_120000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "outro_videos", "projects"
+  add_foreign_key "projects", "outro_videos", column: "default_outro_video_id", on_delete: :nullify
+  add_foreign_key "projects", "story_types", column: "default_story_type_id", on_delete: :nullify
+  add_foreign_key "sources", "projects"
   add_foreign_key "stories", "sources"
   add_foreign_key "stories", "story_types"
   add_foreign_key "story_types", "outro_videos"
+  add_foreign_key "story_types", "projects"
 end

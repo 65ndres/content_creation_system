@@ -1,0 +1,80 @@
+<% content_for :title, "Settings" %>
+
+<header class="page-head">
+  <div>
+    <p class="kicker"><%= current_project.name %></p>
+    <h1>Settings</h1>
+  </div>
+</header>
+
+<%= form_with model: current_project, scope: :settings, url: project_settings_path, method: :post, local: true, class: "composer settings-form" do |form| %>
+  <% if current_project.errors.any? %>
+    <p class="is-error"><%= current_project.errors.full_messages.to_sentence %></p>
+  <% end %>
+
+  <label>
+    <span class="field-label">Project name</span>
+    <%= form.text_field :name, class: "select", required: true %>
+  </label>
+
+  <h2 class="section-title">New stories start with</h2>
+  <div class="form-grid">
+    <label>
+      <span class="field-label">Story type</span>
+      <%= form.select :default_story_type_id,
+            options_from_collection_for_select(@story_types, :id, :name, current_project.default_story_type_id),
+            { include_blank: "Choose each time" }, class: "select" %>
+    </label>
+
+    <label>
+      <span class="field-label">Image model</span>
+      <%= form.select :default_image_generation_model,
+            @image_models.map { |value, label| [ label, value ] },
+            { include_blank: "Studio default" }, class: "select" %>
+    </label>
+
+    <label>
+      <span class="field-label">Video model</span>
+      <%= form.select :default_video_generation_model,
+            [ [ "None (stills + motion)", "" ] ] + @video_models.map { |value, label| [ label, value ] },
+            {}, class: "select" %>
+    </label>
+  </div>
+
+  <label class="checkbox-field">
+    <%= form.check_box :default_auto_produce %>
+    <span>
+      <strong>Produce the full video automatically</strong>
+      <span class="muted">Ticked on New story by default.</span>
+    </span>
+  </label>
+
+  <h2 class="section-title">New story types start with</h2>
+  <div class="form-grid">
+    <label>
+      <span class="field-label">Voice ID</span>
+      <%= form.text_field :default_voice_id, class: "select", placeholder: StoryType::DEFAULT_VOICE_ID %>
+    </label>
+
+    <label>
+      <span class="field-label">Outro video</span>
+      <%= form.select :default_outro_video_id,
+            options_from_collection_for_select(@outro_videos, :id, :name, current_project.default_outro_video_id),
+            { include_blank: "None" }, class: "select" %>
+    </label>
+  </div>
+  <p class="muted field-help">Blank voice uses the default ElevenLabs voice. <%= link_to "Upload an outro", outro_videos_path %></p>
+
+  <h2 class="section-title">Captions</h2>
+  <label>
+    <span class="field-label">Caption style</span>
+    <%= form.text_area :caption_style, class: "box", rows: 5,
+          placeholder: "Tone, length, call to action and hashtags. For example: warm and short, end with “Download Promesas”, add #faith #gospel." %>
+  </label>
+  <p class="muted field-help">Used to draft post captions once publishing is added.</p>
+
+  <div class="composer-bar">
+    <p class="muted">Changes apply to stories and story types you create from now on.</p>
+    <%= form.submit "Save settings", class: "btn btn-primary" %>
+  </div>
+<% end %>

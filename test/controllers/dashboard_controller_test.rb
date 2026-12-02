@@ -12,7 +12,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     get new_story_url
     assert_response :success
     assert_select "select#story_story_type_id"
-    assert_select "input[type=checkbox][name='story[source_ids][]']", count: Source.count
+    assert_select "input[type=checkbox][name='story[source_ids][]']", count: projects(:promesas).sources.count
     assert_select "select#story_image_generation_model"
     assert_select "select#story_video_generation_model"
     assert_select "textarea#source-prompt", count: 0
@@ -261,7 +261,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "new story type offers uploaded outro videos as an optional choice" do
-    outro = OutroVideo.new(name: "Gospel closing")
+    outro = OutroVideo.new(project: projects(:promesas), name: "Gospel closing")
     outro.video.attach(io: file_fixture("outro.mp4").open, filename: "outro.mp4", content_type: "video/mp4")
     outro.save!
 

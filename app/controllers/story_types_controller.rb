@@ -1,11 +1,13 @@
 class StoryTypesController < ActionController::Base
+  include ProjectScoped
+
   # index/show are dashboard pages; generate/create answer the New story type composer with JSON.
   layout -> { action_name.in?(%w[index show update_outro]) ? "dashboard" : false }
   wrap_parameters false
 
   def index
-    @story_types = StoryType.includes(:outro_video).order(:name)
-    @story_counts = Story.group(:story_type_id).count
+    @story_types = @project.story_types.includes(:outro_video).order(:name)
+    @story_counts = @project.stories.group(:story_type_id).count
   end
 
   def show
@@ -14,9 +16,9 @@ class StoryTypesController < ActionController::Base
 
   # Attach, swap or remove (blank id) the outro played at the end of this type's videos.
   def update_outro
-    @story_type = StoryType.find(params[:id])
+    @story_type = @project.story_types.find(params[:id])
     outro_id = params[:outro_video_id].presence
-    outro = outro_id && OutroVideo.find_by(id: outro_id)
+    outro = outro_id && @project.outro_videos.find_by(id: outro_id)
 
     if outro_id && outro.nil?
       flash.now[:alert] = "That outro video no longer exists."
@@ -42,7 +44,7 @@ class StoryTypesController < ActionController::Base
   end
 
   def create
-    story_type = StoryType.new(story_type_params)
+    story_type = @project.story_types.new(story_type_params)
     if story_type.save
       render json: { id: story_type.id, name: story_type.name }
     else
@@ -56,8 +58,8 @@ class StoryTypesController < ActionController::Base
   private
 
   def load_story_type_page
-    @story_type ||= StoryType.includes(outro_video: { video_attachment: :blob }).find(params[:id])
-    @outro_videos = OutroVideo.order(:name)
+    @story_type ||= @project.story_types.includes(outro_video: { video_attachment: :blob }).find(params[:id])
+    @outro_videos = @project.outro_videos.order(:name)
     @story_count = @story_type.stories.count
   end
 

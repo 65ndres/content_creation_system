@@ -690,3 +690,56 @@ audio,
   letter-spacing: 0;
   text-transform: none;
 }
+
+/* Project switcher: top of the rail, above the project's own tabs. */
+.project-switcher {
+  display: grid;
+  gap: 0.25rem;
+  margin: -1rem 0 1.75rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.project-link {
+  padding: 0.55rem 0.75rem;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  font-weight: 600;
+}
+
+.project-link:hover {
+  border-color: var(--line);
+}
+
+.project-link.is-active {
+  border-color: var(--ink);
+  background: var(--panel);
+}
+
+.project-link-quiet {
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.settings-form .section-title {
+  margin: 2.25rem 0 1rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--line);
+}
+
+.settings-form .field-help {
+  margin: 0.4rem 0 0;
+}
+
+.settings-form .box {
+  min-height: 140px;
+}
+
+.project-cards {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}

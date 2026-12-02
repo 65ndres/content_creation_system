@@ -84,7 +84,7 @@ class StoryTypesControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "create links the chosen outro video" do
-    outro = OutroVideo.new(name: "Gospel closing")
+    outro = OutroVideo.new(project: projects(:promesas), name: "Gospel closing")
     outro.video.attach(io: file_fixture("outro.mp4").open, filename: "outro.mp4", content_type: "video/mp4")
     outro.save!
 
@@ -120,7 +120,7 @@ class StoryTypesControllerTest < ActionDispatch::IntegrationTest
   end
 
   def uploaded_outro(name = "Gospel closing")
-    outro = OutroVideo.new(name: name)
+    outro = OutroVideo.new(project: projects(:promesas), name: name)
     outro.video.attach(io: file_fixture("outro.mp4").open, filename: "outro.mp4", content_type: "video/mp4")
     outro.save!
     outro

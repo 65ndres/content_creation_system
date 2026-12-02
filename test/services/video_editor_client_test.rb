@@ -3,7 +3,7 @@ require "minitest/mock"
 
 class VideoEditorClientTest < ActiveSupport::TestCase
   test "story video payload sends the story type's outro video" do
-    outro = OutroVideo.new(name: "Gospel closing")
+    outro = OutroVideo.new(project: projects(:promesas), name: "Gospel closing")
     outro.video.attach(io: file_fixture("outro.mp4").open, filename: "outro.mp4", content_type: "video/mp4")
     outro.save!
     story = stories(:one)

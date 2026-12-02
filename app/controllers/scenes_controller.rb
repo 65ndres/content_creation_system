@@ -1,9 +1,9 @@
 class ScenesController < ActionController::Base
+  include ProjectScoped
+
   def rewrite_prompt
-    scene = Scene.find(params[:id])
-    if scene.story_id.to_s != params[:story_id].to_s
-      return redirect_to stories_path
-    end
+    scene = find_story_scene
+    return redirect_to stories_path unless scene
 
     LeonardoClient.rewrite_blocked_scene_prompts(
       scene,
@@ -41,10 +41,9 @@ class ScenesController < ActionController::Base
 
   private
 
+  # The scene must belong to the story in the URL, and the story to this project.
   def find_story_scene
-    scene = Scene.find(params[:id])
-    return if scene.story_id.to_s != params[:story_id].to_s
-
-    scene
+    story = @project.stories.find_by(id: params[:story_id])
+    story&.scenes&.find_by(id: params[:id])
   end
 end

@@ -1,6 +1,7 @@
 class StoryType < ApplicationRecord
   DEFAULT_VOICE_ID = "HIGUfNOdjuWQwwapnTRW"
 
+  belongs_to :project
   belongs_to :outro_video, optional: true
   has_many :stories
 
@@ -8,6 +9,7 @@ class StoryType < ApplicationRecord
   before_save :reset_visual_style, if: :reset_visual_style?
 
   validates :voice_id, presence: true
+  validate :outro_video_in_same_project
   after_save { @visual_style_assigned = false }
 
   def visual_style=(value)
@@ -29,6 +31,12 @@ class StoryType < ApplicationRecord
   end
 
   private
+
+  def outro_video_in_same_project
+    return if outro_video.nil? || outro_video.project_id == project_id
+
+    errors.add(:outro_video, "must belong to the same project")
+  end
 
   def assign_default_voice_id
     self.voice_id = voice_id.to_s.strip

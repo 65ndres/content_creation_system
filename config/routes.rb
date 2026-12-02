@@ -20,34 +20,44 @@ Rails.application.routes.draw do
   # Can be used by load balancers and uptime monitors to verify that the app is live.
   get "up" => "rails/health#show", as: :rails_health_check
 
-  root "dashboard#index"
+  root "projects#home"
+  resources :projects, only: [ :index, :create ]
 
-  get "stories", to: "dashboard#index", as: :stories
-  get "stories/new", to: "dashboard#new", as: :new_story
-  post "stories", to: "dashboard#create", as: :create_story
-  get "stories/:id", to: "dashboard#show", as: :story
-  post "stories/:id/generate_videos", to: "dashboard#generate_videos", as: :generate_story_videos
-  post "stories/:id/create_video", to: "dashboard#create_video", as: :create_story_video
-  post "stories/:id/cancel", to: "dashboard#cancel_in_queue", as: :cancel_story
-  post "stories/:id/retry", to: "dashboard#retry_in_queue", as: :retry_story
-  post "stories/:id/rebuild_scene_videos", to: "dashboard#rebuild_scene_videos", as: :rebuild_story_scene_videos
-  post "stories/:story_id/scenes/:id/rewrite_prompt", to: "scenes#rewrite_prompt", as: :rewrite_story_scene
-  post "stories/:story_id/scenes/:id/generate_video", to: "scenes#generate_video", as: :generate_story_scene_video
-  post "stories/:story_id/scenes/:id/regenerate_video", to: "scenes#regenerate_video", as: :regenerate_story_scene_video
-  post "stories/:story_id/scenes/:id/regenerate_audio", to: "scenes#regenerate_audio", as: :regenerate_story_scene_audio
+  # Every studio page lives under its project, e.g. /projects/promesas/stories.
+  # Controllers fill :project in from the current page (see ProjectScoped), so
+  # helpers like stories_path need no argument there.
+  scope "projects/:project", constraints: { project: /[a-z0-9-]+/ } do
+    get "settings", to: "projects#edit", as: :project_settings
+    post "settings", to: "projects#update", as: :update_project_settings
 
+    get "stories", to: "dashboard#index", as: :stories
+    get "stories/new", to: "dashboard#new", as: :new_story
+    post "stories", to: "dashboard#create", as: :create_story
+    get "stories/:id", to: "dashboard#show", as: :story
+    post "stories/:id/generate_videos", to: "dashboard#generate_videos", as: :generate_story_videos
+    post "stories/:id/create_video", to: "dashboard#create_video", as: :create_story_video
+    post "stories/:id/cancel", to: "dashboard#cancel_in_queue", as: :cancel_story
+    post "stories/:id/retry", to: "dashboard#retry_in_queue", as: :retry_story
+    post "stories/:id/rebuild_scene_videos", to: "dashboard#rebuild_scene_videos", as: :rebuild_story_scene_videos
+    post "stories/:story_id/scenes/:id/rewrite_prompt", to: "scenes#rewrite_prompt", as: :rewrite_story_scene
+    post "stories/:story_id/scenes/:id/generate_video", to: "scenes#generate_video", as: :generate_story_scene_video
+    post "stories/:story_id/scenes/:id/regenerate_video", to: "scenes#regenerate_video", as: :regenerate_story_scene_video
+    post "stories/:story_id/scenes/:id/regenerate_audio", to: "scenes#regenerate_audio", as: :regenerate_story_scene_audio
+
+    get "sources/new", to: "dashboard#new_source", as: :new_source
+    post "sources/generate", to: "sources#generate", as: :generate_source
+    post "sources", to: "sources#create", as: :sources
+
+    get "story_types/new", to: "dashboard#new_story_type", as: :new_story_type
+    post "story_types/generate", to: "story_types#generate", as: :generate_story_type
+    resources :story_types, only: [ :index, :show, :create ]
+    # POST, like the other dashboard actions: api_only mode has no _method override.
+    post "story_types/:id/outro", to: "story_types#update_outro", as: :story_type_outro
+
+    resources :outro_videos, only: [ :index, :create ]
+  end
+
+  # Video files written by video_editor; story and scene ids are global.
   get "media/scenes/:id/:kind", to: "media#scene", as: :scene_media, constraints: { kind: /video|merged/ }
   get "media/stories/:id/video", to: "media#story", as: :story_media
-
-  get "sources/new", to: "dashboard#new_source", as: :new_source
-  post "sources/generate", to: "sources#generate", as: :generate_source
-  resources :sources, only: [ :create ]
-
-  get "story_types/new", to: "dashboard#new_story_type", as: :new_story_type
-  post "story_types/generate", to: "story_types#generate", as: :generate_story_type
-  resources :story_types, only: [ :index, :show, :create ]
-  # POST, like the other dashboard actions: api_only mode has no _method override.
-  post "story_types/:id/outro", to: "story_types#update_outro", as: :story_type_outro
-
-  resources :outro_videos, only: [ :index, :create ]
 end

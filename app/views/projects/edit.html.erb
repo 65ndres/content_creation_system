@@ -12,10 +12,18 @@
     <p class="is-error"><%= current_project.errors.full_messages.to_sentence %></p>
   <% end %>
 
-  <label>
-    <span class="field-label">Project name</span>
-    <%= form.text_field :name, class: "select", required: true %>
-  </label>
+  <div class="form-grid">
+    <label>
+      <span class="field-label">Project name</span>
+      <%= form.text_field :name, class: "select", required: true %>
+    </label>
+
+    <label>
+      <span class="field-label">Accent color</span>
+      <%= form.color_field :accent_color, value: current_project.accent, class: "select" %>
+    </label>
+  </div>
+  <p class="muted field-help">The accent color marks this project's dot in the sidebar and the line across the top of its pages.</p>
 
   <h2 class="section-title">New stories start with</h2>
   <div class="form-grid">
@@ -69,7 +77,7 @@
   <label>
     <span class="field-label">Caption style</span>
     <%= form.text_area :caption_style, class: "box", rows: 5,
-          placeholder: "Tone, length, call to action and hashtags. For example: warm and short, end with “Download Promesas”, add #faith #gospel." %>
+          placeholder: "Tone, length, call to action and hashtags. For example: warm and short, end with a link to the app, add three hashtags." %>
   </label>
   <p class="muted field-help">Used to draft post captions once publishing is added.</p>
 

@@ -1,8 +1,14 @@
 class SourcesController < ActionController::Base
   include ProjectScoped
 
-  layout false
+  # index is a dashboard page; generate/create answer the New source composer with JSON.
+  layout -> { action_name == "index" ? "dashboard" : false }
   wrap_parameters false
+
+  def index
+    @sources = @project.sources.order(created_at: :desc)
+    @story_counts = Story.where(source_id: @sources.select(:id)).group(:source_id).count
+  end
 
   def generate
     prompt = params[:prompt].to_s.strip

@@ -14,7 +14,15 @@ class Project < ApplicationRecord
 
   validates :name, presence: true, uniqueness: { case_sensitive: false }
   validates :slug, presence: true, uniqueness: true, format: { with: /\A[a-z0-9]+(?:-[a-z0-9]+)*\z/ }
+  validates :accent_color, format: { with: /\A#\h{6}\z/, message: "must be a hex color like #c9a24a" }, allow_nil: true
   validate :defaults_belong_to_project
+
+  DEFAULT_ACCENT = "#c9a24a".freeze
+
+  # Hex color for the project's dot and page line; validated, so safe in a style attribute.
+  def accent
+    accent_color.presence || DEFAULT_ACCENT
+  end
 
   def to_param
     slug
@@ -41,6 +49,7 @@ class Project < ApplicationRecord
     self.default_video_generation_model = default_video_generation_model.presence
     self.default_voice_id = default_voice_id.to_s.strip.presence
     self.caption_style = caption_style.to_s.strip.presence
+    self.accent_color = accent_color.to_s.strip.downcase.presence
   end
 
   def defaults_belong_to_project

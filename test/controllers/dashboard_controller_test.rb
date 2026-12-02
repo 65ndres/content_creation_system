@@ -270,7 +270,7 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "select[data-outro-video] option[value='']", text: "None"
     assert_select "select[data-outro-video] option[value=?]", outro.id.to_s, text: "Gospel closing"
-    assert_select "a.tab.is-active", text: "New story type"
+    assert_select "a.tab.is-active", text: "Story types"
   end
 
   test "outro videos tab is highlighted only on its own page" do
@@ -278,5 +278,37 @@ class DashboardControllerTest < ActionDispatch::IntegrationTest
 
     assert_select "a.tab.is-active", count: 1
     assert_select "a.tab.is-active", text: "Outro videos"
+  end
+
+  test "story cards show the first scene still and a hover video once the final video exists" do
+    scenes(:one).update_columns(images_data: [ { "static_url" => "https://cdn.leonardo.ai/still-1.jpg" } ])
+    stories(:one).update_columns(video_url: "https://cdn.example.com/final.mp4", queue_state: "done")
+    scenes(:one).update_columns(merged_audio_video_url: "https://example.com/merged.mp4")
+
+    get stories_url
+
+    assert_select "a.story-card[href=?]", story_path(stories(:one)) do
+      assert_select "img[src=?]", "https://cdn.leonardo.ai/still-1.jpg"
+      assert_select "video[data-hover-play][src=?][preload=none]", "https://cdn.example.com/final.mp4"
+      assert_select ".pill.pill-ready", text: "Final video"
+    end
+  end
+
+  test "story cards fall back to the seed image, then to the story type name" do
+    stories(:one).update_columns(character_seed_image_url: "https://cdn.leonardo.ai/seed.jpg")
+
+    get stories_url
+
+    assert_select "a.story-card[href=?] img[src=?]", story_path(stories(:one)), "https://cdn.leonardo.ai/seed.jpg"
+    assert_select "a.story-card[href=?] .story-poster-empty", story_path(stories(:two)), text: "MyString"
+    assert_select "a.story-card[href=?] video", story_path(stories(:two)), count: 0
+  end
+
+  test "a failed story gets the failed pill" do
+    stories(:one).update_columns(queue_state: "failed")
+
+    get stories_url
+
+    assert_select "a.story-card[href=?] .pill.pill-failed", story_path(stories(:one)), text: "Failed"
   end
 end

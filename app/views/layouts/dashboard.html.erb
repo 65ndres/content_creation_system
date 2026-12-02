@@ -5,25 +5,27 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <%= csrf_meta_tags %>
     <title><%= content_for?(:title) ? yield(:title) : "Stories" %><%= " · #{current_project.name}" if current_project %> · Studio</title>
-    <link rel="stylesheet" href="/dashboard.css">
+    <%# ?v= changes whenever the file does, so browsers never keep an old copy. %>
+    <link rel="stylesheet" href="/dashboard.css?v=<%= File.mtime(Rails.public_path.join("dashboard.css")).to_i %>">
   </head>
-  <body>
+  <body<% if current_project %> style="--project: <%= current_project.accent %>"<% end %>>
     <div class="shell">
       <aside class="rail">
         <p class="mark">Studio</p>
         <nav class="project-switcher" aria-label="Projects">
           <% Project.order(:id).each do |project| %>
-            <%= link_to project.name, stories_path(project: project), class: "project-link #{'is-active' if project == current_project}", aria: { current: (project == current_project ? "page" : nil) } %>
+            <%= link_to stories_path(project: project), class: "project-link #{'is-active' if project == current_project}", aria: { current: (project == current_project ? "page" : nil) } do %>
+              <span class="project-dot" style="--dot: <%= project.accent %>" aria-hidden="true"></span>
+              <span><%= project.name %></span>
+            <% end %>
           <% end %>
           <%= link_to "All projects", projects_path(project: nil), class: "project-link project-link-quiet #{'is-active' if controller_name == 'projects' && action_name.in?(%w[index create])}" %>
         </nav>
         <% if current_project %>
           <nav class="tabs" aria-label="<%= current_project.name %>">
-            <%= link_to "Stories", stories_path, class: "tab #{'is-active' if controller_name == 'dashboard' && action_name.in?(%w[index show])}" %>
-            <%= link_to "New story", new_story_path, class: "tab #{'is-active' if controller_name == 'dashboard' && action_name.in?(%w[new create])}" %>
-            <%= link_to "New source", new_source_path, class: "tab #{'is-active' if action_name == 'new_source'}" %>
-            <%= link_to "Story types", story_types_path, class: "tab #{'is-active' if controller_name == 'story_types'}" %>
-            <%= link_to "New story type", new_story_type_path, class: "tab #{'is-active' if action_name == 'new_story_type'}" %>
+            <%= link_to "Stories", stories_path, class: "tab #{'is-active' if controller_name == 'dashboard' && action_name.in?(%w[index show new create])}" %>
+            <%= link_to "Story types", story_types_path, class: "tab #{'is-active' if controller_name == 'story_types' || action_name == 'new_story_type'}" %>
+            <%= link_to "Sources", sources_path, class: "tab #{'is-active' if controller_name == 'sources' || action_name == 'new_source'}" %>
             <%= link_to "Outro videos", outro_videos_path, class: "tab #{'is-active' if controller_name == 'outro_videos'}" %>
             <%= link_to "Settings", project_settings_path, class: "tab #{'is-active' if controller_name == 'projects' && action_name.in?(%w[edit update])}" %>
           </nav>
@@ -37,6 +39,6 @@
         <%= yield %>
       </main>
     </div>
-    <script src="/dashboard.js" defer></script>
+    <script src="/dashboard.js?v=<%= File.mtime(Rails.public_path.join("dashboard.js")).to_i %>" defer></script>
   </body>
 </html>

@@ -39,12 +39,12 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     other = tiny_rest_story
 
     get stories_url
-    assert_select "a.story-row[href=?]", story_path(stories(:one))
-    assert_select "a.story-row[href=?]", story_path(other, project: "promesas"), count: 0
+    assert_select "a.story-card[href=?]", story_path(stories(:one))
+    assert_select "a.story-card[href=?]", story_path(other, project: "promesas"), count: 0
 
     get stories_url(project: "tiny-rest")
-    assert_select "a.story-row", count: 1
-    assert_select "a.story-row[href=?]", story_path(other, project: "tiny-rest")
+    assert_select "a.story-card", count: 1
+    assert_select "a.story-card[href=?]", story_path(other, project: "tiny-rest")
   end
 
   test "another project's story is not found" do
@@ -197,5 +197,35 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :unprocessable_entity
     assert_select ".is-error", /Name has already been taken/
+  end
+
+  test "the rail colors each project with its accent" do
+    projects(:tiny_rest).update!(accent_color: "#b8a6e8")
+
+    get stories_url(project: "tiny-rest")
+
+    assert_select "body[style=?]", "--project: #b8a6e8"
+    assert_select ".project-link.is-active .project-dot[style=?]", "--dot: #b8a6e8"
+  end
+
+  test "settings save the accent color and reject anything but a hex color" do
+    post project_settings_url, params: { settings: { accent_color: "#AA33CC" } }
+    assert_equal "#aa33cc", projects(:promesas).reload.accent_color
+
+    post project_settings_url, params: { settings: { accent_color: "red; background: url(x)" } }
+    assert_response :unprocessable_entity
+    assert_select ".is-error", /must be a hex color/
+    assert_equal "#aa33cc", projects(:promesas).reload.accent_color
+  end
+
+  test "sources page lists the project's sources with their story counts" do
+    get sources_url
+
+    assert_response :success
+    assert_select "a.tab.is-active", text: "Sources"
+    assert_select "a.btn-primary[href=?]", new_source_path, text: "New source"
+    assert_select ".story-row", count: projects(:promesas).sources.count
+    assert_select ".story-row", text: /tiny_rest|A dragon baby/, count: 0
+    assert_select ".story-row .meta", text: /1 story/
   end
 end

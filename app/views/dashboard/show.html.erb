@@ -14,7 +14,7 @@
 
 <section class="summary">
   <div class="summary-row">
-    <p class="pill"><%= story_status(@story) %></p>
+    <p class="pill <%= story_status_tone(@story) %>"><%= story_status(@story) %></p>
     <% if @story.auto_produce? %>
       <p class="pill">Auto</p>
     <% end %>
@@ -57,7 +57,7 @@
         </figure>
       <% end %>
       <% if @story.video_url.present? %>
-        <video class="final-video" controls src="<%= story_final_video_url(@story) %>"></video>
+        <video class="final-video" controls preload="metadata" src="<%= story_final_video_url(@story) %>"<% if (poster = story_poster_url(@story)) %> poster="<%= poster %>"<% end %>></video>
       <% end %>
     </div>
   <% end %>

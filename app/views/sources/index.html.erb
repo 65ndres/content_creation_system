@@ -1,0 +1,31 @@
+<% content_for :title, "Sources" %>
+
+<header class="page-head">
+  <div>
+    <p class="kicker"><%= current_project.name %></p>
+    <h1>Sources</h1>
+  </div>
+  <%= link_to "New source", new_source_path, class: "btn btn-primary" %>
+</header>
+
+<% if @sources.empty? %>
+  <section class="empty">
+    <p>Write your first source</p>
+    <p class="muted">A source is the raw text a story is written from. <%= link_to "Create a source", new_source_path %></p>
+  </section>
+<% else %>
+  <ul class="story-list">
+    <% @sources.each do |source| %>
+      <li class="story-row">
+        <span class="story-id">#<%= source.id %></span>
+        <span class="story-body">
+          <span><%= truncate(source.text.to_s.squish, length: 180) %></span>
+        </span>
+        <span class="meta">
+          <span><%= pluralize(@story_counts[source.id].to_i, "story") %></span>
+          <time datetime="<%= source.created_at.iso8601 %>"><%= source.created_at.strftime("%b %-d, %Y") %></time>
+        </span>
+      </li>
+    <% end %>
+  </ul>
+<% end %>

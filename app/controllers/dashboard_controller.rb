@@ -1,19 +1,21 @@
 class DashboardController < ActionController::Base
+  include ProjectScoped
+
   layout "dashboard"
   helper_method :scene_audio_url, :scene_video_url, :scene_merged_video_url, :story_final_video_url, :story_status
 
   def index
-    @stories = Story.includes(:story_type, :source, :scenes).order(created_at: :desc)
-    @running = Story.queue_running.includes(:story_type).order(:started_at).to_a
-    @waiting = Story.queue_waiting.includes(:story_type).to_a
-    @failed  = Story.queue_failed.includes(:story_type).order(finished_at: :desc).limit(5).to_a
+    stories  = @project.stories
+    @stories = stories.includes(:story_type, :source, :scenes).order(created_at: :desc)
+    # The queue is shared by every project; this page lists only this project's part of it.
+    @running = stories.queue_running.includes(:story_type).order(:started_at).to_a
+    @waiting = stories.queue_waiting.includes(:story_type).to_a
+    @failed  = stories.queue_failed.includes(:story_type).order(finished_at: :desc).limit(5).to_a
   end
 
   def new
     load_story_form
-    @story = Story.new(
-      image_generation_model: LeonardoClient::DEFAULT_IMAGE_MODEL
-    )
+    @story = @project.new_story
   end
 
   # One story per picked source, all with the same settings. Each joins the story queue,
@@ -21,10 +23,18 @@ class DashboardController < ActionController::Base
   def create
     source_ids = Array(params.dig(:story, :source_ids)).reject(&:blank?).uniq
     source_ids = [ story_params[:source_id] ].compact_blank if source_ids.empty?
+    # Only this project's sources and story types can be picked.
+    own_ids    = @project.sources.where(id: source_ids).pluck(:id).map(&:to_s)
+    source_ids = source_ids.map(&:to_s) & own_ids
     @story = Story.new(story_params.merge(source_id: source_ids.first))
 
     if source_ids.empty?
       @story.errors.add(:base, "Pick at least one source.")
+      return render_new_story
+    end
+
+    unless @project.story_types.exists?(id: story_params[:story_type_id])
+      @story.errors.add(:base, "Pick one of this project's story types.")
       return render_new_story
     end
 
@@ -48,30 +58,30 @@ class DashboardController < ActionController::Base
   end
 
   def cancel_in_queue
-    story = Story.find(params[:id])
+    story = @project.stories.find(params[:id])
     story.cancel_in_queue!
     redirect_back fallback_location: story_path(story)
   end
 
   def retry_in_queue
-    story = Story.find(params[:id])
+    story = @project.stories.find(params[:id])
     story.retry_in_queue!
     redirect_back fallback_location: story_path(story)
   end
 
   def show
-    @story = Story.includes(:story_type, :source, scenes: { audio_attachment: :blob }).find(params[:id])
+    @story = @project.stories.includes(:story_type, :source, scenes: { audio_attachment: :blob }).find(params[:id])
     @scenes = @story.scenes.order(:id)
   end
 
   def generate_videos
-    story = Story.find(params[:id])
+    story = @project.stories.find(params[:id])
     story.enqueue_scene_generations!
     redirect_to story_path(story)
   end
 
   def create_video
-    story = Story.find(params[:id])
+    story = @project.stories.find(params[:id])
     if story.scenes_audio_video_merge_completed?
       story.update_columns(video_url: nil, video_gen_id: nil)
       CreateStoryVideoJob.perform_later(story)
@@ -80,7 +90,7 @@ class DashboardController < ActionController::Base
   end
 
   def rebuild_scene_videos
-    story = Story.find(params[:id])
+    story = @project.stories.find(params[:id])
     story.scenes.order(:id).each(&:rebuild_slideshow_video!)
     redirect_to story_path(story)
   end
@@ -89,7 +99,7 @@ class DashboardController < ActionController::Base
   end
 
   def new_story_type
-    @outro_videos = OutroVideo.order(:name)
+    @outro_videos = @project.outro_videos.order(:name)
   end
 
   private
@@ -100,8 +110,8 @@ class DashboardController < ActionController::Base
   end
 
   def load_story_form
-    @story_types = StoryType.order(:name)
-    @sources = Source.order(created_at: :desc)
+    @story_types = @project.story_types.order(:name)
+    @sources = @project.sources.order(created_at: :desc)
     @image_models = LeonardoClient::IMAGE_MODEL_CHOICES
     @video_models = LeonardoClient::VIDEO_MODEL_CHOICES
   end
@@ -125,15 +135,15 @@ class DashboardController < ActionController::Base
   end
 
   def scene_video_url(scene)
-    scene.leonardo_video_url.presence || playable_url(scene.video_url) { scene_media_path(scene, kind: "video") }
+    scene.leonardo_video_url.presence || playable_url(scene.video_url) { scene_media_path(scene, kind: "video", project: nil) }
   end
 
   def scene_merged_video_url(scene)
-    playable_url(scene.merged_audio_video_url) { scene_media_path(scene, kind: "merged") }
+    playable_url(scene.merged_audio_video_url) { scene_media_path(scene, kind: "merged", project: nil) }
   end
 
   def story_final_video_url(story)
-    playable_url(story.video_url) { story_media_path(story) }
+    playable_url(story.video_url) { story_media_path(story, project: nil) }
   end
 
   # Remote URLs play as-is; local paths from video_editor go through MediaController.

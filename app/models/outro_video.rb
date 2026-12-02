@@ -3,6 +3,7 @@
 class OutroVideo < ApplicationRecord
   MAX_FILE_SIZE = 200.megabytes
 
+  belongs_to :project
   has_one_attached :video
   has_many :story_types, dependent: :nullify
 

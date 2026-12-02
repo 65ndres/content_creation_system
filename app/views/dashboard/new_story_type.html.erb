@@ -2,7 +2,7 @@
 
 <header class="page-head">
   <div>
-    <p class="kicker">Create</p>
+    <p class="kicker"><%= current_project.name %> · Create</p>
     <h1>New story type</h1>
   </div>
 </header>
@@ -49,6 +49,7 @@
       class="select"
       type="text"
       data-voice-id
+      value="<%= current_project.default_voice_id %>"
       placeholder="<%= StoryType::DEFAULT_VOICE_ID %>"
     >
     <p class="muted">Leave blank to use the default ElevenLabs voice.</p>
@@ -57,7 +58,7 @@
     <select id="story-type-outro-video" class="select" data-outro-video>
       <option value="">None</option>
       <% @outro_videos.each do |outro| %>
-        <option value="<%= outro.id %>"><%= outro.name %></option>
+        <option value="<%= outro.id %>" <%= "selected" if outro.id == current_project.default_outro_video_id %>><%= outro.name %></option>
       <% end %>
     </select>
     <p class="muted">Optional. Plays at the end of this type's videos. <%= link_to "Upload an outro", outro_videos_path %></p>

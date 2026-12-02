@@ -1,4 +1,6 @@
 class SourcesController < ActionController::Base
+  include ProjectScoped
+
   layout false
   wrap_parameters false
 
@@ -21,7 +23,7 @@ class SourcesController < ActionController::Base
       return render json: { error: "Source text is empty." }, status: :unprocessable_entity
     end
 
-    source = Source.create!(text: text)
+    source = @project.sources.create!(text: text)
     render json: { id: source.id }
   rescue StandardError => e
     Rails.logger.error("SourcesController#create failed: #{e.message}")

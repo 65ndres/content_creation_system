@@ -13,3 +13,10 @@ module ActiveSupport
     # Add more helper methods to be used by all tests here...
   end
 end
+
+module ActionDispatch
+  class IntegrationTest
+    # Studio routes sit under /projects/:project; fixtures live in Promesas.
+    setup { self.default_url_options = { project: "promesas" } }
+  end
+end

@@ -212,4 +212,11 @@ class StoryTest < ActiveSupport::TestCase
       assert_not story.create_final_video_if_ready!
     end
   end
+
+  test "source must come from the story type's project" do
+    story = Story.new(story_type: story_types(:one), source: sources(:tiny_rest_source))
+
+    assert_not story.valid?
+    assert_includes story.errors[:source], "belongs to a different project than the story type"
+  end
 end

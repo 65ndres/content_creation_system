@@ -1,6 +1,7 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 one:
+  project: promesas
   name: MyString
   story_prompt_text: MyText
   scenes_json_prompts: MyText
@@ -13,11 +14,25 @@ one:
   voice_id: HIGUfNOdjuWQwwapnTRW
 
 two:
+  project: promesas
   name: MyString
   story_prompt_text: MyText
   scenes_json_prompts: MyText
   output_width: 1
   output_height: 1
+  image_width: 1
+  image_height: 1
+  scene_text_min_chars: 70
+  scene_text_max_chars: 100
+  voice_id: HIGUfNOdjuWQwwapnTRW
+
+tiny_rest_lullaby:
+  project: tiny_rest
+  name: Tiny Rest Lullaby
+  story_prompt_text: MyText
+  scenes_json_prompts: MyText
+  output_width: 1080
+  output_height: 1920
   image_width: 1
   image_height: 1
   scene_text_min_chars: 70

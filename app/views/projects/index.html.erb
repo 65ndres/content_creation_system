@@ -1,0 +1,42 @@
+<% content_for :title, "Projects" %>
+
+<header class="page-head">
+  <div>
+    <p class="kicker">Studio</p>
+    <h1>Projects</h1>
+  </div>
+</header>
+
+<% if @projects.any? %>
+  <ul class="story-list project-cards">
+    <% @projects.each do |project| %>
+      <li>
+        <%= link_to stories_path(project: project), class: "story-row" do %>
+          <span class="story-body">
+            <strong><%= project.name %></strong>
+            <span class="muted">
+              <%= pluralize(project.stories.count, "story") %> ·
+              <%= pluralize(project.story_types.count, "story type") %> ·
+              <%= pluralize(project.sources.count, "source") %>
+            </span>
+          </span>
+        <% end %>
+      </li>
+    <% end %>
+  </ul>
+<% end %>
+
+<%= form_with model: @new_project, scope: :new_project, url: projects_path, method: :post, local: true, class: "composer" do |form| %>
+  <h2 class="section-title">New project</h2>
+  <% if @new_project.errors.any? %>
+    <p class="is-error"><%= @new_project.errors.full_messages.to_sentence %></p>
+  <% end %>
+  <label>
+    <span class="field-label">Name</span>
+    <%= form.text_field :name, class: "select", required: true, placeholder: "Promesas (ES)" %>
+  </label>
+  <div class="composer-bar">
+    <p class="muted">Each project has its own stories, sources, story types and outros.</p>
+    <%= form.submit "Create project", class: "btn btn-primary" %>
+  </div>
+<% end %>

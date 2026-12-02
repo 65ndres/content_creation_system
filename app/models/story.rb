@@ -2,6 +2,9 @@ class Story < ApplicationRecord
   belongs_to :source
   belongs_to :story_type
   has_many   :scenes
+  has_one    :project, through: :story_type
+
+  validate :source_in_story_type_project
 
   # queued → running → done / failed. Cancelled stories leave the queue without running.
   # See StoryQueue: only STORY_QUEUE_CONCURRENCY stories (default 1) run at a time.
@@ -224,6 +227,12 @@ class Story < ApplicationRecord
   end
 
   private
+
+  def source_in_story_type_project
+    return if source.nil? || story_type.nil? || source.project_id == story_type.project_id
+
+    errors.add(:source, "belongs to a different project than the story type")
+  end
 
   def leave_queue!(state, error: nil)
     now = Time.current

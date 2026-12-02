@@ -1,0 +1,9 @@
+promesas:
+  name: Promesas
+  slug: promesas
+  default_auto_produce: true
+
+tiny_rest:
+  name: Tiny Rest
+  slug: tiny-rest
+  default_auto_produce: true

@@ -83,10 +83,13 @@
 
             <div class="approval-actions">
               <button type="submit" class="btn btn-primary">Approve</button>
-              <button type="submit" class="btn" formaction="<%= redraft_post_caption_path(post) %>" formnovalidate>Rewrite caption</button>
-              <button type="submit" class="btn btn-quiet" formaction="<%= decline_post_path(post) %>" formnovalidate>Decline</button>
+              <button type="submit" class="btn" form="redraft-post-<%= post.id %>">Rewrite caption</button>
+              <button type="submit" class="btn btn-quiet" form="decline-post-<%= post.id %>">Decline</button>
             </div>
           <% end %>
+          <%# Separate forms: Rails ties each form's CSRF token to its own URL. %>
+          <%= form_with url: redraft_post_caption_path(post), method: :post, local: true, id: "redraft-post-#{post.id}", class: "button-form" do %><% end %>
+          <%= form_with url: decline_post_path(post), method: :post, local: true, id: "decline-post-#{post.id}", class: "button-form" do %><% end %>
         </li>
       <% end %>
     </ul>

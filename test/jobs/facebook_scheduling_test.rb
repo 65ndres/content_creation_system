@@ -47,6 +47,26 @@ class FacebookSchedulingTest < ActiveJob::TestCase
     assert_equal "Scheduled on Facebook.", fb_target.note
   end
 
+  test "a local final video is on S3 before Facebook is given its link" do
+    @story.update_columns(video_url: file_fixture("outro.mp4").to_s)
+    ActiveStorage::Current.url_options = { host: "https://studio.example.com" }
+    @post.approve!(caption: @post.caption, accounts: [ @fb ], at: @at)
+    given = nil
+    fake = lambda do |video_url:, **|
+      given = video_url
+      blob = @post.reload.video.blob
+      assert blob && blob.service.exist?(blob.key), "the video should be stored before Facebook fetches it"
+      "fb-video"
+    end
+
+    MetaClient.stub(:schedule_facebook_video, fake) do
+      VideoDuration.stub(:seconds, 97.0) { ScheduleFacebookTargetJob.perform_now(fb_target) }
+    end
+
+    assert_equal "fb-video", fb_target.reload.platform_post_id, fb_target.note
+    assert given.present?
+  end
+
   test "moving a scheduled Facebook post deletes it on Facebook and schedules it again" do
     @post.approve!(caption: @post.caption, accounts: [ @fb ], at: @at)
     fb_target.update!(platform_post_id: "old-video", platform_scheduled_for: @at, platform_digest: fb_target.platform_digest_now)

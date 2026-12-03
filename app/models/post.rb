@@ -51,7 +51,7 @@ class Post < ApplicationRecord
     raise ArgumentError, "Write a caption first." if caption.to_s.strip.empty?
     raise ArgumentError, "This post was declined." if declined?
 
-    settled = post_targets.reject(&:pending?)
+    settled = post_targets.reload.reject(&:pending?)
     raise ArgumentError, "Pick at least one account." if times.empty? && settled.empty?
 
     privacy = privacy.to_h.transform_keys(&:to_s)
@@ -61,6 +61,9 @@ class Post < ApplicationRecord
         raise ArgumentError, "Choose who can see the TikTok post on #{account.handle}."
       end
     end
+
+    caption_changed = caption.strip != self.caption.to_s
+    guard_platform_locked!(times, caption_changed)
 
     moved = []
     transaction do
@@ -81,6 +84,10 @@ class Post < ApplicationRecord
       refresh_status!
     end
     moved.each(&:enqueue_publish!)
+    # Facebook has the old caption: schedule those again with the new one.
+    if caption_changed
+      (post_targets.reload.select { |t| t.pending? && t.scheduled_on_platform? } - moved).each(&:sync_platform_schedule_later)
+    end
     self
   end
 
@@ -93,10 +100,17 @@ class Post < ApplicationRecord
   # Back to the Approvals queue, while nothing has gone out yet.
   def unschedule!
     raise ArgumentError, "Only a scheduled post can go back to approvals." unless scheduled?
-    raise ArgumentError, "Part of this post already went out." unless post_targets.all?(&:pending?)
+    raise ArgumentError, "Part of this post already went out." unless post_targets.reload.all?(&:pending?)
+
+    if post_targets.any?(&:platform_locked?)
+      raise ArgumentError, "Facebook posts this in a few minutes, so it can't go back to approvals now."
+    end
 
     transaction do
-      post_targets.update_all(scheduled_at: nil)
+      post_targets.each do |target|
+        target.release_platform_schedule!
+        target.update!(scheduled_at: nil)
+      end
       update!(status: "pending", scheduled_at: nil, approved_at: nil)
     end
   end
@@ -155,6 +169,16 @@ class Post < ApplicationRecord
   end
 
   private
+
+  # A Facebook post minutes from going out can't be moved, dropped or edited.
+  def guard_platform_locked!(times, caption_changed)
+    wanted = times.transform_keys(&:id)
+    post_targets.select { |t| t.pending? && t.platform_locked? }.each do |target|
+      next if !caption_changed && wanted.key?(target.social_account_id) && wanted[target.social_account_id] == target.scheduled_at
+
+      raise ArgumentError, "Facebook posts this in a few minutes, so it can't be changed now."
+    end
+  end
 
   def attach_local_video!(path)
     raise "The final video file is missing (#{path.presence || 'no path'})." unless path.present? && File.file?(path)

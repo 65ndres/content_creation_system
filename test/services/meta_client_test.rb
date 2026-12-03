@@ -42,6 +42,29 @@ class MetaClientTest < ActiveSupport::TestCase
     end
   end
 
+  test "scheduling sends Facebook the time: a scheduled reel, or an unpublished page video" do
+    posts = []
+    fake_post = ->(path, params) { posts << [ path, params ]; { "video_id" => "r1", "id" => "v1" } }
+    ok = Struct.new(:parsed_response, :code) { def success? = true }.new({ "success" => true }, 200)
+    at = Time.zone.parse("2030-01-05 14:00 UTC")
+
+    MetaClient.stub(:post, fake_post) do
+      HTTParty.stub(:post, ok) do
+        assert_equal "r1", MetaClient.schedule_facebook_video(page_id: "p", token: "t", video_url: "https://x/v.mp4",
+                                                              description: "d", duration: 45.0, at: at)
+      end
+      assert_equal "v1", MetaClient.schedule_facebook_video(page_id: "p", token: "t", video_url: "https://x/v.mp4",
+                                                            description: "d", duration: 120.0, at: at)
+    end
+
+    finish = posts.find { |_, params| params[:upload_phase] == "finish" }.last
+    assert_equal "SCHEDULED", finish[:video_state]
+    assert_equal at.to_i, finish[:scheduled_publish_time]
+    page_video = posts.find { |path, _| path == "p/videos" }.last
+    assert_equal false, page_video[:published]
+    assert_equal at.to_i, page_video[:scheduled_publish_time]
+  end
+
   test "Meta error messages come through" do
     response = Struct.new(:parsed_response, :code) do
       def success? = false

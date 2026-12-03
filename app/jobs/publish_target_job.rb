@@ -17,6 +17,11 @@ class PublishTargetJob < ApplicationJob
     post = target.post
     post.refresh_status!
 
+    # Facebook has it on its own schedule and publishes it; just confirm.
+    if target.scheduled_on_platform?
+      return CheckFacebookScheduledJob.set(wait: 1.minute).perform_later(target)
+    end
+
     if account.tiktok?
       publish_to_tiktok(target, account, post)
     elsif account.instagram?

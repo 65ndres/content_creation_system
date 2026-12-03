@@ -114,17 +114,54 @@ class MetaClient
   end
 
   def self.publish_facebook_reel(page_id:, token:, video_url:, description:)
+    video_id = upload_facebook_reel(page_id: page_id, token: token, video_url: video_url)
+    post("#{page_id}/video_reels", access_token: token, video_id: video_id, upload_phase: "finish",
+                                   video_state: "PUBLISHED", description: description)
+    { id: video_id, permalink: "https://www.facebook.com/reel/#{video_id}" }
+  end
+
+  # Facebook keeps scheduled posts itself and publishes them on time, so they
+  # show in Meta Business Suite and don't need the studio running.
+  FACEBOOK_SCHEDULE_MIN_LEAD = 10.minutes
+  FACEBOOK_SCHEDULE_MAX_LEAD = 29.days # Reels; Page videos allow 6 months
+
+  # Upload the video now for Facebook to publish at `at`. Returns its video id.
+  def self.schedule_facebook_video(page_id:, token:, video_url:, description:, duration:, at:)
+    if duration.present? && duration <= FACEBOOK_REEL_MAX_SECONDS
+      video_id = upload_facebook_reel(page_id: page_id, token: token, video_url: video_url)
+      post("#{page_id}/video_reels", access_token: token, video_id: video_id, upload_phase: "finish",
+                                     video_state: "SCHEDULED", scheduled_publish_time: at.to_i, description: description)
+      video_id
+    else
+      post("#{page_id}/videos", access_token: token, file_url: video_url, description: description,
+                                published: false, scheduled_publish_time: at.to_i).fetch("id").to_s
+    end
+  end
+
+  # Whether a scheduled video has gone live, and its link once it has.
+  def self.facebook_video_status(video_id:, token:)
+    body = get(video_id, access_token: token, fields: "published,permalink_url")
+    permalink = body["permalink_url"].presence
+    permalink = "https://www.facebook.com#{permalink}" if permalink&.start_with?("/")
+    { published: body["published"] == true, permalink: permalink }
+  end
+
+  # Take a scheduled video off Facebook (moved, edited or unscheduled).
+  def self.delete_facebook_video(video_id:, token:)
+    parse!(HTTParty.delete(graph_url(video_id), query: { access_token: token }, timeout: 60))
+    true
+  end
+
+  def self.upload_facebook_reel(page_id:, token:, video_url:)
     video_id = post("#{page_id}/video_reels", access_token: token, upload_phase: "start").fetch("video_id").to_s
 
     upload = HTTParty.post("https://rupload.facebook.com/video-upload/#{version}/#{video_id}",
                            headers: { "Authorization" => "OAuth #{token}", "file_url" => video_url },
                            timeout: 120)
     parse!(upload)
-
-    post("#{page_id}/video_reels", access_token: token, video_id: video_id, upload_phase: "finish",
-                                   video_state: "PUBLISHED", description: description)
-    { id: video_id, permalink: "https://www.facebook.com/reel/#{video_id}" }
+    video_id
   end
+  private_class_method :upload_facebook_reel
 
   def self.publish_facebook_page_video(page_id:, token:, video_url:, description:)
     video_id = post("#{page_id}/videos", access_token: token, file_url: video_url, description: description).fetch("id").to_s

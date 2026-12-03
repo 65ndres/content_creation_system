@@ -48,6 +48,7 @@
               <span>
                 <strong><%= account.platform_label %></strong> <span class="muted"><%= account.handle %></span>
                 <% if account.tiktok? && !account.needs_privacy_choice? %><span class="muted account-mode">Draft to the TikTok inbox</span><% end %>
+                <% if target&.note.present? %><span class="muted account-mode"><%= target.note %></span><% end %>
               </span>
             </label>
             <span class="edit-target-state">

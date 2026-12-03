@@ -34,7 +34,7 @@ class ApprovalsControllerTest < ActionDispatch::IntegrationTest
 
   test "approve now publishes to the picked accounts" do
     freeze_time do
-      assert_enqueued_with(job: PublishPostJob, args: [ @post ], at: Time.current) do
+      assert_enqueued_with(job: PublishTargetJob, at: Time.current) do
         post approve_post_url(@post), params: {
           caption: "Edited caption", when: "now",
           social_account_ids: [ social_accounts(:promesas_instagram).id ]

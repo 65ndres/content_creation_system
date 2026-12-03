@@ -31,58 +31,95 @@ class Post < ApplicationRecord
     post
   end
 
-  # Approve with the chosen accounts, now or at a time. Scheduling enqueues
-  # PublishPostJob, which checks the time again before it publishes.
+  # Approve with the chosen accounts, now or at a time; every account gets
+  # the same time. The calendar can move them apart afterwards.
   # privacy: { account_id => TikTok privacy level } for TikTok direct posts,
   # which need one picked for every post.
   def approve!(caption:, accounts:, at: nil, privacy: {})
     raise ArgumentError, "Pick at least one account." if accounts.empty?
+    raise ArgumentError, "Pick a time in the future." if at.present? && at < 1.minute.ago
+
+    publish_at = at.presence || Time.current
+    schedule!(caption: caption, times: accounts.index_with { publish_at }, privacy: privacy)
+  end
+
+  # Set the caption and when each account gets the post ({ account => time }).
+  # Accounts left out are dropped unless they already went out. Each account
+  # that is new or moved gets a PublishTargetJob at its time; the job checks
+  # the time again, so an earlier job for a moved account does nothing.
+  def schedule!(caption:, times:, privacy: {})
     raise ArgumentError, "Write a caption first." if caption.to_s.strip.empty?
+    raise ArgumentError, "This post was declined." if declined?
+
+    settled = post_targets.reject(&:pending?)
+    raise ArgumentError, "Pick at least one account." if times.empty? && settled.empty?
 
     privacy = privacy.to_h.transform_keys(&:to_s)
-    accounts.select(&:needs_privacy_choice?).each do |account|
-      level = privacy[account.id.to_s].to_s
-      unless level.in?(account.privacy_choices)
+    times.each do |account, at|
+      raise ArgumentError, "Pick a time for #{account.platform_label}." if at.blank?
+      if account.needs_privacy_choice? && !privacy[account.id.to_s].to_s.in?(account.privacy_choices)
         raise ArgumentError, "Choose who can see the TikTok post on #{account.handle}."
       end
     end
 
-    publish_at = at.presence || Time.current
-    raise ArgumentError, "Pick a time in the future." if at.present? && publish_at < 1.minute.ago
-
+    moved = []
     transaction do
-      update!(caption: caption.strip, status: "scheduled", scheduled_at: publish_at, approved_at: Time.current)
-      post_targets.where.not(social_account_id: accounts.map(&:id)).delete_all
-      accounts.each do |account|
-        target = post_targets.find_or_create_by!(social_account: account)
-        target.update!(privacy_level: account.needs_privacy_choice? ? privacy[account.id.to_s] : nil)
+      update!(caption: caption.strip, approved_at: approved_at || Time.current)
+      post_targets.pending.where.not(social_account_id: times.keys.map(&:id)).destroy_all
+      times.each do |account, at|
+        target = post_targets.find_or_initialize_by(social_account: account)
+        next unless target.new_record? || target.pending?
+
+        if target.new_record? || target.scheduled_at != at
+          raise ArgumentError, "Pick a time in the future for #{account.platform_label}." if at < 1.minute.ago
+
+          moved << target
+        end
+        target.update!(scheduled_at: at, privacy_level: account.needs_privacy_choice? ? privacy[account.id.to_s] : nil)
       end
+      update!(status: "scheduled") if pending?
+      refresh_status!
     end
-    PublishPostJob.set(wait_until: publish_at).perform_later(self)
+    moved.each(&:enqueue_publish!)
+    self
   end
 
   def decline!
+    raise ArgumentError, "Only a post waiting for approval can be declined." unless pending?
+
     update!(status: "declined")
   end
 
-  # Back to the Approvals queue (a scheduled post that hasn't gone out yet).
+  # Back to the Approvals queue, while nothing has gone out yet.
   def unschedule!
     raise ArgumentError, "Only a scheduled post can go back to approvals." unless scheduled?
+    raise ArgumentError, "Part of this post already went out." unless post_targets.all?(&:pending?)
 
-    update!(status: "pending", scheduled_at: nil, approved_at: nil)
+    transaction do
+      post_targets.update_all(scheduled_at: nil)
+      update!(status: "pending", scheduled_at: nil, approved_at: nil)
+    end
   end
 
+  # Kept for PublishPostJobs queued before accounts had their own times.
   def due?
     scheduled? && scheduled_at.present? && scheduled_at <= 1.minute.from_now
   end
 
-  # Settle the post's status from its targets once none is still running.
+  # Settle the post from its accounts: publishing while one is running,
+  # scheduled (at the next account's time) while one is waiting, then
+  # published or failed once all are done.
   def refresh_status!
-    states = post_targets.reload.map(&:status)
-    return if states.empty? || states.any? { |s| s.in?(%w[pending publishing]) }
+    targets = post_targets.reload.to_a
+    return if targets.empty? || pending? || declined?
 
-    if states.all?("published")
-      update!(status: "published", published_at: post_targets.maximum(:published_at) || Time.current)
+    waiting = targets.select(&:pending?)
+    if targets.any?(&:publishing?)
+      update!(status: "publishing") unless publishing?
+    elsif waiting.any?
+      update!(status: "scheduled", scheduled_at: waiting.filter_map(&:scheduled_at).min || scheduled_at)
+    elsif targets.all?(&:published?)
+      update!(status: "published", published_at: targets.filter_map(&:published_at).max || Time.current)
     else
       update!(status: "failed")
     end
@@ -122,8 +159,12 @@ class Post < ApplicationRecord
   def attach_local_video!(path)
     raise "The final video file is missing (#{path.presence || 'no path'})." unless path.present? && File.file?(path)
 
+    # Locked so two accounts publishing at the same moment upload it once. The
+    # file stays open until the lock's transaction commits and uploads it.
     File.open(path, "rb") do |file|
-      video.attach(io: file, filename: "story-#{story_id}.mp4", content_type: "video/mp4")
+      with_lock do
+        video.attach(io: file, filename: "story-#{story_id}.mp4", content_type: "video/mp4") unless video.attached?
+      end
     end
   end
 end

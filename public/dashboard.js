@@ -179,3 +179,76 @@
     card.addEventListener("blur", stop);
   });
 })();
+
+// Calendar: drag a post to another day in its account's row to move it, or
+// drag one waiting for approval from the tray onto any day to schedule it.
+// The server decides the exact time; the page reloads to show it.
+(() => {
+  const cal = document.querySelector(".cal");
+  if (!cal) return;
+
+  const csrf = document.querySelector('meta[name="csrf-token"]')?.content || "";
+  const status = document.querySelector("[data-cal-status]");
+  let dragged = null;
+
+  const canDrop = (cell) => {
+    if (!dragged || !cell.dataset.dropDate) return false;
+    if (dragged.dataset.moveUrl) return cell.dataset.account === dragged.dataset.account;
+    return Boolean(dragged.dataset.dropUrl);
+  };
+
+  document.querySelectorAll(".cal-card[draggable='true']").forEach((card) => {
+    card.addEventListener("dragstart", (event) => {
+      dragged = card;
+      card.classList.add("is-dragging");
+      event.dataTransfer.effectAllowed = "move";
+      event.dataTransfer.setData("text/plain", card.dataset.moveUrl || card.dataset.dropUrl);
+      cal.classList.add(card.dataset.moveUrl ? "is-moving" : "is-scheduling");
+      cal.querySelectorAll(".cal-cell").forEach((cell) => cell.classList.toggle("is-droppable", canDrop(cell)));
+    });
+    card.addEventListener("dragend", () => {
+      card.classList.remove("is-dragging");
+      cal.classList.remove("is-moving", "is-scheduling");
+      cal.querySelectorAll(".cal-cell").forEach((cell) => cell.classList.remove("is-droppable", "is-over"));
+      dragged = null;
+    });
+  });
+
+  cal.querySelectorAll(".cal-cell").forEach((cell) => {
+    cell.addEventListener("dragover", (event) => {
+      if (!canDrop(cell)) return;
+      event.preventDefault();
+      event.dataTransfer.dropEffect = "move";
+      cell.classList.add("is-over");
+    });
+    cell.addEventListener("dragleave", () => cell.classList.remove("is-over"));
+    cell.addEventListener("drop", async (event) => {
+      if (!canDrop(cell)) return;
+      event.preventDefault();
+      const card = dragged;
+      const url = card.dataset.moveUrl || card.dataset.dropUrl;
+      cell.classList.remove("is-over");
+      cell.appendChild(card);
+      card.classList.add("is-saving");
+      if (status) status.textContent = "Saving…";
+
+      try {
+        const response = await fetch(url, {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", Accept: "application/json", "X-CSRF-Token": csrf },
+          body: JSON.stringify({ date: cell.dataset.dropDate })
+        });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "Couldn't move the post.");
+        window.location.reload();
+      } catch (error) {
+        if (status) {
+          status.textContent = error.message;
+          status.classList.add("is-error");
+        }
+        setTimeout(() => window.location.reload(), 2500);
+      }
+    });
+  });
+})();

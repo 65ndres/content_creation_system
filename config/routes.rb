@@ -66,6 +66,12 @@ Rails.application.routes.draw do
     post "social_accounts/:id/mode", to: "tiktok_oauth#update_mode", as: :social_account_mode
 
     get "approvals", to: "approvals#index", as: :approvals
+    get "calendar", to: "calendar#show", as: :calendar
+    post "calendar/targets/:id/move", to: "calendar#move", as: :move_post_target
+    post "calendar/posts/:id/schedule", to: "calendar#schedule", as: :calendar_schedule_post
+    get "posts/:id/edit", to: "calendar#edit", as: :edit_post
+    post "posts/:id", to: "calendar#update", as: :update_post
+    post "posts/:id/calendar_unschedule", to: "calendar#unschedule", as: :calendar_unschedule_post
     post "stories/:story_id/post", to: "approvals#draft", as: :draft_story_post
     post "posts/:id/approve", to: "approvals#approve", as: :approve_post
     post "posts/:id/decline", to: "approvals#decline", as: :decline_post

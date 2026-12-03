@@ -7,6 +7,34 @@ class PostTarget < ApplicationRecord
 
   enum :status, STATUSES.index_with(&:itself), validate: true
 
+  scope :on_calendar, -> { joins(:post).where.not(posts: { status: %w[pending declined] }) }
+
+  # Time to publish: still waiting, its post approved, and its time here.
+  # (No time means it was queued before accounts had their own times.)
+  def due?
+    pending? && post.status.in?(%w[scheduled publishing]) && (scheduled_at.nil? || scheduled_at <= 1.minute.from_now)
+  end
+
+  def movable?
+    pending? && post.status.in?(%w[scheduled publishing])
+  end
+
+  # Move this account's post to another time (the calendar's drag and drop).
+  def reschedule!(at)
+    raise ArgumentError, "Only a post that hasn't gone out yet can be moved." unless movable?
+    raise ArgumentError, "Pick a time in the future." if at.nil? || at < 1.minute.ago
+
+    transaction do
+      update!(scheduled_at: at)
+      post.refresh_status!
+    end
+    enqueue_publish!
+  end
+
+  def enqueue_publish!
+    PublishTargetJob.set(wait_until: scheduled_at || Time.current).perform_later(self)
+  end
+
   def fail!(message)
     update!(status: "failed", error: message.to_s.truncate(1000))
     post.refresh_status!

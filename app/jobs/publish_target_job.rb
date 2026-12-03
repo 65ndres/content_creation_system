@@ -1,17 +1,21 @@
-# Publishes a post to one account. Instagram and TikTok process the video
-# first, so their results come from CheckInstagramContainerJob and
-# CheckTiktokPublishJob; Facebook answers directly.
+# Runs at an account's scheduled time and publishes the post there. A job for
+# an account that was moved, taken off or already handled does nothing.
+# Instagram and TikTok process the video first, so their results come from
+# CheckInstagramContainerJob and CheckTiktokPublishJob; Facebook answers directly.
 # Errors are recorded on the target instead of raised, so Sidekiq never
 # retries a publish on its own (which could post twice).
 class PublishTargetJob < ApplicationJob
   queue_as :default
 
   def perform(target)
-    return unless target.pending?
+    target.with_lock do
+      return unless target.due?
 
-    target.update!(status: "publishing", attempts: target.attempts + 1)
+      target.update!(status: "publishing", attempts: target.attempts + 1)
+    end
     account = target.social_account
     post = target.post
+    post.refresh_status!
 
     if account.tiktok?
       publish_to_tiktok(target, account, post)

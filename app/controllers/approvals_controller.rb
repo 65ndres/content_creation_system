@@ -2,9 +2,9 @@
 # them, and see what went out (with links) or failed (with a retry).
 class ApprovalsController < ActionController::Base
   include ProjectScoped
+  include PostingHelpers
 
   layout "dashboard"
-  helper_method :story_poster_url, :story_video_src, :local_time
 
   def index
     posts = Post.for_project(@project).includes(story: [ :story_type, :scenes ], post_targets: :social_account)
@@ -73,31 +73,5 @@ class ApprovalsController < ActionController::Base
 
   def find_post
     Post.for_project(@project).find(params[:id])
-  end
-
-  def time_zone
-    Time.find_zone(Rails.configuration.x.studio_time_zone) || Time.find_zone("UTC")
-  end
-
-  def parse_local_time(value)
-    value.present? ? time_zone.parse(value.to_s) : nil
-  rescue ArgumentError
-    nil
-  end
-
-  def local_time(time)
-    time&.in_time_zone(time_zone)
-  end
-
-  def story_video_src(story)
-    url = story.video_url.to_s
-    return if url.blank?
-
-    url.match?(/\Ahttps?:\/\//i) ? url : story_media_path(story, project: nil)
-  end
-
-  def story_poster_url(story)
-    still = Array(story.scenes.min_by(&:id)&.images_data).filter_map { |image| image["static_url"].presence }.first
-    still || story.character_seed_image_url.presence
   end
 end

@@ -1667,3 +1667,8 @@ a.cal-card-title:hover {
 .edit-target .schedule-input {
   width: auto;
 }
+
+/* Empty forms that buttons elsewhere submit (form="…"). */
+.button-form {
+  display: none;
+}

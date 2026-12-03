@@ -36,7 +36,7 @@
               <% if target.note.present? %><span class="muted"><%= target.note %></span><% end %>
               <% if target.failed? %>
                 <span class="is-error target-error"><%= target.error.to_s.truncate(160) %></span>
-                <button type="submit" class="btn btn-small" formaction="<%= retry_post_target_path(target) %>" formmethod="post" formnovalidate>Retry</button>
+                <button type="submit" class="btn btn-small" form="retry-target-<%= target.id %>">Retry</button>
               <% end %>
             </span>
           </div>
@@ -72,8 +72,13 @@
       <button type="submit" class="btn btn-primary">Save</button>
       <%= link_to "Cancel", calendar_path(week: back_week), class: "btn" %>
       <% if @post.scheduled? && @post.post_targets.all?(&:pending?) %>
-        <button type="submit" class="btn btn-quiet" formaction="<%= calendar_unschedule_post_path(@post) %>" formmethod="post" formnovalidate>Move back to approvals</button>
+        <button type="submit" class="btn btn-quiet" form="unschedule-post-<%= @post.id %>">Move back to approvals</button>
       <% end %>
     </div>
+  <% end %>
+  <%# Separate forms: Rails ties each form's CSRF token to its own URL. %>
+  <%= form_with url: calendar_unschedule_post_path(@post), method: :post, local: true, id: "unschedule-post-#{@post.id}", class: "button-form" do %><% end %>
+  <% @targets.each_value.select(&:failed?).each do |target| %>
+    <%= form_with url: retry_post_target_path(target), method: :post, local: true, id: "retry-target-#{target.id}", class: "button-form" do %><% end %>
   <% end %>
 </div>

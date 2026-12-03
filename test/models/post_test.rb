@@ -93,6 +93,34 @@ class PostTest < ActiveJob::TestCase
     assert ig.reload.published?
   end
 
+  test "the S3 copy is deleted once every platform has posted, and kept while one failed" do
+    post = Post.create!(story: @story, caption: "Hi", status: "publishing")
+    post.video.attach(io: StringIO.new("video"), filename: "story.mp4", content_type: "video/mp4")
+    ig = post.post_targets.create!(social_account: social_accounts(:promesas_instagram), status: "published", published_at: Time.current)
+    fb = post.post_targets.create!(social_account: social_accounts(:promesas_facebook), status: "failed", error: "nope")
+
+    assert_no_enqueued_jobs(only: ActiveStorage::PurgeJob) { post.refresh_status! }
+    assert post.failed?
+
+    fb.update!(status: "published", published_at: Time.current)
+    assert_enqueued_with(job: ActiveStorage::PurgeJob) { post.refresh_status! }
+    perform_enqueued_jobs(only: ActiveStorage::PurgeJob)
+    assert post.published?
+    assert_not post.reload.video.attached?
+    assert ig.reload.published?
+  end
+
+  test "a purged video is uploaded again when it is needed" do
+    @story.update_columns(video_url: file_fixture("outro.mp4").to_s)
+    ActiveStorage::Current.url_options = { host: "https://studio.example.com" }
+    post = Post.create!(story: @story, caption: "Hi")
+
+    assert_match "studio.example.com", post.public_video_url
+    post.video.purge
+    assert_match "studio.example.com", post.reload.public_video_url
+    assert post.video.attached?
+  end
+
   test "unschedule sends a scheduled post back to approvals" do
     post = Post.create!(story: @story, caption: "Hi", status: "scheduled", scheduled_at: 1.day.from_now)
 

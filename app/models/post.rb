@@ -134,6 +134,9 @@ class Post < ApplicationRecord
       update!(status: "scheduled", scheduled_at: waiting.filter_map(&:scheduled_at).min || scheduled_at)
     elsif targets.all?(&:published?)
       update!(status: "published", published_at: targets.filter_map(&:published_at).max || Time.current)
+      # Every platform has its own copy now; the S3 one was only for them to
+      # download. (A retry or later post uploads it again from the local file.)
+      video.purge_later if video.attached?
     else
       update!(status: "failed")
     end
@@ -141,6 +144,8 @@ class Post < ApplicationRecord
 
   # A public URL for the final video. Remote renders are used as-is; local
   # files from video_editor are uploaded to S3 first and served presigned.
+  # A fresh link is made each time a platform needs it (never stored), so
+  # its 24 hours only has to cover the platform's download.
   def public_video_url
     source = story.video_url.to_s
     return source if source.match?(/\Ahttps?:\/\//i)

@@ -29,6 +29,7 @@
             <%= link_to approvals_path, class: "tab #{'is-active' if controller_name == 'approvals'}" do %>
               Approvals<% if (waiting = Post.for_project(current_project).pending.count).positive? %> <span class="tab-count"><%= waiting %></span><% end %>
             <% end %>
+            <%= link_to "Calendar", calendar_path, class: "tab #{'is-active' if controller_name == 'calendar'}" %>
             <%= link_to "Outro videos", outro_videos_path, class: "tab #{'is-active' if controller_name == 'outro_videos'}" %>
             <%= link_to "Settings", project_settings_path, class: "tab #{'is-active' if controller_name == 'projects' && action_name.in?(%w[edit update])}" %>
           </nav>

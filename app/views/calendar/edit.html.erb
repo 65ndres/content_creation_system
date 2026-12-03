@@ -1,0 +1,79 @@
+<% content_for :title, "Edit post" %>
+<% story = @post.story %>
+<% back_week = local_time(@post.scheduled_at || @post.published_at || Time.current).to_date.iso8601 %>
+
+<header class="page-head">
+  <div>
+    <p class="kicker"><%= link_to "Calendar", calendar_path(week: back_week) %> · <%= link_to "Story ##{story.id}", story_path(story) %></p>
+    <h1>Edit post</h1>
+  </div>
+</header>
+
+<div class="approval-card post-edit">
+  <div class="approval-media">
+    <% if (src = story_video_src(story)) %>
+      <video controls preload="metadata" playsinline src="<%= src %>"<% if (poster = story_poster_url(story)) %> poster="<%= poster %>"<% end %>></video>
+    <% else %>
+      <div class="placeholder">No final video</div>
+    <% end %>
+  </div>
+
+  <%= form_with url: update_post_path(@post), method: :post, local: true, class: "approval-form" do %>
+    <label class="field-label" for="caption">Caption</label>
+    <textarea id="caption" name="caption" class="box caption-box" rows="7"><%= @post.caption %></textarea>
+    <p class="muted field-help">One caption for every account. Accounts that already posted keep what they posted.</p>
+
+    <fieldset class="approval-accounts">
+      <legend class="field-label">Accounts and times (<%= local_time(Time.current).strftime("%Z") %>)</legend>
+      <% @accounts.each do |account| %>
+        <% target = @targets[account.id] %>
+        <% if target && !target.pending? %>
+          <div class="edit-target is-<%= target.status %>">
+            <span><strong><%= account.platform_label %></strong> <span class="muted"><%= account.handle %></span></span>
+            <span class="edit-target-state">
+              <span class="pill <%= { 'published' => 'pill-ready', 'failed' => 'pill-failed', 'publishing' => 'pill-progress' }[target.status] %>"><%= target.status.humanize %></span>
+              <% if target.published? && target.permalink.present? %><a href="<%= target.permalink %>" target="_blank" rel="noopener">View post</a><% end %>
+              <% if target.note.present? %><span class="muted"><%= target.note %></span><% end %>
+              <% if target.failed? %>
+                <span class="is-error target-error"><%= target.error.to_s.truncate(160) %></span>
+                <button type="submit" class="btn btn-small" formaction="<%= retry_post_target_path(target) %>" formmethod="post" formnovalidate>Retry</button>
+              <% end %>
+            </span>
+          </div>
+        <% else %>
+          <% at = target&.scheduled_at || @post.scheduled_at %>
+          <div class="edit-target">
+            <label class="checkbox-field">
+              <input type="checkbox" name="social_account_ids[]" value="<%= account.id %>"<% if target %> checked<% end %>>
+              <span>
+                <strong><%= account.platform_label %></strong> <span class="muted"><%= account.handle %></span>
+                <% if account.tiktok? && !account.needs_privacy_choice? %><span class="muted account-mode">Draft to the TikTok inbox</span><% end %>
+              </span>
+            </label>
+            <span class="edit-target-state">
+              <input type="datetime-local" name="scheduled_at[<%= account.id %>]" class="select schedule-input"
+                     aria-label="When it posts on <%= account.platform_label %> <%= account.handle %>"
+                     value="<%= local_time(at)&.strftime('%Y-%m-%dT%H:%M') %>">
+              <% if account.needs_privacy_choice? %>
+                <select name="tiktok_privacy[<%= account.id %>]" class="select" aria-label="Who can see the TikTok post on <%= account.handle %>">
+                  <option value="">Who can see it on TikTok?</option>
+                  <% account.privacy_choices.each do |level| %>
+                    <option value="<%= level %>"<% if target&.privacy_level == level %> selected<% end %>><%= SocialAccount::PRIVACY_LABELS.fetch(level, level.humanize) %></option>
+                  <% end %>
+                </select>
+              <% end %>
+            </span>
+          </div>
+        <% end %>
+      <% end %>
+    </fieldset>
+
+    <div class="approval-actions">
+      <button type="submit" class="btn btn-primary">Save</button>
+      <%= link_to "Cancel", calendar_path(week: back_week), class: "btn" %>
+      <% if @post.scheduled? && @post.post_targets.all?(&:pending?) %>
+        <button type="submit" class="btn btn-quiet" formaction="<%= calendar_unschedule_post_path(@post) %>" formmethod="post" formnovalidate>Move back to approvals</button>
+      <% end %>
+    </div>
+  <% end %>
+</div>

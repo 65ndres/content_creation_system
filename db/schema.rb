@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_130000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_150000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -99,8 +99,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_130000) do
     t.datetime "published_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "privacy_level"
+    t.string "note"
+    t.datetime "scheduled_at"
     t.index ["post_id", "social_account_id"], name: "index_post_targets_on_post_id_and_social_account_id", unique: true
     t.index ["post_id"], name: "index_post_targets_on_post_id"
+    t.index ["scheduled_at"], name: "index_post_targets_on_scheduled_at"
     t.index ["social_account_id"], name: "index_post_targets_on_social_account_id"
   end
 
@@ -176,6 +180,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_130000) do
     t.datetime "token_expires_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.text "refresh_token"
+    t.datetime "refresh_token_expires_at"
+    t.string "post_mode", default: "inbox", null: false
+    t.jsonb "privacy_options", default: [], null: false
     t.index ["project_id", "platform", "external_id"], name: "idx_on_project_id_platform_external_id_dce77a3c98", unique: true
     t.index ["project_id"], name: "index_social_accounts_on_project_id"
   end

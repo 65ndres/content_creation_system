@@ -21,7 +21,7 @@ Ensure redis is running
 
 The whole pipeline (Postgres, Redis, this app + Sidekiq, and `../video_editor`) runs in one container: `docker compose up --build`. See [docker/README.md](docker/README.md).
 
-## Publishing to Instagram and Facebook
+## Publishing to Instagram, Facebook and TikTok
 
 Finished videos wait in each project's **Approvals** tab. Nothing is posted until you approve it, either now or at a time you pick. One caption goes to every account; it's drafted from the narration and the project's caption style (Settings), and you can edit it.
 
@@ -35,3 +35,12 @@ Finished videos wait in each project's **Approvals** tab. Nothing is posted unti
 5. In the project's **Settings → Social accounts**, click **Connect Facebook and Instagram** and pick the Page and Instagram account.
 
 Publishing uploads the final video to the S3 bucket for a public link. Facebook gets a Reel when the video is 90 seconds or shorter, and a regular Page video when it's longer (Facebook's Reels limit). Instagram posts it as a Reel.
+
+**One-time TikTok setup**
+
+1. At [developers.tiktok.com](https://developers.tiktok.com/), create an app, add **Login Kit** (platform: **Desktop**) and the **Content Posting API**, and request the `user.info.basic`, `video.upload` and `video.publish` scopes.
+2. Add `http://localhost:3000/auth/tiktok/callback` as the redirect URI. TikTok only allows `http://localhost` for Desktop apps; web apps need `https`.
+3. Put the Client key and Client secret in `.env` as `TIKTOK_CLIENT_KEY` and `TIKTOK_CLIENT_SECRET`, then restart.
+4. In the project's **Settings → Social accounts**, click **Connect TikTok**.
+
+Each TikTok account either sends **drafts to the TikTok inbox** (the default: finish and post them in the TikTok app) or **posts directly**. Direct posts need a "who can see it" choice on every approval, and stay private until TikTok audits the app. The video is uploaded to TikTok in chunks; nothing needs to be public.

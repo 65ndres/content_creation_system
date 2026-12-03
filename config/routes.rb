@@ -62,8 +62,16 @@ Rails.application.routes.draw do
     get "social/meta/pick", to: "meta_oauth#pick", as: :pick_meta_accounts
     post "social/meta/link", to: "meta_oauth#link", as: :link_meta_accounts
     post "social_accounts/:id/remove", to: "meta_oauth#remove", as: :remove_social_account
+    post "social/tiktok/connect", to: "tiktok_oauth#start", as: :connect_tiktok
+    post "social_accounts/:id/mode", to: "tiktok_oauth#update_mode", as: :social_account_mode
 
     get "approvals", to: "approvals#index", as: :approvals
+    get "calendar", to: "calendar#show", as: :calendar
+    post "calendar/targets/:id/move", to: "calendar#move", as: :move_post_target
+    post "calendar/posts/:id/schedule", to: "calendar#schedule", as: :calendar_schedule_post
+    get "posts/:id/edit", to: "calendar#edit", as: :edit_post
+    post "posts/:id", to: "calendar#update", as: :update_post
+    post "posts/:id/calendar_unschedule", to: "calendar#unschedule", as: :calendar_unschedule_post
     post "stories/:story_id/post", to: "approvals#draft", as: :draft_story_post
     post "posts/:id/approve", to: "approvals#approve", as: :approve_post
     post "posts/:id/decline", to: "approvals#decline", as: :decline_post
@@ -74,6 +82,7 @@ Rails.application.routes.draw do
 
   # Facebook Login sends people back here (one fixed URL for every project).
   get "auth/meta/callback", to: "meta_oauth#callback", as: :meta_callback
+  get "auth/tiktok/callback", to: "tiktok_oauth#callback", as: :tiktok_callback
 
   # Video files written by video_editor; story and scene ids are global.
   get "media/scenes/:id/:kind", to: "media#scene", as: :scene_media, constraints: { kind: /video|merged/ }

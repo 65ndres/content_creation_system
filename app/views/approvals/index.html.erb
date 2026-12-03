@@ -53,8 +53,22 @@
               <% @accounts.each do |account| %>
                 <label class="checkbox-field">
                   <input type="checkbox" name="social_account_ids[]" value="<%= account.id %>" checked>
-                  <span><strong><%= account.platform_label %></strong> <span class="muted"><%= account.handle %></span></span>
+                  <span>
+                    <strong><%= account.platform_label %></strong> <span class="muted"><%= account.handle %></span>
+                    <% if account.tiktok? && !account.needs_privacy_choice? %><span class="muted account-mode">Draft to the TikTok inbox</span><% end %>
+                  </span>
                 </label>
+                <% if account.needs_privacy_choice? %>
+                  <label class="privacy-field">
+                    <span class="sr-only">Who can see the TikTok post on <%= account.handle %></span>
+                    <select name="tiktok_privacy[<%= account.id %>]" class="select">
+                      <option value="">Who can see it on TikTok?</option>
+                      <% account.privacy_choices.each do |level| %>
+                        <option value="<%= level %>"><%= SocialAccount::PRIVACY_LABELS.fetch(level, level.humanize) %></option>
+                      <% end %>
+                    </select>
+                  </label>
+                <% end %>
               <% end %>
             </fieldset>
 
@@ -119,6 +133,7 @@
                   <% if target.published? %>
                     <span class="pill pill-ready"><%= target.social_account.platform_label %></span>
                     <% if target.permalink.present? %><a href="<%= target.permalink %>" target="_blank" rel="noopener">View post</a><% end %>
+                    <% if target.note.present? %><span class="muted"><%= target.note %></span><% end %>
                   <% else %>
                     <span class="pill pill-failed"><%= target.social_account.platform_label %></span>
                     <span class="is-error target-error"><%= target.error.to_s.truncate(160) %></span>

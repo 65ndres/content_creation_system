@@ -42,7 +42,7 @@ class PostTest < ActiveJob::TestCase
     instagram = social_accounts(:promesas_instagram)
 
     freeze_time do
-      assert_enqueued_with(job: PublishPostJob, args: [ post ], at: Time.current) do
+      assert_enqueued_with(job: PublishTargetJob, at: Time.current) do
         post.approve!(caption: "  Final caption  ", accounts: [ instagram ])
       end
 
@@ -58,7 +58,7 @@ class PostTest < ActiveJob::TestCase
     post.post_targets.create!(social_account: social_accounts(:promesas_instagram))
     at = 2.days.from_now.change(usec: 0)
 
-    assert_enqueued_with(job: PublishPostJob, at: at) do
+    assert_enqueued_with(job: PublishTargetJob, at: at) do
       post.approve!(caption: "Later", accounts: [ social_accounts(:promesas_facebook) ], at: at)
     end
     assert_equal [ social_accounts(:promesas_facebook) ], post.social_accounts.to_a

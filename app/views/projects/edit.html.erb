@@ -95,7 +95,17 @@
       <% accounts.each do |account| %>
         <li class="account-row">
           <span class="pill <%= account.instagram? ? 'pill-ready' : '' %>"><%= account.platform_label %></span>
-          <span class="account-name"><strong><%= account.handle %></strong><% if account.instagram? && account.name.present? && account.name != account.username %> <span class="muted"><%= account.name %></span><% end %></span>
+          <span class="account-name"><strong><%= account.handle %></strong><% if account.username.present? && account.name.present? && account.name != account.username %> <span class="muted"><%= account.name %></span><% end %></span>
+          <% if account.tiktok? %>
+            <%= form_with url: social_account_mode_path(account), method: :post, local: true, class: "mode-form" do %>
+              <label class="sr-only" for="mode-<%= account.id %>">How TikTok posts go out</label>
+              <select id="mode-<%= account.id %>" name="post_mode" class="select select-small" onchange="this.form.requestSubmit()">
+                <option value="inbox" <%= "selected" if account.post_mode == "inbox" %>>Draft to TikTok inbox</option>
+                <option value="direct" <%= "selected" if account.post_mode == "direct" %>>Post directly</option>
+              </select>
+              <noscript><button type="submit" class="btn btn-small">Save</button></noscript>
+            <% end %>
+          <% end %>
           <%= button_to "Remove", remove_social_account_path(account), method: :post, class: "btn btn-small btn-quiet",
                 form: { onsubmit: "return confirm('Remove #{j account.platform_label} #{j account.handle} from #{j current_project.name}? Scheduled posts to it are dropped.')" } %>
         </li>
@@ -103,6 +113,10 @@
     </ul>
   <% else %>
     <p class="muted">No accounts yet. Finished videos for <%= current_project.name %> go to the accounts you link here, after you approve them.</p>
+  <% end %>
+
+  <% if accounts.any?(&:tiktok?) %>
+    <p class="muted field-help">TikTok inbox drafts arrive in the TikTok app, where you finish and post them. Direct posts stay private until TikTok approves this app.</p>
   <% end %>
 
   <div class="composer-bar">
@@ -115,5 +129,17 @@
     </p>
     <%= button_to "Connect Facebook and Instagram", connect_meta_path, method: :post, class: "btn",
           disabled: !MetaClient.configured? %>
+  </div>
+
+  <div class="composer-bar">
+    <p class="muted">
+      <% if TiktokClient.configured? %>
+        Sign in with TikTok to link the account this project posts to.
+      <% else %>
+        Add <code>TIKTOK_CLIENT_KEY</code> and <code>TIKTOK_CLIENT_SECRET</code> to <code>.env</code> and restart to connect TikTok.
+      <% end %>
+    </p>
+    <%= button_to "Connect TikTok", connect_tiktok_path, method: :post, class: "btn",
+          disabled: !TiktokClient.configured? %>
   </div>
 </section>

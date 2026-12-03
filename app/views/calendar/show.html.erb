@@ -1,0 +1,97 @@
+<% content_for :title, "Calendar" %>
+<% week_end = @days.last %>
+
+<header class="page-head">
+  <div>
+    <p class="kicker"><%= current_project.name %></p>
+    <h1>Calendar</h1>
+  </div>
+  <nav class="week-nav" aria-label="Week">
+    <%= link_to "‹", calendar_path(week: (@week_start - 7.days).iso8601), class: "btn btn-small", "aria-label": "Previous week" %>
+    <span class="week-label">
+      <%= @week_start.strftime("%b %-d") %> – <%= week_end.strftime(week_end.month == @week_start.month ? "%-d, %Y" : "%b %-d, %Y") %>
+    </span>
+    <%= link_to "›", calendar_path(week: (@week_start + 7.days).iso8601), class: "btn btn-small", "aria-label": "Next week" %>
+    <% unless @days.include?(@today) %>
+      <%= link_to "This week", calendar_path, class: "btn btn-small btn-quiet" %>
+    <% end %>
+  </nav>
+</header>
+
+<% if @accounts.empty? %>
+  <section class="empty">
+    <p>Link where this project posts</p>
+    <p class="muted">Connect Facebook, Instagram or TikTok in <%= link_to "Settings", project_settings_path %>. Each account gets its own row here.</p>
+  </section>
+<% else %>
+  <% if @tray.any? %>
+    <section class="cal-tray" aria-labelledby="tray-title">
+      <h2 class="section-title" id="tray-title">Waiting for approval · <%= @tray.size %></h2>
+      <p class="muted cal-hint">Drag one onto a day to approve it for every account at <%= CalendarController::DEFAULT_HOUR %>:00 AM, or open it in <%= link_to "Approvals", approvals_path %>.</p>
+      <ul class="cal-tray-list">
+        <% @tray.each do |post| %>
+          <% story = post.story %>
+          <% ready = post.caption.present? %>
+          <li class="cal-card cal-card-tray<%= ' is-disabled' unless ready %>"
+              <% if ready %>draggable="true" data-drop-url="<%= calendar_schedule_post_path(post, week: @week_start.iso8601) %>"<% end %>
+              title="<%= ready ? 'Drag onto a day' : 'The caption is still being written' %>">
+            <%= render "calendar/thumb", story: story %>
+            <span class="cal-card-body">
+              <span class="cal-card-title"><%= post.caption.to_s.lines.first.to_s.strip.presence || "Story ##{story.id}" %></span>
+              <span class="cal-card-meta"><%= link_to "Review", approvals_path(anchor: "post-#{post.id}") %><% unless ready %> · writing caption…<% end %></span>
+            </span>
+          </li>
+        <% end %>
+      </ul>
+    </section>
+  <% end %>
+
+  <div class="cal" role="grid" aria-label="Posts for the week of <%= @week_start.strftime('%B %-d') %>" style="--days: <%= @days.size %>">
+    <div class="cal-row cal-head" role="row">
+      <div class="cal-lane-label" role="columnheader"><span class="muted"><%= local_time(Time.current).strftime("%Z") %></span></div>
+      <% @days.each do |day| %>
+        <div class="cal-day-head<%= ' is-today' if day == @today %><%= ' is-past' if day < @today %>" role="columnheader">
+          <span class="cal-dow"><%= day.strftime("%a") %></span>
+          <span class="cal-date"><%= day.day %></span>
+        </div>
+      <% end %>
+    </div>
+
+    <% @accounts.each do |account| %>
+      <div class="cal-row" role="row">
+        <div class="cal-lane-label" role="rowheader">
+          <span class="pill pill-<%= account.platform %>"><%= account.platform_label %></span>
+          <span class="cal-handle"><%= account.handle %></span>
+        </div>
+        <% @days.each do |day| %>
+          <% past = day < @today %>
+          <div class="cal-cell<%= ' is-today' if day == @today %><%= ' is-past' if past %>" role="gridcell"
+               data-account="<%= account.id %>"<% unless past %> data-drop-date="<%= day.iso8601 %>"<% end %>
+               aria-label="<%= account.platform_label %>, <%= day.strftime('%A %B %-d') %>">
+            <% Array(@cells[[ account.id, day ]]).each do |target| %>
+              <% post = target.post %>
+              <% movable = target.movable? %>
+              <div class="cal-card is-<%= target.status %><%= ' is-locked' unless movable %>"
+                   <% if movable %>draggable="true" data-move-url="<%= move_post_target_path(target, week: @week_start.iso8601) %>" data-account="<%= account.id %>"<% end %>>
+                <%= render "calendar/thumb", story: post.story %>
+                <span class="cal-card-body">
+                  <span class="cal-card-time">
+                    <%= local_time(target.scheduled_at).strftime("%-l:%M %p") %>
+                    <% unless target.pending? %><span class="cal-status"><%= target.status.humanize %></span><% end %>
+                  </span>
+                  <%= link_to (post.caption.to_s.lines.first.to_s.strip.presence || "Story ##{post.story_id}"), edit_post_path(post), class: "cal-card-title" %>
+                  <% if target.published? && target.permalink.present? %>
+                    <a class="cal-card-meta" href="<%= target.permalink %>" target="_blank" rel="noopener">View post</a>
+                  <% elsif target.failed? %>
+                    <span class="cal-card-meta is-error" title="<%= target.error %>">Failed</span>
+                  <% end %>
+                </span>
+              </div>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+  <p class="muted cal-hint" data-cal-status role="status" aria-live="polite">Drag a post to another day to move it on that account; it keeps its time. Click a post to edit it.</p>
+<% end %>

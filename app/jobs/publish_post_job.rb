@@ -12,7 +12,8 @@ class PublishPostJob < ApplicationJob
     end
 
     begin
-      post.public_video_url
+      # Meta fetches the video from a public URL; TikTok gets the file uploaded.
+      post.public_video_url if post.social_accounts.any? { |account| !account.tiktok? }
     rescue StandardError => e
       Rails.logger.error("PublishPostJob post=#{post.id}: #{e.message}")
       post.post_targets.each { |target| target.update!(status: "failed", error: "Video upload failed: #{e.message}".truncate(1000)) }

@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_150000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -102,6 +102,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_150000) do
     t.string "privacy_level"
     t.string "note"
     t.datetime "scheduled_at"
+    t.string "platform_post_id"
+    t.datetime "platform_scheduled_for"
+    t.string "platform_digest"
     t.index ["post_id", "social_account_id"], name: "index_post_targets_on_post_id_and_social_account_id", unique: true
     t.index ["post_id"], name: "index_post_targets_on_post_id"
     t.index ["scheduled_at"], name: "index_post_targets_on_scheduled_at"

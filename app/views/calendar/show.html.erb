@@ -78,6 +78,7 @@
                   <span class="cal-card-time">
                     <%= local_time(target.scheduled_at).strftime("%-l:%M %p") %>
                     <% unless target.pending? %><span class="cal-status"><%= target.status.humanize %></span><% end %>
+                    <% if target.pending? && target.scheduled_on_platform? %><span class="cal-status" title="Facebook has it scheduled and will post it itself.">On Facebook</span><% end %>
                   </span>
                   <%= link_to (post.caption.to_s.lines.first.to_s.strip.presence || "Story ##{post.story_id}"), edit_post_path(post), class: "cal-card-title" %>
                   <% if target.published? && target.permalink.present? %>

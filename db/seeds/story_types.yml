@@ -1,32 +1,18 @@
-# Snapshot of story types from the local development database (2026-11-26).
+# Snapshot of story types from the local development database (2026-12-07).
 # Loaded by db/seeds.rb, which creates or updates each one by name.
-# outro_video is matched by OutroVideo name; brand_assets ids are Leonardo uploads.
+# project is matched by Project name, outro_video by OutroVideo name in that project;
+# brand_assets ids are Leonardo uploads.
 ---
-- name: Christian gospel (paper relief)
-  story_prompt_text: |
+- name: Christian gospel
+  project: Promesas
+  story_prompt_text: |-
     Read the story above.
-    You're a christian story teller. Do not change any word of the story.
+    You're a christian story teller. Do not change anything in the story.
     Begin with one sentence of no more than 25 words that shares the teaching of the story. Open that sentence naturally, the way a narrator would say it out loud, with a phrase such as 'Today's teaching is that', 'The teaching from today's reading is that', or 'Today's verse teaches us that'. Never use a label such as 'Teaching:'.
     Then leave a blank line and write the story exactly as given, starting with its reference.
-
-    Split the teaching and the story into short beats, in order. Break only after a period or existing strong punctuation such as !, ?, ; or :, never at a comma. Keep every word, spelling, capitalization, punctuation mark and word order of each beat exactly as written; never paraphrase, summarize, add or remove words.
-    After each beat, on its own line, write a scene direction in square brackets that starts with "[SCENE:" and says who is on screen, what each of them is doing (pose, gesture, where they look), where they are, and how the camera moves. Leave one blank line between beats.
-
-    Rules for scene directions:
-    - The teaching's direction establishes the world of the cited book (first-century Galilee or Jerusalem for the Gospels, and so on); it is never a title card.
-    - Call Jesus "Jesus" every time. In parables, the master, lord, king, bridegroom, landowner, shepherd or father figure is written as "the master (shown as Jesus)" or the matching role with "(shown as Jesus)".
-    - Give every other person or group one short name the first time they appear (for example "John", "the first servant", "the disciples") and use exactly that name in every later direction.
-    - Never show God as a person. Show divine presence through light, fire, cloud, wind, the temple or creation.
-    - Show only people and events the beat mentions or clearly implies; do not invent subplots, events or characters.
-    - Describe only actions, places and moods, not faces, ages, bodies or clothing; looks are added later.
-    - Describe hard moments symbolically and calmly, without words such as blood, wound, injury, violence, trampling, crushing or fallen.
-    - Never ask for text, letters or readable writing.
-
-    Return only the teaching beat and the story beats, each followed by its scene direction, with nothing after the last direction.
+    Return only the teaching sentence followed by the story, with nothing after the story.
   scenes_json_prompts: |-
     I have a Bible passage that may begin with a one-sentence teaching before the Scripture. Create image prompts for every scene without inventing events, characters, or plot.
-
-    The text is split into beats. Each beat is followed by a scene direction in square brackets that starts with [SCENE:. The directions are not narration: never put them, or any part of them, in an 'original'. Leave them out when checking that the 'original' values reproduce the teaching and Scripture exactly. Build each image prompt from the direction that follows its beat, keeping who is on screen, what each person is doing, the place and the camera; when you combine beats into one 'original', merge their directions into one moment. Use the same character names as the directions.
 
     Return ONLY valid JSON. The root object must contain one key named 'pairs'. Each pair must contain 'original' and 'aiImagePrompts'. Each 'aiImagePrompts' value must be an array containing exactly one string.
 
@@ -44,11 +30,95 @@
 
     Split scenes only after periods or existing strong punctuation such as !, ?, ;, or :. Never split scenes at commas.
 
-    Do not add verse numbers, headings, labels, or citations. Combining all Scripture 'original' values in order must reproduce the supplied Scripture exactly, without the bracketed scene directions.
+    Do not add verse numbers, headings, labels, or citations. Combining all Scripture 'original' values in order must reproduce the supplied Scripture exactly.
 
     Do not add any transition, introduction, or bridging pair of your own. The teaching already introduces itself.
 
     Copy the teaching exactly, before the reference. Preserve every word and punctuation mark. Give every teaching sentence at least one scene.
+
+    PALETTE (the only colors allowed, use these exact names): Cerulean Blue, Lavender, Dusty Pink, Coral, Marigold Orange, Vermilion, Soft White, Deep Navy. Cerulean Blue is #278dab, a medium cerulean teal blue. Marigold Orange is #ff941f, a bright warm marigold orange. Never write hex codes in image prompts; write only the color names, and describe Cerulean Blue as 'Cerulean Blue (medium teal blue)' and Marigold Orange as 'Marigold Orange (bright warm orange)' the first time each appears in a prompt. Roles: Cerulean Blue for daytime sky; Deep Navy for night sky, darkness, and deep shadow; Lavender for rocks, cliffs, stone, and shade; Dusty Pink for walls, clouds, and ground; Coral for warm backgrounds and fire; Marigold Orange only for the sun disc, small lamp flames, and small wooden objects, never for cast light, glows, lit paths, or highlights; Soft White for holy or radiant robes, and for all light, glows, and highlights; Vermilion for small accents only.
+
+    Start every image prompt with 'Create a retro 1980s anime-style screen-print illustration of...' Name a palette color for every major element of the setting, following the roles above (for example, 'Lavender cliffs under a Cerulean Blue sky with a large Marigold Orange sun disc'). End every image prompt with this exact style block, copied word for word: 'Style: thin black ink linework with light hatching, flat color fills, no gradients, soft risograph grain. Colors limited to cerulean blue, lavender, dusty pink, coral, marigold orange, vermilion, soft white, deep navy, and black ink. No brown (except Jesus's hair and beard), beige, tan, gray, or green. Bold simple shapes. Vertical 9:16, full-bleed artwork filling the whole canvas with no border, frame, or margin. No text, no color swatches, no palette chart.'
+
+    Illustrate the exact spoken beat through action, setting, gestures, light, paths, scrolls, storms, speakers, listeners, worship, or symbolic objects. Do not invent subplots, events, or characters.
+
+    Keep every scene in the historical and literary world of the cited book. Psalms should show ancient Israelite worship. Wisdom books should show city gates, elders, households, workshops, or contrasting paths. Torah should show the ancient Near East, Egypt, wilderness, Sinai, or the tabernacle. Historical books should show palaces, city walls, prophets, battles, or exile. Prophets should show their named cities, ruins, restoration, or visions. Gospels should show first-century Galilee or Jerusalem. Acts and Epistles should show Roman roads, cities, prisons, house churches, or letters. Revelation should appear visionary and cosmic. Infer the proper setting for other books.
+
+    The first image must establish the book's world and must not be a title card. Maintain continuity unless the source changes the setting.
+
+    For every person shown, add a short outfit note of no more than 10 words: garment style plus one or two exact palette names (for example, 'Marigold Orange robe, Lavender sash'). Jesus always appears exactly the same: a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest, brown hair, and a brown beard. Every image prompt that shows Jesus must describe him with exactly this wording: 'Jesus with brown hair and a brown beard, wearing a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest'. Never change his clothing or colors, even if the passage mentions other garments. Never put Marigold Orange on Jesus: no Marigold Orange clothing, sash, light, or glow on or around him; any light on him is a Soft White glow. In parables, the master, lord, king, bridegroom, landowner, shepherd, or father figure is drawn exactly as Jesus, with the same exact wording, and is called 'the master (shown as Jesus)' or the matching role. No one else wears a Soft White robe or a Dusty Pink mantle over the shoulder. Give each other named character one outfit when they first appear, and repeat that exact wording in every later scene that shows them. Give groups a mix of Coral, Marigold Orange, Lavender, Cerulean Blue, and Dusty Pink tunics. Apart from Jesus's brown hair and brown beard, do not describe anyone's face, age, hair, or body. Do not depict God as a human figure; parable figures drawn as Jesus are the only exception. Show divine presence through light, fire, cloud, wind, the temple, or creation.
+
+    Include no readable text, captions, verse numbers, modern objects, or modern settings. Image safety filters react to sensitive words even when negated. When a passage mentions crushing, trampling, wounds, death, or violence, show it symbolically or as a calm moment, and never write words such as blood, wound, injury, violence, trampling, crushing, or fallen in an image prompt, not even as "no blood" or "unharmed". Show crowds as people standing with space between them, never pressed together.
+
+    Each image prompt must be no longer than 1500 characters, including the style block.
+  scene_text_min_chars: 20
+  scene_text_max_chars: 280
+  image_width: 576
+  image_height: 1024
+  output_width: 1080
+  output_height: 1920
+  voice_id: C9fbwSpEaejywLWx722Z
+  visual_style: 'Create a retro 1980s anime-style screen-print illustration of...
+    Style: thin black ink linework with light hatching, flat color fills, no gradients,
+    soft risograph grain. Colors limited to cerulean blue, lavender, dusty pink, coral,
+    marigold orange, vermilion, soft white, deep navy, and black ink. No brown (except
+    Jesus''s hair and beard), beige, tan, gray, or green. Bold simple shapes.'
+  brand_assets: {}
+  cast: []
+  extend_cast: false
+  render_settings:
+    fill_output: true
+    caption_center_y: 1325
+    caption_margin_right: 140
+- name: Christian gospel (paper relief)
+  project: Promesas
+  story_prompt_text: |
+    Read the story above.
+    You're a christian story teller. Do not change any word of the story.
+    Begin with a hook: one or two short sentences, no more than 30 words in total, that make the viewer need to hear the passage. Use a surprising fact, a tension, or a question the passage answers, for example 'The first pope was a fisherman who once begged Jesus to leave him. Why would he say that?' or 'Is Jesus half God and half man? It's one of the most common mistakes about Christmas.' Build it from the most striking concrete detail in the passage (a person, a number, a command, a twist) and end with a question the passage answers; never write a vague line such as 'Look closer.' or 'Listen to this.' Speak to the viewer directly, never give away how the passage ends, never state facts the passage or well-known Church teaching does not support, and never open with 'Today's teaching' or a label such as 'Hook:'.
+    Then leave a blank line and write the story exactly as given, starting with its reference.
+    After the story, leave a blank line and end with one sentence of no more than 25 words that shares the teaching of the story. Open that sentence naturally, the way a narrator would say it out loud, with a phrase such as 'Today's teaching is that' or 'Today's Gospel teaches us that'. Never use a label such as 'Teaching:'.
+
+    Split the hook, the story and the teaching into short beats, in order. Break only after a period or existing strong punctuation such as !, ?, ; or :, never at a comma. Keep every word, spelling, capitalization, punctuation mark and word order of each beat exactly as written; never paraphrase, summarize, add or remove words.
+    After each beat, on its own line, write a scene direction in square brackets that starts with "[SCENE:" and says who is on screen, what each of them is doing (pose, gesture, where they look), where they are, and how the camera moves. Leave one blank line between beats.
+
+    Rules for scene directions:
+    - The hook's direction establishes the world of the cited book (first-century Galilee or Jerusalem for the Gospels, and so on); it is never a title card.
+    - Call Jesus "Jesus" every time. In parables, the master, lord, king, bridegroom, landowner, shepherd or father figure is written as "the master (shown as Jesus)" or the matching role with "(shown as Jesus)".
+    - Give every other person or group one short name the first time they appear (for example "John", "the first servant", "the disciples") and use exactly that name in every later direction.
+    - Never show God as a person. Show divine presence through light, fire, cloud, wind, the temple or creation.
+    - Show only people and events the beat mentions or clearly implies; do not invent subplots, events or characters.
+    - Describe only actions, places and moods, not faces, ages, bodies or clothing; looks are added later.
+    - Describe hard moments symbolically and calmly, without words such as blood, wound, injury, violence, trampling, crushing or fallen.
+    - Never ask for text, letters or readable writing.
+
+    Return only the hook beat, the story beats and the teaching beat, each followed by its scene direction, with nothing after the last direction.
+  scenes_json_prompts: |-
+    I have a Bible passage that may begin with a short hook before the Scripture and end with a one-sentence teaching after it. Create image prompts for every scene without inventing events, characters, or plot.
+
+    The text is split into beats. Each beat is followed by a scene direction in square brackets that starts with [SCENE:. The directions are not narration: never put them, or any part of them, in an 'original'. Leave them out when checking that the 'original' values reproduce the hook, the Scripture and the teaching exactly. Build each image prompt from the direction that follows its beat, keeping who is on screen, what each person is doing, the place and the camera; when you combine beats into one 'original', merge their directions into one moment. Use the same character names as the directions.
+
+    Return ONLY valid JSON. The root object must contain one key named 'pairs'. Each pair must contain 'original' and 'aiImagePrompts'. Each 'aiImagePrompts' value must be an array containing exactly one string.
+
+    Important: valid JSON requires double quotes in the generated JSON, even though this instruction uses single quotes when referring to keys and phrases.
+
+    If the text begins with a hook, the first 'original' is that hook and the second 'original' must be the spoken reference. Otherwise the first 'original' must be the spoken reference.
+
+    For a range: '[Book] chapter [number], from verse [start] to [end]'
+
+    For one verse: '[Book] chapter [number], verse [number]'
+
+    Do not repeat the citation later.
+
+    Every Scripture 'original' must match the source 100% exactly. Preserve every word, spelling, capitalization, punctuation mark, and word order. Never paraphrase, summarize, explain, add, remove, improve, or replace Scripture.
+
+    Split scenes only after periods or existing strong punctuation such as !, ?, ;, or :. Never split scenes at commas.
+
+    Do not add verse numbers, headings, labels, or citations. Combining all Scripture 'original' values in order must reproduce the supplied Scripture exactly, without the bracketed scene directions.
+
+    Do not add any transition, introduction, or bridging pair of your own. The hook already introduces the passage.
+
+    Copy the hook exactly, before the reference, and copy the closing teaching exactly, as the last 'original' after the Scripture. Preserve every word and punctuation mark. Give every hook and teaching sentence at least one scene.
 
     PALETTE (the only colors allowed, use these exact names): Cerulean Blue, Lavender, Dusty Pink, Coral, Marigold Orange, Vermilion, Soft White, Deep Navy, Mustard Yellow. Cerulean Blue is #278dab, a medium cerulean teal blue. Marigold Orange is #ff941f, a bright warm marigold orange. Mustard Yellow is #d4a72c, a muted golden mustard. Never write hex codes in image prompts; write only the color names, and describe Cerulean Blue as 'Cerulean Blue (medium teal blue)', Marigold Orange as 'Marigold Orange (bright warm orange)', and Mustard Yellow as 'Mustard Yellow (muted golden mustard)' the first time each appears in a prompt. Roles: Cerulean Blue for daytime sky; Deep Navy for night sky, darkness, and deep shadow; Lavender for rocks, cliffs, stone, and shade; Dusty Pink for walls, clouds, and ground; Coral for warm backgrounds and fire; Marigold Orange only for the sun disc, small lamp flames, and small wooden objects, never for cast light, glows, lit paths, or highlights; Soft White for holy or radiant robes, and for all light, glows, and highlights; Vermilion for small accents only; Mustard Yellow for grain fields, baskets, pottery, rope, and clothing.
 
@@ -60,30 +130,36 @@
 
     The first image must establish the book's world and must not be a title card. Maintain continuity unless the source changes the setting.
 
-    For every person shown, add a short outfit note of no more than 10 words: garment style plus one or two exact palette names (for example, 'Marigold Orange robe, Lavender sash'). Jesus always appears exactly the same: a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest, brown hair, and a brown beard. Every image prompt that shows Jesus must describe him with exactly this wording: 'Jesus with brown hair and a brown beard, wearing a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest'. Never change his clothing or colors, even if the passage mentions other garments. Never put Marigold Orange on Jesus: no Marigold Orange clothing, sash, light, or glow on or around him; any light on him is a Soft White glow. In parables, the master, lord, king, bridegroom, landowner, shepherd, or father figure is drawn exactly as Jesus, with the same exact wording, and is called 'the master (shown as Jesus)' or the matching role. No one else wears a Soft White robe or a Dusty Pink mantle over the shoulder. Give each other named character one outfit when they first appear, and repeat that exact wording in every later scene that shows them. Give groups a mix of Coral, Marigold Orange, Mustard Yellow, Lavender, Cerulean Blue, and Dusty Pink tunics. Every person, Jesus included, has a very simple face: two small dark dot eyes, short brow lines, a tiny nose, and a small calm mouth; never a blank or featureless face. Apart from Jesus's brown hair and brown beard and this simple face, do not describe anyone's face, age, hair, or body. Do not depict God as a human figure; parable figures drawn as Jesus are the only exception. Show divine presence through light, fire, cloud, wind, the temple, or creation.
+    For every person shown, add a short outfit note of no more than 10 words: garment style plus one or two exact palette names (for example, 'Marigold Orange robe, Lavender sash'). Jesus always appears exactly the same: a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest, brown hair, and a brown beard. Every image prompt that shows Jesus must describe him with exactly this wording: 'Jesus with brown hair and a brown beard, wearing a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest'. Never change his clothing or colors, even if the passage mentions other garments. Never put Marigold Orange on Jesus: no Marigold Orange clothing, sash, light, or glow on or around him; any light on him is a Soft White glow. Exception: when the passage is about his conception, birth, or childhood (the Annunciation, the Nativity, the manger, the shepherds, the Magi, the Presentation, the Holy Family, the boy Jesus in the temple), show Jesus as a newborn baby wrapped in Soft White swaddling cloths with a soft Soft White glow, or as a small child or boy in a plain Soft White tunic, never with a beard or the adult robe and mantle. In parables, the master, lord, king, bridegroom, landowner, shepherd, or father figure is drawn exactly as Jesus, with the same exact wording, and is called 'the master (shown as Jesus)' or the matching role. No one else wears a Soft White robe or a Dusty Pink mantle over the shoulder. Give each other named character one outfit when they first appear, and repeat that exact wording in every later scene that shows them. Give groups a mix of Coral, Marigold Orange, Mustard Yellow, Lavender, Cerulean Blue, and Dusty Pink tunics. Every person, Jesus included, has a very simple face: two small dark dot eyes, short brow lines, a tiny nose, and a small calm mouth; never a blank or featureless face. Apart from Jesus's brown hair and brown beard and this simple face, do not describe anyone's face, age, hair, or body. Do not depict God as a human figure; parable figures drawn as Jesus are the only exception. Show divine presence through light, fire, cloud, wind, the temple, or creation.
 
     Include no readable text, captions, verse numbers, modern objects, or modern settings. Image safety filters react to sensitive words even when negated. When a passage mentions crushing, trampling, wounds, death, or violence, show it symbolically or as a calm moment, and never write words such as blood, wound, injury, violence, trampling, crushing, or fallen in an image prompt, not even as "no blood" or "unharmed". Show crowds as people standing with space between them, never pressed together.
 
     Each image prompt must be no longer than 1500 characters, including the style block.
-  visual_style: 'Create a handcrafted layered paper relief artwork of... Style: handcrafted layered paper relief, sculpted cut-paper art. Every surface embossed with fine carved grooves: swirling concentric ridges in clouds and smoke, long parallel striations on hills, ground, water, and robes, tiny clustered scale textures on foliage and stone. Solid matte color on each paper layer, no gradients, no black outlines; depth comes only from soft shadows between stacked layers. Every person has a simple face: dot eyes, short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion, soft white, and deep navy. No brown (except Jesus''s hair and beard), beige, tan, gray, or green. Bold simple shapes.'
-  voice_id: C9fbwSpEaejywLWx722Z
+  scene_text_min_chars: 20
+  scene_text_max_chars: 280
   image_width: 576
   image_height: 1024
   output_width: 1080
   output_height: 1920
-  scene_text_min_chars: 20
-  scene_text_max_chars: 280
-  extend_cast: true
+  voice_id: C9fbwSpEaejywLWx722Z
+  visual_style: |-
+    Create a handcrafted layered paper relief artwork of...
+    Style: handcrafted layered paper relief, sculpted cut-paper art. Every surface embossed with fine carved grooves. Solid matte color on each paper layer, no gradients, no black outlines; depth comes only from soft shadows between stacked layers. Colors limited to cerulean blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion, soft white, and deep navy. Bold simple shapes.
+  brand_assets: {}
   cast:
   - name: Jesus
-    physical_description: Jesus with brown hair and a brown beard, wearing a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest; a very simple face with two small dark dot eyes, short brow lines, a tiny nose, and a small calm mouth
+    physical_description: Jesus with brown hair and a brown beard, wearing a long
+      plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder
+      and across his chest; a very simple face with two small dark dot eyes, short
+      brow lines, a tiny nose, and a small calm mouth
+  extend_cast: true
   render_settings:
     fill_output: true
     caption_center_y: 1325
     caption_margin_right: 140
-  brand_assets: {}
   outro_video: Gospel
 - name: Tiny Rest Paper-Cut Nursery
+  project: Tiny Rest
   story_prompt_text: |2
 
 
@@ -141,27 +217,18 @@
     6) Stay under 1500 characters.
 
     The script is:
-  visual_style: Handcrafted layered paper-cut diorama, 3D papercraft storybook illustration, visible paper texture with fine ridged grooves and swirl patterns, soft depth of field, pastel palette of lavender, dusty pink, lilac and soft cream against a midnight navy night sky with tiny paper stars and a paper crescent moon, swirled paper clouds, warm golden lamp glow, cozy calm nursery mood, vertical 9:16 composition
-  voice_id: jqcCZkN6Knx8BJ5TBdYR
+  scene_text_min_chars: 70
+  scene_text_max_chars: 120
   image_width: 576
   image_height: 1024
   output_width: 1080
   output_height: 1920
-  scene_text_min_chars: 70
-  scene_text_max_chars: 120
-  extend_cast: false
-  cast:
-  - name: Mom
-    physical_description: a young paper-craft mom with long dark wavy hair in a messy bun, oversized lavender sweater, soft gray joggers, warm gentle smile, slightly tired eyes
-  - name: Baby
-    physical_description: a chubby paper-craft baby with a little tuft of brown hair and rosy cheeks, wearing a pale yellow footed sleeper or a pale yellow sleep sack
-  - name: Unicorn
-    physical_description: a tiny white paper unicorn with a lavender and pink swirled mane, a small golden horn and sleepy closed eyes, floating softly and leaving a trail of tiny paper stars
-  - name: Dad
-    physical_description: a paper-craft dad with short dark hair and a short beard, wearing a navy t-shirt
-  - name: Dragon
-    physical_description: a tiny round cute paper dragon, soft purple with a pink belly, small wings, big curious eyes, puffing little swirled paper clouds
-  render_settings: {}
+  voice_id: jqcCZkN6Knx8BJ5TBdYR
+  visual_style: Handcrafted layered paper-cut diorama, 3D papercraft storybook illustration,
+    visible paper texture with fine ridged grooves and swirl patterns, soft depth
+    of field, pastel palette of lavender, dusty pink, lilac and soft cream against
+    a midnight navy night sky with tiny paper stars and a paper crescent moon, swirled
+    paper clouds, warm golden lamp glow, cozy calm nursery mood, vertical 9:16 composition
   brand_assets:
     keywords:
     - Tiny Rest
@@ -174,8 +241,30 @@
       file: bg.jpg
       label: sky
       digest: b04ab2cd12accb0f671f807f1be2ea83d1e718759f5d8ace2cef3fbade870c40
+  cast:
+  - name: Mom
+    physical_description: a young paper-craft mom with long dark wavy hair in a messy
+      bun, oversized lavender sweater, soft gray joggers, warm gentle smile, slightly
+      tired eyes
+  - name: Baby
+    physical_description: a chubby paper-craft baby with a little tuft of brown hair
+      and rosy cheeks, wearing a pale yellow footed sleeper or a pale yellow sleep
+      sack
+  - name: Unicorn
+    physical_description: a tiny white paper unicorn with a lavender and pink swirled
+      mane, a small golden horn and sleepy closed eyes, floating softly and leaving
+      a trail of tiny paper stars
+  - name: Dad
+    physical_description: a paper-craft dad with short dark hair and a short beard,
+      wearing a navy t-shirt
+  - name: Dragon
+    physical_description: a tiny round cute paper dragon, soft purple with a pink
+      belly, small wings, big curious eyes, puffing little swirled paper clouds
+  extend_cast: false
+  render_settings: {}
   outro_video: Tiny Rest (App Store badge)
 - name: Tiny Rest Dragon & Unicorn Babies
+  project: Tiny Rest
   story_prompt_text: |2
 
 
@@ -253,29 +342,18 @@
     6) Stay under 1500 characters.
 
     The script is:
-  visual_style: Handcrafted layered paper-cut diorama, 3D papercraft storybook illustration, visible paper texture with fine ridged grooves and swirl patterns, soft depth of field, pastel palette of lavender, dusty pink, lilac and soft cream against a midnight navy night sky with tiny paper stars and a paper crescent moon, swirled paper clouds, warm golden lamp glow, cozy calm nursery mood, vertical 9:16 composition
-  voice_id: jqcCZkN6Knx8BJ5TBdYR
+  scene_text_min_chars: 70
+  scene_text_max_chars: 120
   image_width: 576
   image_height: 1024
   output_width: 1080
   output_height: 1920
-  scene_text_min_chars: 70
-  scene_text_max_chars: 120
-  extend_cast: false
-  cast:
-  - name: Dragon Baby
-    physical_description: a chubby paper-craft human baby with rosy cheeks, big curious eyes and a tuft of dark brown hair, with two tiny soft purple dragon wings on its back, two little rounded nub horns on its head and small pointed dragon ears, wearing a soft lilac footed sleeper; sweet, round and baby-like, never scary
-  - name: Unicorn Baby
-    physical_description: a chubby paper-craft human baby with rosy cheeks and sleepy eyes, with a soft swirl of pastel pink and lavender hair like a tiny mane, one small golden unicorn horn on the forehead and little soft pony ears, wearing a pale yellow footed sleeper; sweet, round and baby-like
-  - name: Mom
-    physical_description: a young paper-craft mom with long dark wavy hair in a messy bun, oversized lavender sweater, soft gray joggers, warm gentle smile, slightly tired eyes
-  - name: Dad
-    physical_description: a paper-craft dad with short dark hair and a short beard, wearing a navy t-shirt
-  - name: Dragon Toddler
-    physical_description: 'the same child as Dragon Baby at about two years old: a small paper-craft human toddler standing or walking on chubby legs, rosy cheeks, big curious eyes, slightly longer tousled dark brown hair, the same two tiny soft purple dragon wings, little rounded nub horns and small pointed dragon ears, wearing a soft lilac two-piece pajama set; sweet and playful, never scary'
-  - name: Unicorn Toddler
-    physical_description: 'the same child as Unicorn Baby at about two years old: a small paper-craft human toddler standing or walking on chubby legs, rosy cheeks and sleepy eyes, a longer soft swirl of pastel pink and lavender hair like a little mane, the same small golden unicorn horn and soft pony ears, wearing a pale yellow two-piece pajama set; sweet and calm'
-  render_settings: {}
+  voice_id: jqcCZkN6Knx8BJ5TBdYR
+  visual_style: Handcrafted layered paper-cut diorama, 3D papercraft storybook illustration,
+    visible paper texture with fine ridged grooves and swirl patterns, soft depth
+    of field, pastel palette of lavender, dusty pink, lilac and soft cream against
+    a midnight navy night sky with tiny paper stars and a paper crescent moon, swirled
+    paper clouds, warm golden lamp glow, cozy calm nursery mood, vertical 9:16 composition
   brand_assets:
     keywords:
     - Tiny Rest
@@ -288,8 +366,136 @@
       file: bg.jpg
       label: sky
       digest: b04ab2cd12accb0f671f807f1be2ea83d1e718759f5d8ace2cef3fbade870c40
+  cast:
+  - name: Dragon Baby
+    physical_description: a chubby paper-craft human baby with rosy cheeks, big curious
+      eyes and a tuft of dark brown hair, with two tiny soft purple dragon wings on
+      its back, two little rounded nub horns on its head and small pointed dragon
+      ears, wearing a soft lilac footed sleeper; sweet, round and baby-like, never
+      scary
+  - name: Unicorn Baby
+    physical_description: a chubby paper-craft human baby with rosy cheeks and sleepy
+      eyes, with a soft swirl of pastel pink and lavender hair like a tiny mane, one
+      small golden unicorn horn on the forehead and little soft pony ears, wearing
+      a pale yellow footed sleeper; sweet, round and baby-like
+  - name: Mom
+    physical_description: a young paper-craft mom with long dark wavy hair in a messy
+      bun, oversized lavender sweater, soft gray joggers, warm gentle smile, slightly
+      tired eyes
+  - name: Dad
+    physical_description: a paper-craft dad with short dark hair and a short beard,
+      wearing a navy t-shirt
+  - name: Dragon Toddler
+    physical_description: 'the same child as Dragon Baby at about two years old: a
+      small paper-craft human toddler standing or walking on chubby legs, rosy cheeks,
+      big curious eyes, slightly longer tousled dark brown hair, the same two tiny
+      soft purple dragon wings, little rounded nub horns and small pointed dragon
+      ears, wearing a soft lilac two-piece pajama set; sweet and playful, never scary'
+  - name: Unicorn Toddler
+    physical_description: 'the same child as Unicorn Baby at about two years old:
+      a small paper-craft human toddler standing or walking on chubby legs, rosy cheeks
+      and sleepy eyes, a longer soft swirl of pastel pink and lavender hair like a
+      little mane, the same small golden unicorn horn and soft pony ears, wearing
+      a pale yellow two-piece pajama set; sweet and calm'
+  extend_cast: false
+  render_settings: {}
   outro_video: Tiny Rest (App Store badge)
+- name: Christian gospel (paper relief, app promo outro)
+  project: Promesas
+  story_prompt_text: |
+    Read the story above.
+    You're a christian story teller. Do not change any word of the story.
+    Begin with one sentence of no more than 25 words that shares the teaching of the story. Open that sentence naturally, the way a narrator would say it out loud, with a phrase such as 'Today's teaching is that', 'The teaching from today's reading is that', or 'Today's verse teaches us that'. Never use a label such as 'Teaching:'.
+    Then leave a blank line and write the story exactly as given, starting with its reference.
+
+    Split the teaching and the story into short beats, in order. Break only after a period or existing strong punctuation such as !, ?, ; or :, never at a comma. Keep every word, spelling, capitalization, punctuation mark and word order of each beat exactly as written; never paraphrase, summarize, add or remove words.
+    After each beat, on its own line, write a scene direction in square brackets that starts with "[SCENE:" and says who is on screen, what each of them is doing (pose, gesture, where they look), where they are, and how the camera moves. Leave one blank line between beats.
+
+    Rules for scene directions:
+    - The teaching's direction establishes the world of the cited book (first-century Galilee or Jerusalem for the Gospels, and so on); it is never a title card.
+    - Call Jesus "Jesus" every time. In parables, the master, lord, king, bridegroom, landowner, shepherd or father figure is written as "the master (shown as Jesus)" or the matching role with "(shown as Jesus)".
+    - Give every other person or group one short name the first time they appear (for example "John", "the first servant", "the disciples") and use exactly that name in every later direction.
+    - Never show God as a person. Show divine presence through light, fire, cloud, wind, the temple or creation.
+    - Show only people and events the beat mentions or clearly implies; do not invent subplots, events or characters.
+    - Describe only actions, places and moods, not faces, ages, bodies or clothing; looks are added later.
+    - Describe hard moments symbolically and calmly, without words such as blood, wound, injury, violence, trampling, crushing or fallen.
+    - Never ask for text, letters or readable writing.
+
+    Return only the teaching beat and the story beats, each followed by its scene direction, with nothing after the last direction.
+  scenes_json_prompts: |-
+    I have a Bible passage that may begin with a one-sentence teaching before the Scripture. Create image prompts for every scene without inventing events, characters, or plot.
+
+    The text is split into beats. Each beat is followed by a scene direction in square brackets that starts with [SCENE:. The directions are not narration: never put them, or any part of them, in an 'original'. Leave them out when checking that the 'original' values reproduce the teaching and Scripture exactly. Build each image prompt from the direction that follows its beat, keeping who is on screen, what each person is doing, the place and the camera; when you combine beats into one 'original', merge their directions into one moment. Use the same character names as the directions.
+
+    Return ONLY valid JSON. The root object must contain one key named 'pairs'. Each pair must contain 'original' and 'aiImagePrompts'. Each 'aiImagePrompts' value must be an array containing exactly one string.
+
+    Important: valid JSON requires double quotes in the generated JSON, even though this instruction uses single quotes when referring to keys and phrases.
+
+    If the text begins with a teaching, the first 'original' is that teaching and the second 'original' must be the spoken reference. Otherwise the first 'original' must be the spoken reference.
+
+    For a range: '[Book] chapter [number], from verse [start] to [end]'
+
+    For one verse: '[Book] chapter [number], verse [number]'
+
+    Do not repeat the citation later.
+
+    Every Scripture 'original' must match the source 100% exactly. Preserve every word, spelling, capitalization, punctuation mark, and word order. Never paraphrase, summarize, explain, add, remove, improve, or replace Scripture.
+
+    Split scenes only after periods or existing strong punctuation such as !, ?, ;, or :. Never split scenes at commas.
+
+    Do not add verse numbers, headings, labels, or citations. Combining all Scripture 'original' values in order must reproduce the supplied Scripture exactly, without the bracketed scene directions.
+
+    Do not add any transition, introduction, or bridging pair of your own. The teaching already introduces itself.
+
+    Copy the teaching exactly, before the reference. Preserve every word and punctuation mark. Give every teaching sentence at least one scene.
+
+    PALETTE (the only colors allowed, use these exact names): Cerulean Blue, Lavender, Dusty Pink, Coral, Marigold Orange, Vermilion, Soft White, Deep Navy, Mustard Yellow. Cerulean Blue is #278dab, a medium cerulean teal blue. Marigold Orange is #ff941f, a bright warm marigold orange. Mustard Yellow is #d4a72c, a muted golden mustard. Never write hex codes in image prompts; write only the color names, and describe Cerulean Blue as 'Cerulean Blue (medium teal blue)', Marigold Orange as 'Marigold Orange (bright warm orange)', and Mustard Yellow as 'Mustard Yellow (muted golden mustard)' the first time each appears in a prompt. Roles: Cerulean Blue for daytime sky; Deep Navy for night sky, darkness, and deep shadow; Lavender for rocks, cliffs, stone, and shade; Dusty Pink for walls, clouds, and ground; Coral for warm backgrounds and fire; Marigold Orange only for the sun disc, small lamp flames, and small wooden objects, never for cast light, glows, lit paths, or highlights; Soft White for holy or radiant robes, and for all light, glows, and highlights; Vermilion for small accents only; Mustard Yellow for grain fields, baskets, pottery, rope, and clothing.
+
+    Start every image prompt with 'Create a handcrafted layered paper relief artwork of...' Name a palette color for every major element of the setting, following the roles above (for example, 'Lavender cliffs under a Cerulean Blue sky with a large Marigold Orange sun disc'). End every image prompt with this exact style block, copied word for word: 'Style: handcrafted layered paper relief, sculpted cut-paper art. Every surface embossed with fine carved grooves: swirling concentric ridges in clouds and smoke, long parallel striations on hills, ground, water, and robes, tiny clustered scale textures on foliage and stone. Solid matte color on each paper layer, no gradients, no black outlines; depth comes only from soft shadows between stacked layers. Every person has a simple face: dot eyes, short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion, soft white, and deep navy. No brown (except Jesus's hair and beard), beige, tan, gray, or green. Bold simple shapes. Vertical 9:16, full-bleed artwork filling the whole canvas with no border, frame, or margin. No text, no color swatches, no palette chart.'
+
+    Illustrate the exact spoken beat through action, setting, gestures, light, paths, scrolls, storms, speakers, listeners, worship, or symbolic objects. Do not invent subplots, events, or characters.
+
+    Keep every scene in the historical and literary world of the cited book. Psalms should show ancient Israelite worship. Wisdom books should show city gates, elders, households, workshops, or contrasting paths. Torah should show the ancient Near East, Egypt, wilderness, Sinai, or the tabernacle. Historical books should show palaces, city walls, prophets, battles, or exile. Prophets should show their named cities, ruins, restoration, or visions. Gospels should show first-century Galilee or Jerusalem. Acts and Epistles should show Roman roads, cities, prisons, house churches, or letters. Revelation should appear visionary and cosmic. Infer the proper setting for other books.
+
+    The first image must establish the book's world and must not be a title card. Maintain continuity unless the source changes the setting.
+
+    For every person shown, add a short outfit note of no more than 10 words: garment style plus one or two exact palette names (for example, 'Marigold Orange robe, Lavender sash'). Jesus always appears exactly the same: a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest, brown hair, and a brown beard. Every image prompt that shows Jesus must describe him with exactly this wording: 'Jesus with brown hair and a brown beard, wearing a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest'. Never change his clothing or colors, even if the passage mentions other garments. Never put Marigold Orange on Jesus: no Marigold Orange clothing, sash, light, or glow on or around him; any light on him is a Soft White glow. Exception: when the passage is about his conception, birth, or childhood (the Annunciation, the Nativity, the manger, the shepherds, the Magi, the Presentation, the Holy Family, the boy Jesus in the temple), show Jesus as a newborn baby wrapped in Soft White swaddling cloths with a soft Soft White glow, or as a small child or boy in a plain Soft White tunic, never with a beard or the adult robe and mantle. In parables, the master, lord, king, bridegroom, landowner, shepherd, or father figure is drawn exactly as Jesus, with the same exact wording, and is called 'the master (shown as Jesus)' or the matching role. No one else wears a Soft White robe or a Dusty Pink mantle over the shoulder. Give each other named character one outfit when they first appear, and repeat that exact wording in every later scene that shows them. Give groups a mix of Coral, Marigold Orange, Mustard Yellow, Lavender, Cerulean Blue, and Dusty Pink tunics. Every person, Jesus included, has a very simple face: two small dark dot eyes, short brow lines, a tiny nose, and a small calm mouth; never a blank or featureless face. Apart from Jesus's brown hair and brown beard and this simple face, do not describe anyone's face, age, hair, or body. Do not depict God as a human figure; parable figures drawn as Jesus are the only exception. Show divine presence through light, fire, cloud, wind, the temple, or creation.
+
+    Include no readable text, captions, verse numbers, modern objects, or modern settings. Image safety filters react to sensitive words even when negated. When a passage mentions crushing, trampling, wounds, death, or violence, show it symbolically or as a calm moment, and never write words such as blood, wound, injury, violence, trampling, crushing, or fallen in an image prompt, not even as "no blood" or "unharmed". Show crowds as people standing with space between them, never pressed together.
+
+    Each image prompt must be no longer than 1500 characters, including the style block.
+  scene_text_min_chars: 20
+  scene_text_max_chars: 280
+  image_width: 576
+  image_height: 1024
+  output_width: 1080
+  output_height: 1920
+  voice_id: C9fbwSpEaejywLWx722Z
+  visual_style: 'Create a handcrafted layered paper relief artwork of... Style: handcrafted
+    layered paper relief, sculpted cut-paper art. Every surface embossed with fine
+    carved grooves: swirling concentric ridges in clouds and smoke, long parallel
+    striations on hills, ground, water, and robes, tiny clustered scale textures on
+    foliage and stone. Solid matte color on each paper layer, no gradients, no black
+    outlines; depth comes only from soft shadows between stacked layers. Every person
+    has a simple face: dot eyes, short brows, tiny nose, small calm mouth; no blank
+    faces. Colors limited to cerulean blue, lavender, dusty pink, coral, marigold
+    orange, mustard yellow, vermilion, soft white, and deep navy. No brown (except
+    Jesus''s hair and beard), beige, tan, gray, or green. Bold simple shapes.'
+  brand_assets: {}
+  cast:
+  - name: Jesus
+    physical_description: Jesus with brown hair and a brown beard, wearing a long
+      plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder
+      and across his chest; a very simple face with two small dark dot eyes, short
+      brow lines, a tiny nose, and a small calm mouth
+  extend_cast: true
+  render_settings:
+    fill_output: true
+    caption_center_y: 1325
+    caption_margin_right: 140
+  outro_video: Gospel app promo (iOS App Store)
 - name: Tiny Rest Dragon & Unicorn Reels
+  project: Tiny Rest
   story_prompt_text: |2
 
 
@@ -388,32 +594,18 @@
     6) Stay under 1500 characters.
 
     The script is:
-  visual_style: Handcrafted layered paper-cut diorama, 3D papercraft storybook illustration, visible paper texture with fine ridged grooves and swirl patterns, soft depth of field, pastel palette of lavender, dusty pink, lilac and soft cream against a midnight navy night sky with tiny paper stars and a paper crescent moon, swirled paper clouds, warm golden lamp glow, cozy calm nursery mood, vertical 9:16 composition
-  voice_id: jqcCZkN6Knx8BJ5TBdYR
+  scene_text_min_chars: 70
+  scene_text_max_chars: 120
   image_width: 576
   image_height: 1024
   output_width: 1080
   output_height: 1920
-  scene_text_min_chars: 70
-  scene_text_max_chars: 120
-  extend_cast: false
-  cast:
-  - name: Dragon Baby
-    physical_description: a chubby paper-craft human baby with rosy cheeks, big curious eyes and a tuft of dark brown hair, with two tiny soft purple dragon wings on its back, two little rounded nub horns on its head and small pointed dragon ears, wearing a soft lilac footed sleeper; sweet, round and baby-like, never scary
-  - name: Unicorn Baby
-    physical_description: a chubby paper-craft human baby with rosy cheeks and sleepy eyes, with a soft swirl of pastel pink and lavender hair like a tiny mane, one small golden unicorn horn on the forehead and little soft pony ears, wearing a pale yellow footed sleeper; sweet, round and baby-like
-  - name: Mom
-    physical_description: a young paper-craft mom with long dark wavy hair in a messy bun, oversized lavender sweater, soft gray joggers, warm gentle smile, slightly tired eyes
-  - name: Dad
-    physical_description: a paper-craft dad with short dark hair and a short beard, wearing a navy t-shirt
-  - name: Dragon Toddler
-    physical_description: 'the same child as Dragon Baby at about two years old: a small paper-craft human toddler standing or walking on chubby legs, rosy cheeks, big curious eyes, slightly longer tousled dark brown hair, the same two tiny soft purple dragon wings, little rounded nub horns and small pointed dragon ears, wearing a soft lilac two-piece pajama set; sweet and playful, never scary'
-  - name: Unicorn Toddler
-    physical_description: 'the same child as Unicorn Baby at about two years old: a small paper-craft human toddler standing or walking on chubby legs, rosy cheeks and sleepy eyes, a longer soft swirl of pastel pink and lavender hair like a little mane, the same small golden unicorn horn and soft pony ears, wearing a pale yellow two-piece pajama set; sweet and calm'
-  render_settings:
-    fill_output: true
-    caption_center_y: 1325
-    caption_margin_right: 140
+  voice_id: jqcCZkN6Knx8BJ5TBdYR
+  visual_style: Handcrafted layered paper-cut diorama, 3D papercraft storybook illustration,
+    visible paper texture with fine ridged grooves and swirl patterns, soft depth
+    of field, pastel palette of lavender, dusty pink, lilac and soft cream against
+    a midnight navy night sky with tiny paper stars and a paper crescent moon, swirled
+    paper clouds, warm golden lamp glow, cozy calm nursery mood, vertical 9:16 composition
   brand_assets:
     keywords:
     - Tiny Rest
@@ -426,4 +618,685 @@
       file: bg.jpg
       label: sky
       digest: b04ab2cd12accb0f671f807f1be2ea83d1e718759f5d8ace2cef3fbade870c40
+  cast:
+  - name: Dragon Baby
+    physical_description: a chubby paper-craft human baby with rosy cheeks, big curious
+      eyes and a tuft of dark brown hair, with two tiny soft purple dragon wings on
+      its back, two little rounded nub horns on its head and small pointed dragon
+      ears, wearing a soft lilac footed sleeper; sweet, round and baby-like, never
+      scary
+  - name: Unicorn Baby
+    physical_description: a chubby paper-craft human baby with rosy cheeks and sleepy
+      eyes, with a soft swirl of pastel pink and lavender hair like a tiny mane, one
+      small golden unicorn horn on the forehead and little soft pony ears, wearing
+      a pale yellow footed sleeper; sweet, round and baby-like
+  - name: Mom
+    physical_description: a young paper-craft mom with long dark wavy hair in a messy
+      bun, oversized lavender sweater, soft gray joggers, warm gentle smile, slightly
+      tired eyes
+  - name: Dad
+    physical_description: a paper-craft dad with short dark hair and a short beard,
+      wearing a navy t-shirt
+  - name: Dragon Toddler
+    physical_description: 'the same child as Dragon Baby at about two years old: a
+      small paper-craft human toddler standing or walking on chubby legs, rosy cheeks,
+      big curious eyes, slightly longer tousled dark brown hair, the same two tiny
+      soft purple dragon wings, little rounded nub horns and small pointed dragon
+      ears, wearing a soft lilac two-piece pajama set; sweet and playful, never scary'
+  - name: Unicorn Toddler
+    physical_description: 'the same child as Unicorn Baby at about two years old:
+      a small paper-craft human toddler standing or walking on chubby legs, rosy cheeks
+      and sleepy eyes, a longer soft swirl of pastel pink and lavender hair like a
+      little mane, the same small golden unicorn horn and soft pony ears, wearing
+      a pale yellow two-piece pajama set; sweet and calm'
+  extend_cast: false
+  render_settings:
+    fill_output: true
+    caption_center_y: 1325
+    caption_margin_right: 140
   outro_video: Tiny Rest (App Store badge)
+- name: Promesas weekly series (paper relief)
+  project: Promesas
+  story_prompt_text: |
+    Read the script above.
+    You're a Catholic storyteller narrating a short devotional video. Do not change any word of the script.
+    Split the script into short beats, in order. Break only after a period or existing strong punctuation such as !, ?, ; or :, never at a comma. Keep every word, spelling, capitalization, punctuation mark and word order of each beat exactly as written; never paraphrase, summarize, add or remove words, and do not add a title, teaching, reference or closing of your own.
+    After each beat, on its own line, write a scene direction in square brackets that starts with "[SCENE:" and says who is on screen, what each of them is doing (pose, gesture, where they look), where they are, and how the camera moves. Leave one blank line between beats.
+
+    Rules for scene directions:
+    - The first direction establishes the world of the video (first-century Galilee for an apostle, the named era and place for Church history, a simple stone church or home for a teaching, symbol or prayer); it is never a title card.
+    - Call Jesus "Jesus" every time.
+    - Give every other person or group one short name the first time they appear (for example "Andrew", "Peter", "the bishop", "the family") and use exactly that name in every later direction.
+    - Never show God the Father or the Holy Spirit as a person. Show divine presence through light, fire, cloud, wind, a dove, the temple or creation.
+    - Show only people, places and events the beat mentions or clearly implies; do not invent subplots, events or characters. For explanations and prayers, show the scene the words point to (the Gospel moment, the people praying, the object described).
+    - Describe only actions, places and moods, not faces, ages, bodies or clothing; looks are added later.
+    - Describe hard moments such as martyrdom symbolically and calmly, without words such as blood, wound, injury, violence, execution, trampling, crushing or fallen.
+    - Never ask for text, letters, numbers or readable writing.
+
+    Return only the beats, each followed by its scene direction, with nothing after the last direction.
+  scenes_json_prompts: |-
+    I have the narration script for a short Catholic video (a saint, an apostle, a moment in Church history, a teaching of the faith, a Christian symbol, or a prayer). Create image prompts for every scene without inventing events, characters, or plot.
+
+    The text is split into beats. Each beat is followed by a scene direction in square brackets that starts with [SCENE:. The directions are not narration: never put them, or any part of them, in an 'original'. Leave them out when checking that the 'original' values reproduce the script exactly. Build each image prompt from the direction that follows its beat, keeping who is on screen, what each person is doing, the place and the camera; when you combine beats into one 'original', merge their directions into one moment. Use the same character names as the directions.
+
+    Return ONLY valid JSON. The root object must contain one key named 'pairs'. Each pair must contain 'original' and 'aiImagePrompts'. Each 'aiImagePrompts' value must be an array containing exactly one string.
+
+    Important: valid JSON requires double quotes in the generated JSON, even though this instruction uses single quotes when referring to keys and phrases.
+
+    Every 'original' must match the script 100% exactly. Preserve every word, spelling, capitalization, punctuation mark, and word order. Never paraphrase, summarize, explain, add, remove, improve, or replace any words. Combining all 'original' values in order must reproduce the script exactly, without the bracketed scene directions.
+
+    Split scenes only after periods or existing strong punctuation such as !, ?, ;, or :. Never split scenes at commas.
+
+    Do not add any title, transition, introduction, or bridging pair of your own. The first beat already introduces the video.
+
+    PALETTE (the only colors allowed, use these exact names): Cerulean Blue, Lavender, Dusty Pink, Coral, Marigold Orange, Vermilion, Soft White, Deep Navy, Mustard Yellow. Cerulean Blue is #278dab, a medium cerulean teal blue. Marigold Orange is #ff941f, a bright warm marigold orange. Mustard Yellow is #d4a72c, a muted golden mustard. Never write hex codes in image prompts; write only the color names, and describe Cerulean Blue as 'Cerulean Blue (medium teal blue)', Marigold Orange as 'Marigold Orange (bright warm orange)', and Mustard Yellow as 'Mustard Yellow (muted golden mustard)' the first time each appears in a prompt. Roles: Cerulean Blue for daytime sky; Deep Navy for night sky, darkness, and deep shadow; Lavender for rocks, cliffs, stone, and shade; Dusty Pink for walls, clouds, and ground; Coral for warm backgrounds and fire; Marigold Orange only for the sun disc, small lamp flames, and small wooden objects, never for cast light, glows, lit paths, or highlights; Soft White for holy or radiant robes, and for all light, glows, and highlights; Vermilion for small accents only; Mustard Yellow for grain fields, baskets, pottery, rope, and clothing.
+
+    Start every image prompt with 'Create a handcrafted layered paper relief artwork of...' Name a palette color for every major element of the setting, following the roles above (for example, 'Lavender cliffs under a Cerulean Blue sky with a large Marigold Orange sun disc'). End every image prompt with this exact style block, copied word for word: 'Style: handcrafted layered paper relief, sculpted cut-paper art. Every surface embossed with fine carved grooves: swirling concentric ridges in clouds and smoke, long parallel striations on hills, ground, water, and robes, tiny clustered scale textures on foliage and stone. Solid matte color on each paper layer, no gradients, no black outlines; depth comes only from soft shadows between stacked layers. Every person has a simple face: dot eyes, short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion, soft white, and deep navy. No brown (except Jesus's hair and beard), beige, tan, gray, or green. Bold simple shapes. Vertical 9:16, full-bleed artwork filling the whole canvas with no border, frame, or margin. No text, no color swatches, no palette chart.'
+
+    Illustrate the exact spoken beat through action, setting, gestures, light, paths, scrolls, boats, nets, candles, altars, speakers, listeners, worship, or symbolic objects. Do not invent subplots, events, or characters.
+
+    Keep every scene in the world the beat talks about. Gospel moments show first-century Galilee or Jerusalem. Apostles after Pentecost show Roman roads, port cities, house churches, and the lands they preached in. Church history shows the named place and era: Roman basilicas, early churches of Gaul and Spain, medieval monasteries, cathedrals, councils of bishops in a hall. Teachings of the faith show the Gospel scene behind the teaching, or the faithful at prayer and Mass in a simple timeless stone church. Symbols show the object itself as the hero of the scene, crafted in paper, held, placed, or lit by people in a simple timeless home or church. Prayers show a person or family praying quietly, alternating with the Gospel or Old Testament scene the prayer names.
+
+    The first image must establish the world of the video and must not be a title card. Maintain continuity unless the script changes the setting.
+
+    For every person shown, add a short outfit note of no more than 10 words: garment style plus one or two exact palette names (for example, 'Marigold Orange robe, Lavender sash'). Jesus always appears exactly the same: a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest, brown hair, and a brown beard. Every image prompt that shows Jesus must describe him with exactly this wording: 'Jesus with brown hair and a brown beard, wearing a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest'. Never change his clothing or colors, even if the passage mentions other garments. Never put Marigold Orange on Jesus: no Marigold Orange clothing, sash, light, or glow on or around him; any light on him is a Soft White glow. Saints and apostles keep the same outfit in every scene of a video. In parables, the master, lord, king, bridegroom, landowner, shepherd, or father figure is drawn exactly as Jesus, with the same exact wording, and is called 'the master (shown as Jesus)' or the matching role. No one else wears a Soft White robe or a Dusty Pink mantle over the shoulder. Give each other named character one outfit when they first appear, and repeat that exact wording in every later scene that shows them. Give groups a mix of Coral, Marigold Orange, Mustard Yellow, Lavender, Cerulean Blue, and Dusty Pink tunics. Every person, Jesus included, has a very simple face: two small dark dot eyes, short brow lines, a tiny nose, and a small calm mouth; never a blank or featureless face. Apart from Jesus's brown hair and brown beard and this simple face, do not describe anyone's face, age, hair, or body. Do not depict God as a human figure; parable figures drawn as Jesus are the only exception. Show divine presence through light, fire, cloud, wind, the temple, or creation.
+
+    Include no readable text, letters, captions, numbers, screens, electric lights, or modern technology; homes and churches look simple and timeless. Image safety filters react to sensitive words even when negated. When a beat mentions martyrdom, a cross, death, or persecution, show it symbolically and calmly (an empty X-shaped cross against the sky, a saint praying with arms open, soft white light), and never write words such as blood, wound, injury, violence, execution, trampling, crushing, or fallen in an image prompt, not even as "no blood" or "unharmed". Show crowds as people standing with space between them, never pressed together.
+
+    Each image prompt must be no longer than 1500 characters, including the style block.
+  scene_text_min_chars: 20
+  scene_text_max_chars: 280
+  image_width: 576
+  image_height: 1024
+  output_width: 1080
+  output_height: 1920
+  voice_id: C9fbwSpEaejywLWx722Z
+  visual_style: 'Create a handcrafted layered paper relief artwork of... Style: handcrafted
+    layered paper relief, sculpted cut-paper art. Every surface embossed with fine
+    carved grooves: swirling concentric ridges in clouds and smoke, long parallel
+    striations on hills, ground, water, and robes, tiny clustered scale textures on
+    foliage and stone. Solid matte color on each paper layer, no gradients, no black
+    outlines; depth comes only from soft shadows between stacked layers. Every person
+    has a simple face: dot eyes, short brows, tiny nose, small calm mouth; no blank
+    faces. Colors limited to cerulean blue, lavender, dusty pink, coral, marigold
+    orange, mustard yellow, vermilion, soft white, and deep navy. No brown (except
+    Jesus''s hair and beard), beige, tan, gray, or green. Bold simple shapes.'
+  brand_assets: {}
+  cast:
+  - name: Jesus
+    physical_description: Jesus with brown hair and a brown beard, wearing a long
+      plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder
+      and across his chest; a very simple face with two small dark dot eyes, short
+      brow lines, a tiny nose, and a small calm mouth
+  extend_cast: true
+  render_settings:
+    fill_output: true
+    caption_center_y: 1325
+    caption_margin_right: 140
+  outro_video: Gospel
+- name: Saint of the Month (paper relief)
+  project: Promesas
+  story_prompt_text: |
+    Read the script above.
+    You're a Catholic storyteller narrating a short devotional video. Do not change any word of the script.
+    Split the script into short beats, in order. Break only after a period or existing strong punctuation such as !, ?, ; or :, never at a comma. Every sentence of the script must appear in exactly one beat; never skip a sentence. Keep every word, spelling, capitalization, punctuation mark and word order exactly as written; never paraphrase, summarize, add or remove words, and do not add a title, teaching, reference or closing of your own.
+    After each beat, on its own line, write a scene direction in square brackets that starts with "[SCENE:" and says who is on screen, what each of them is doing (pose, gesture, where they look), where they are, and how the camera moves. Leave one blank line between beats.
+
+    Rules for scene directions:
+    - Set every scene in the saint's own country and century (for example Tepeyac hill near Mexico City in 1531 for Juan Diego, thirteenth-century Italy and Paris for Thomas Aquinas). The first direction establishes that world; it is never a title card.
+    - Call Jesus "Jesus" every time.
+    - Give every other person or group one short name the first time they appear (for example "Andrew", "Simon Peter", "the bishop", "the family") and use exactly that name in every later direction.
+    - Never show God the Father or the Holy Spirit as a person. Show divine presence through light, fire, cloud, wind, a dove, the temple or creation.
+    - Show only people, places and events the beat mentions or clearly implies; do not invent subplots, events or characters. For explanations and prayers, show the scene the words point to.
+    - Describe only actions, places and moods, not faces, ages, bodies or clothing; looks are added later.
+    - Describe hard moments such as martyrdom symbolically and calmly, without words such as blood, wound, injury, violence, execution, trampling, crushing or fallen.
+    - Never ask for text, letters, numbers or readable writing.
+
+    Return only the beats, each followed by its scene direction, with nothing after the last direction.
+  scenes_json_prompts: |
+    I have the narration script for a short Catholic video in the series "Saint of the Month". Create image prompts for every scene without inventing events, characters, or plot.
+
+    The text is split into beats. Each beat is followed by a scene direction in square brackets that starts with [SCENE:. The directions are not narration: never put them, or any part of them, in an 'original'. Build each image prompt from the direction that follows its beat, keeping who is on screen, what each person is doing, the place and the camera; when you combine beats into one 'original', merge their directions into one moment. Use the same character names as the directions.
+
+    Return ONLY valid JSON. The root object must contain one key named 'pairs'. Each pair must contain 'original' and 'aiImagePrompts'. Each 'aiImagePrompts' value must be an array containing exactly one string.
+
+    Important: valid JSON requires double quotes in the generated JSON, even though this instruction uses single quotes when referring to keys and phrases.
+
+    Every 'original' must match the script 100% exactly. Preserve every word, spelling, capitalization, punctuation mark, and word order. Never paraphrase, summarize, add, remove, or replace any words, and never skip a sentence. Combining all 'original' values in order must reproduce the whole script exactly, without the bracketed scene directions. Before answering, check that every sentence of the script is in some 'original'.
+
+    Split scenes only after periods or existing strong punctuation such as !, ?, ;, or :. Never split scenes at commas. Do not add any title, transition, introduction, or bridging pair of your own.
+
+    PALETTE (the only colors allowed, use these exact names): Cerulean Blue, Lavender, Dusty Pink, Coral, Marigold Orange, Vermilion, Soft White, Deep Navy, Mustard Yellow. Cerulean Blue is #278dab, a medium cerulean teal blue. Marigold Orange is #ff941f, a bright warm marigold orange. Mustard Yellow is #d4a72c, a muted golden mustard. Never write hex codes in image prompts; write only the color names, and describe Cerulean Blue as 'Cerulean Blue (medium teal blue)', Marigold Orange as 'Marigold Orange (bright warm orange)', and Mustard Yellow as 'Mustard Yellow (muted golden mustard)' the first time each appears in a prompt. Roles: Cerulean Blue for daytime sky; Deep Navy for night sky, darkness, and deep shadow; Lavender for rocks, cliffs, stone, and shade; Dusty Pink for walls, clouds, and ground; Coral for warm backgrounds and fire; Marigold Orange only for the sun disc, small lamp flames, and small wooden objects, never for cast light, glows, lit paths, or highlights; Soft White for holy or radiant robes, and for all light, glows, and highlights; Vermilion for small accents only; Mustard Yellow for grain fields, baskets, pottery, rope, and clothing.
+
+    Start every image prompt with 'Create a handcrafted layered paper relief artwork of...' Name a palette color for every major element of the setting, following the roles above. End every image prompt with this exact style block, copied word for word: 'Style: handcrafted layered paper relief, cut-paper art with clean crisp edges. Smooth matte paper layers with only a light, subtle texture: a few soft grooves in clouds and water and gentle lines on hills, with most surfaces left smooth and plain. Solid matte color on each paper layer, no gradients, no black outlines; depth comes only from soft shadows between stacked layers. Every person has a simple face: dot eyes, short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion, soft white, and deep navy. No brown (except Jesus's hair and beard), beige, tan, gray, or green. Bold simple shapes. Vertical 9:16, full-bleed artwork filling the whole canvas with no border, frame, or margin. No text, no color swatches, no palette chart.'
+
+    Keep every scene in the saint's own country and century (for example Tepeyac hill near Mexico City in 1531 for Juan Diego, thirteenth-century Italy and Paris for Thomas Aquinas). Look of this series: warm and personal. Favor Coral and Marigold Orange (bright warm orange) warm backgrounds, the saint's homeland landscapes and buildings, and medium shots that keep the saint as the clear main figure in most scenes. The first image shows the saint in their homeland; the last image shows the saint praying in a calm Soft White light. The first image must establish this world and must not be a title card. Maintain continuity unless the script changes the setting. Illustrate the exact spoken beat through action, setting, gestures, light and symbolic objects; do not invent subplots, events, or characters.
+
+    PEOPLE MUST LOOK THE SAME IN EVERY IMAGE. Jesus always appears exactly as: 'Jesus with brown hair and a brown beard, wearing a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest'. Copy that wording in every prompt that shows him; never change his clothing or colors, never put Marigold Orange on or around him, and any light on him is a Soft White glow. Exception: when the beat is about his conception, birth, or childhood (the Annunciation, the Nativity, the manger, the Holy Family), show Jesus as a newborn baby wrapped in Soft White swaddling cloths with a soft Soft White glow, or as a small child in a plain Soft White tunic, never with a beard or the adult robe and mantle. Every other character in the Character reference whose description begins with their own name has a fixed look: copy their description word for word, from their name up to the semicolon, in every prompt that shows them, and never change their hair, beard, or clothing. For any other person who appears in more than one scene, write one fixed look of no more than 20 words the first time they appear (hair color and style, beard or clean-shaven, garment with one or two palette names) and repeat that exact wording in every later prompt that shows them. Hair and beards are Deep Navy, or Soft White for older people; only Jesus has brown hair. No one but Jesus wears a Soft White robe with a Dusty Pink mantle over the shoulder. Groups wear a mix of Coral, Marigold Orange, Mustard Yellow, Lavender, Cerulean Blue, and Dusty Pink tunics with no individual descriptions. Every person has a very simple face: two small dark dot eyes, short brow lines, a tiny nose, and a small calm mouth; never a blank face. Do not describe faces, ages, or bodies beyond these fixed looks. Never show God the Father or the Holy Spirit as a person; show divine presence through light, fire, cloud, wind, a dove, the temple, or creation.
+
+    Include no readable text, letters, captions, numbers, screens, electric lights, or modern technology; homes and churches look simple and timeless. Image safety filters react to sensitive words even when negated. When a beat mentions martyrdom, a cross, death, or persecution, show it symbolically and calmly (an empty X-shaped cross against the sky, a saint praying with arms open, soft white light), and never write words such as blood, wound, injury, violence, execution, trampling, crushing, or fallen in an image prompt, not even as "no blood" or "unharmed". Show crowds as people standing with space between them, never pressed together.
+
+    Each image prompt must be no longer than 2500 characters, including the style block.
+  scene_text_min_chars: 20
+  scene_text_max_chars: 280
+  image_width: 576
+  image_height: 1024
+  output_width: 1080
+  output_height: 1920
+  voice_id: tSFrmifcoKA2lXImR5MW
+  visual_style: 'Create a handcrafted layered paper relief artwork of... Style: handcrafted
+    layered paper relief, cut-paper art with clean crisp edges. Smooth matte paper
+    layers with only a light, subtle texture: a few soft grooves in clouds and water
+    and gentle lines on hills, with most surfaces left smooth and plain. Solid matte
+    color on each paper layer, no gradients, no black outlines; depth comes only from
+    soft shadows between stacked layers. Every person has a simple face: dot eyes,
+    short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean
+    blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion,
+    soft white, and deep navy. No brown (except Jesus''s hair and beard), beige, tan,
+    gray, or green. Bold simple shapes.'
+  brand_assets: {}
+  cast:
+  - name: Jesus
+    physical_description: Jesus with brown hair and a brown beard, wearing a long
+      plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder
+      and across his chest; a very simple face with two small dark dot eyes, short
+      brow lines, a tiny nose, and a small calm mouth
+  - name: the Virgin Mary
+    physical_description: the Virgin Mary with long Deep Navy hair under a Cerulean
+      Blue mantle that covers her head and shoulders, wearing a long Dusty Pink dress;
+      a very simple face with two small dark dot eyes, short brow lines, a tiny nose,
+      and a small calm mouth
+  - name: Juan Diego
+    physical_description: Juan Diego with straight shoulder-length Deep Navy hair,
+      clean-shaven, wearing a plain Lavender tunic and a Mustard Yellow tilma cloak
+      knotted at one shoulder; a very simple face with two small dark dot eyes, short
+      brow lines, a tiny nose, and a small calm mouth
+  - name: Our Lady of Guadalupe
+    physical_description: Our Lady of Guadalupe with long Deep Navy hair, hands joined
+      in prayer, wearing a Dusty Pink dress and a Cerulean Blue mantle with small
+      Marigold Orange stars, surrounded by Soft White rays; a very simple face with
+      two small dark dot eyes, short brow lines, a tiny nose, and a small calm mouth
+  extend_cast: true
+  render_settings:
+    fill_output: true
+    caption_center_y: 1325
+    caption_margin_right: 140
+  outro_video: Gospel app promo (iOS App Store)
+- name: The Twelve (paper relief)
+  project: Promesas
+  story_prompt_text: |
+    Read the script above.
+    You're a Catholic storyteller narrating a short devotional video. Do not change any word of the script.
+    Split the script into short beats, in order. Break only after a period or existing strong punctuation such as !, ?, ; or :, never at a comma. Every sentence of the script must appear in exactly one beat; never skip a sentence. Keep every word, spelling, capitalization, punctuation mark and word order exactly as written; never paraphrase, summarize, add or remove words, and do not add a title, teaching, reference or closing of your own.
+    After each beat, on its own line, write a scene direction in square brackets that starts with "[SCENE:" and says who is on screen, what each of them is doing (pose, gesture, where they look), where they are, and how the camera moves. Leave one blank line between beats.
+
+    Rules for scene directions:
+    - Set every scene in first-century Galilee and Jerusalem for moments with Jesus, and Roman roads, port cities, ships and house churches for the apostle's mission after Pentecost. The first direction establishes that world; it is never a title card.
+    - Call Jesus "Jesus" every time.
+    - Give every other person or group one short name the first time they appear (for example "Andrew", "Simon Peter", "the bishop", "the family") and use exactly that name in every later direction.
+    - Never show God the Father or the Holy Spirit as a person. Show divine presence through light, fire, cloud, wind, a dove, the temple or creation.
+    - Show only people, places and events the beat mentions or clearly implies; do not invent subplots, events or characters. For explanations and prayers, show the scene the words point to.
+    - Describe only actions, places and moods, not faces, ages, bodies or clothing; looks are added later.
+    - Describe hard moments such as martyrdom symbolically and calmly, without words such as blood, wound, injury, violence, execution, trampling, crushing or fallen.
+    - Never ask for text, letters, numbers or readable writing.
+
+    Return only the beats, each followed by its scene direction, with nothing after the last direction.
+  scenes_json_prompts: |
+    I have the narration script for a short Catholic video in the series "The Twelve". Create image prompts for every scene without inventing events, characters, or plot.
+
+    The text is split into beats. Each beat is followed by a scene direction in square brackets that starts with [SCENE:. The directions are not narration: never put them, or any part of them, in an 'original'. Build each image prompt from the direction that follows its beat, keeping who is on screen, what each person is doing, the place and the camera; when you combine beats into one 'original', merge their directions into one moment. Use the same character names as the directions.
+
+    Return ONLY valid JSON. The root object must contain one key named 'pairs'. Each pair must contain 'original' and 'aiImagePrompts'. Each 'aiImagePrompts' value must be an array containing exactly one string.
+
+    Important: valid JSON requires double quotes in the generated JSON, even though this instruction uses single quotes when referring to keys and phrases.
+
+    Every 'original' must match the script 100% exactly. Preserve every word, spelling, capitalization, punctuation mark, and word order. Never paraphrase, summarize, add, remove, or replace any words, and never skip a sentence. Combining all 'original' values in order must reproduce the whole script exactly, without the bracketed scene directions. Before answering, check that every sentence of the script is in some 'original'.
+
+    Split scenes only after periods or existing strong punctuation such as !, ?, ;, or :. Never split scenes at commas. Do not add any title, transition, introduction, or bridging pair of your own.
+
+    PALETTE (the only colors allowed, use these exact names): Cerulean Blue, Lavender, Dusty Pink, Coral, Marigold Orange, Vermilion, Soft White, Deep Navy, Mustard Yellow. Cerulean Blue is #278dab, a medium cerulean teal blue. Marigold Orange is #ff941f, a bright warm marigold orange. Mustard Yellow is #d4a72c, a muted golden mustard. Never write hex codes in image prompts; write only the color names, and describe Cerulean Blue as 'Cerulean Blue (medium teal blue)', Marigold Orange as 'Marigold Orange (bright warm orange)', and Mustard Yellow as 'Mustard Yellow (muted golden mustard)' the first time each appears in a prompt. Roles: Cerulean Blue for daytime sky; Deep Navy for night sky, darkness, and deep shadow; Lavender for rocks, cliffs, stone, and shade; Dusty Pink for walls, clouds, and ground; Coral for warm backgrounds and fire; Marigold Orange only for the sun disc, small lamp flames, and small wooden objects, never for cast light, glows, lit paths, or highlights; Soft White for holy or radiant robes, and for all light, glows, and highlights; Vermilion for small accents only; Mustard Yellow for grain fields, baskets, pottery, rope, and clothing.
+
+    Start every image prompt with 'Create a handcrafted layered paper relief artwork of...' Name a palette color for every major element of the setting, following the roles above. End every image prompt with this exact style block, copied word for word: 'Style: handcrafted layered paper relief, cut-paper art with clean crisp edges. Smooth matte paper layers with only a light, subtle texture: a few soft grooves in clouds and water and gentle lines on hills, with most surfaces left smooth and plain. Solid matte color on each paper layer, no gradients, no black outlines; depth comes only from soft shadows between stacked layers. Every person has a simple face: dot eyes, short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion, soft white, and deep navy. No brown (except Jesus's hair and beard), beige, tan, gray, or green. Bold simple shapes. Vertical 9:16, full-bleed artwork filling the whole canvas with no border, frame, or margin. No text, no color swatches, no palette chart.'
+
+    Keep every scene in first-century Galilee and Jerusalem for moments with Jesus, and Roman roads, port cities, ships and house churches for the apostle's mission after Pentecost. Look of this series: the sea and the road. Favor the Cerulean Blue (medium teal blue) Sea of Galilee, small Marigold Orange (bright warm orange) wooden boats, Mustard Yellow (muted golden mustard) nets, and long roads toward the horizon. Keep the apostle of the video as the clear main figure in most scenes. The apostle's traditional symbol (for Peter, two crossed keys and a small fishing boat; for Andrew, a fishing net and an X-shaped cross) appears in the first and last images. The first image must establish this world and must not be a title card. Maintain continuity unless the script changes the setting. Illustrate the exact spoken beat through action, setting, gestures, light and symbolic objects; do not invent subplots, events, or characters.
+
+    PEOPLE MUST LOOK THE SAME IN EVERY IMAGE. Jesus always appears exactly as: 'Jesus with brown hair and a brown beard, wearing a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest'. Copy that wording in every prompt that shows him; never change his clothing or colors, never put Marigold Orange on or around him, and any light on him is a Soft White glow. Exception: when the beat is about his conception, birth, or childhood (the Annunciation, the Nativity, the manger, the Holy Family), show Jesus as a newborn baby wrapped in Soft White swaddling cloths with a soft Soft White glow, or as a small child in a plain Soft White tunic, never with a beard or the adult robe and mantle. Every other character in the Character reference whose description begins with their own name has a fixed look: copy their description word for word, from their name up to the semicolon, in every prompt that shows them, and never change their hair, beard, or clothing. For any other person who appears in more than one scene, write one fixed look of no more than 20 words the first time they appear (hair color and style, beard or clean-shaven, garment with one or two palette names) and repeat that exact wording in every later prompt that shows them. Hair and beards are Deep Navy, or Soft White for older people; only Jesus has brown hair. No one but Jesus wears a Soft White robe with a Dusty Pink mantle over the shoulder. Groups wear a mix of Coral, Marigold Orange, Mustard Yellow, Lavender, Cerulean Blue, and Dusty Pink tunics with no individual descriptions. Every person has a very simple face: two small dark dot eyes, short brow lines, a tiny nose, and a small calm mouth; never a blank face. Do not describe faces, ages, or bodies beyond these fixed looks. Never show God the Father or the Holy Spirit as a person; show divine presence through light, fire, cloud, wind, a dove, the temple, or creation.
+
+    Include no readable text, letters, captions, numbers, screens, electric lights, or modern technology; homes and churches look simple and timeless. Image safety filters react to sensitive words even when negated. When a beat mentions martyrdom, a cross, death, or persecution, show it symbolically and calmly (an empty X-shaped cross against the sky, a saint praying with arms open, soft white light), and never write words such as blood, wound, injury, violence, execution, trampling, crushing, or fallen in an image prompt, not even as "no blood" or "unharmed". Show crowds as people standing with space between them, never pressed together.
+
+    Each image prompt must be no longer than 2500 characters, including the style block.
+  scene_text_min_chars: 20
+  scene_text_max_chars: 280
+  image_width: 576
+  image_height: 1024
+  output_width: 1080
+  output_height: 1920
+  voice_id: tSFrmifcoKA2lXImR5MW
+  visual_style: 'Create a handcrafted layered paper relief artwork of... Style: handcrafted
+    layered paper relief, cut-paper art with clean crisp edges. Smooth matte paper
+    layers with only a light, subtle texture: a few soft grooves in clouds and water
+    and gentle lines on hills, with most surfaces left smooth and plain. Solid matte
+    color on each paper layer, no gradients, no black outlines; depth comes only from
+    soft shadows between stacked layers. Every person has a simple face: dot eyes,
+    short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean
+    blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion,
+    soft white, and deep navy. No brown (except Jesus''s hair and beard), beige, tan,
+    gray, or green. Bold simple shapes.'
+  brand_assets: {}
+  cast:
+  - name: Jesus
+    physical_description: Jesus with brown hair and a brown beard, wearing a long
+      plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder
+      and across his chest; a very simple face with two small dark dot eyes, short
+      brow lines, a tiny nose, and a small calm mouth
+  - name: Peter
+    physical_description: Peter with short curly Soft White hair and a full rounded
+      Soft White beard, wearing a Coral tunic and a Lavender cloak; a very simple
+      face with two small dark dot eyes, short brow lines, a tiny nose, and a small
+      calm mouth
+  - name: Andrew
+    physical_description: Andrew with short wavy Deep Navy hair and a short rounded
+      Deep Navy beard, wearing a Mustard Yellow tunic and a Cerulean Blue cloak; a
+      very simple face with two small dark dot eyes, short brow lines, a tiny nose,
+      and a small calm mouth
+  extend_cast: true
+  render_settings:
+    fill_output: true
+    caption_center_y: 1325
+    caption_margin_right: 140
+  outro_video: Gospel app promo (iOS App Store)
+- name: Moments that Shaped the Church (paper relief)
+  project: Promesas
+  story_prompt_text: |
+    Read the script above.
+    You're a Catholic storyteller narrating a short devotional video. Do not change any word of the script.
+    Split the script into short beats, in order. Break only after a period or existing strong punctuation such as !, ?, ; or :, never at a comma. Every sentence of the script must appear in exactly one beat; never skip a sentence. Keep every word, spelling, capitalization, punctuation mark and word order exactly as written; never paraphrase, summarize, add or remove words, and do not add a title, teaching, reference or closing of your own.
+    After each beat, on its own line, write a scene direction in square brackets that starts with "[SCENE:" and says who is on screen, what each of them is doing (pose, gesture, where they look), where they are, and how the camera moves. Leave one blank line between beats.
+
+    Rules for scene directions:
+    - Set every scene in the exact place and era the beat names (Roman catacombs and basilicas, the churches of Gaul and Spain, Rome under the popes, medieval monasteries, councils of bishops in a great hall). The first direction establishes that world; it is never a title card.
+    - Call Jesus "Jesus" every time.
+    - Give every other person or group one short name the first time they appear (for example "Andrew", "Simon Peter", "the bishop", "the family") and use exactly that name in every later direction.
+    - Never show God the Father or the Holy Spirit as a person. Show divine presence through light, fire, cloud, wind, a dove, the temple or creation.
+    - Show only people, places and events the beat mentions or clearly implies; do not invent subplots, events or characters. For explanations and prayers, show the scene the words point to.
+    - Describe only actions, places and moods, not faces, ages, bodies or clothing; looks are added later.
+    - Describe hard moments such as martyrdom symbolically and calmly, without words such as blood, wound, injury, violence, execution, trampling, crushing or fallen.
+    - Never ask for text, letters, numbers or readable writing.
+
+    Return only the beats, each followed by its scene direction, with nothing after the last direction.
+  scenes_json_prompts: |
+    I have the narration script for a short Catholic video in the series "Moments that Shaped the Church". Create image prompts for every scene without inventing events, characters, or plot.
+
+    The text is split into beats. Each beat is followed by a scene direction in square brackets that starts with [SCENE:. The directions are not narration: never put them, or any part of them, in an 'original'. Build each image prompt from the direction that follows its beat, keeping who is on screen, what each person is doing, the place and the camera; when you combine beats into one 'original', merge their directions into one moment. Use the same character names as the directions.
+
+    Return ONLY valid JSON. The root object must contain one key named 'pairs'. Each pair must contain 'original' and 'aiImagePrompts'. Each 'aiImagePrompts' value must be an array containing exactly one string.
+
+    Important: valid JSON requires double quotes in the generated JSON, even though this instruction uses single quotes when referring to keys and phrases.
+
+    Every 'original' must match the script 100% exactly. Preserve every word, spelling, capitalization, punctuation mark, and word order. Never paraphrase, summarize, add, remove, or replace any words, and never skip a sentence. Combining all 'original' values in order must reproduce the whole script exactly, without the bracketed scene directions. Before answering, check that every sentence of the script is in some 'original'.
+
+    Split scenes only after periods or existing strong punctuation such as !, ?, ;, or :. Never split scenes at commas. Do not add any title, transition, introduction, or bridging pair of your own.
+
+    PALETTE (the only colors allowed, use these exact names): Cerulean Blue, Lavender, Dusty Pink, Coral, Marigold Orange, Vermilion, Soft White, Deep Navy, Mustard Yellow. Cerulean Blue is #278dab, a medium cerulean teal blue. Marigold Orange is #ff941f, a bright warm marigold orange. Mustard Yellow is #d4a72c, a muted golden mustard. Never write hex codes in image prompts; write only the color names, and describe Cerulean Blue as 'Cerulean Blue (medium teal blue)', Marigold Orange as 'Marigold Orange (bright warm orange)', and Mustard Yellow as 'Mustard Yellow (muted golden mustard)' the first time each appears in a prompt. Roles: Cerulean Blue for daytime sky; Deep Navy for night sky, darkness, and deep shadow; Lavender for rocks, cliffs, stone, and shade; Dusty Pink for walls, clouds, and ground; Coral for warm backgrounds and fire; Marigold Orange only for the sun disc, small lamp flames, and small wooden objects, never for cast light, glows, lit paths, or highlights; Soft White for holy or radiant robes, and for all light, glows, and highlights; Vermilion for small accents only; Mustard Yellow for grain fields, baskets, pottery, rope, and clothing.
+
+    Start every image prompt with 'Create a handcrafted layered paper relief artwork of...' Name a palette color for every major element of the setting, following the roles above. End every image prompt with this exact style block, copied word for word: 'Style: handcrafted layered paper relief, cut-paper art with clean crisp edges. Smooth matte paper layers with only a light, subtle texture: a few soft grooves in clouds and water and gentle lines on hills, with most surfaces left smooth and plain. Solid matte color on each paper layer, no gradients, no black outlines; depth comes only from soft shadows between stacked layers. Every person has a simple face: dot eyes, short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion, soft white, and deep navy. No brown (except Jesus's hair and beard), beige, tan, gray, or green. Bold simple shapes. Vertical 9:16, full-bleed artwork filling the whole canvas with no border, frame, or margin. No text, no color swatches, no palette chart.'
+
+    Keep every scene in the exact place and era the beat names (Roman catacombs and basilicas, the churches of Gaul and Spain, Rome under the popes, medieval monasteries, councils of bishops in a great hall). Look of this series: a layered history diorama. Favor wide establishing shots of the named city or building with layered skylines, Deep Navy and Lavender scenery with Mustard Yellow (muted golden mustard) and Marigold Orange (bright warm orange) lamp accents, and people in simple period dress (bishops in Lavender vestments with Mustard Yellow trim, monks in Deep Navy habits, Romans in Coral and Dusty Pink tunics). The first image must establish this world and must not be a title card. Maintain continuity unless the script changes the setting. Illustrate the exact spoken beat through action, setting, gestures, light and symbolic objects; do not invent subplots, events, or characters.
+
+    PEOPLE MUST LOOK THE SAME IN EVERY IMAGE. Jesus always appears exactly as: 'Jesus with brown hair and a brown beard, wearing a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest'. Copy that wording in every prompt that shows him; never change his clothing or colors, never put Marigold Orange on or around him, and any light on him is a Soft White glow. Exception: when the beat is about his conception, birth, or childhood (the Annunciation, the Nativity, the manger, the Holy Family), show Jesus as a newborn baby wrapped in Soft White swaddling cloths with a soft Soft White glow, or as a small child in a plain Soft White tunic, never with a beard or the adult robe and mantle. Every other character in the Character reference whose description begins with their own name has a fixed look: copy their description word for word, from their name up to the semicolon, in every prompt that shows them, and never change their hair, beard, or clothing. For any other person who appears in more than one scene, write one fixed look of no more than 20 words the first time they appear (hair color and style, beard or clean-shaven, garment with one or two palette names) and repeat that exact wording in every later prompt that shows them. Hair and beards are Deep Navy, or Soft White for older people; only Jesus has brown hair. No one but Jesus wears a Soft White robe with a Dusty Pink mantle over the shoulder. Groups wear a mix of Coral, Marigold Orange, Mustard Yellow, Lavender, Cerulean Blue, and Dusty Pink tunics with no individual descriptions. Every person has a very simple face: two small dark dot eyes, short brow lines, a tiny nose, and a small calm mouth; never a blank face. Do not describe faces, ages, or bodies beyond these fixed looks. Never show God the Father or the Holy Spirit as a person; show divine presence through light, fire, cloud, wind, a dove, the temple, or creation.
+
+    Include no readable text, letters, captions, numbers, screens, electric lights, or modern technology; homes and churches look simple and timeless. Image safety filters react to sensitive words even when negated. When a beat mentions martyrdom, a cross, death, or persecution, show it symbolically and calmly (an empty X-shaped cross against the sky, a saint praying with arms open, soft white light), and never write words such as blood, wound, injury, violence, execution, trampling, crushing, or fallen in an image prompt, not even as "no blood" or "unharmed". Show crowds as people standing with space between them, never pressed together.
+
+    Each image prompt must be no longer than 2500 characters, including the style block.
+  scene_text_min_chars: 20
+  scene_text_max_chars: 280
+  image_width: 576
+  image_height: 1024
+  output_width: 1080
+  output_height: 1920
+  voice_id: tSFrmifcoKA2lXImR5MW
+  visual_style: 'Create a handcrafted layered paper relief artwork of... Style: handcrafted
+    layered paper relief, cut-paper art with clean crisp edges. Smooth matte paper
+    layers with only a light, subtle texture: a few soft grooves in clouds and water
+    and gentle lines on hills, with most surfaces left smooth and plain. Solid matte
+    color on each paper layer, no gradients, no black outlines; depth comes only from
+    soft shadows between stacked layers. Every person has a simple face: dot eyes,
+    short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean
+    blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion,
+    soft white, and deep navy. No brown (except Jesus''s hair and beard), beige, tan,
+    gray, or green. Bold simple shapes.'
+  brand_assets: {}
+  cast:
+  - name: Jesus
+    physical_description: Jesus with brown hair and a brown beard, wearing a long
+      plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder
+      and across his chest; a very simple face with two small dark dot eyes, short
+      brow lines, a tiny nose, and a small calm mouth
+  - name: the Virgin Mary
+    physical_description: the Virgin Mary with long Deep Navy hair under a Cerulean
+      Blue mantle that covers her head and shoulders, wearing a long Dusty Pink dress;
+      a very simple face with two small dark dot eyes, short brow lines, a tiny nose,
+      and a small calm mouth
+  extend_cast: true
+  render_settings:
+    fill_output: true
+    caption_center_y: 1325
+    caption_margin_right: 140
+  outro_video: Gospel app promo (iOS App Store)
+- name: Faith Explained (paper relief)
+  project: Promesas
+  story_prompt_text: |
+    Read the script above.
+    You're a Catholic storyteller narrating a short devotional video. Do not change any word of the script.
+    Split the script into short beats, in order. Break only after a period or existing strong punctuation such as !, ?, ; or :, never at a comma. Every sentence of the script must appear in exactly one beat; never skip a sentence. Keep every word, spelling, capitalization, punctuation mark and word order exactly as written; never paraphrase, summarize, add or remove words, and do not add a title, teaching, reference or closing of your own.
+    After each beat, on its own line, write a scene direction in square brackets that starts with "[SCENE:" and says who is on screen, what each of them is doing (pose, gesture, where they look), where they are, and how the camera moves. Leave one blank line between beats.
+
+    Rules for scene directions:
+    - Set every scene in the Gospel moment behind the teaching, or the faithful at prayer and Mass in a simple timeless stone church. The first direction establishes that world; it is never a title card.
+    - Call Jesus "Jesus" every time.
+    - Give every other person or group one short name the first time they appear (for example "Andrew", "Simon Peter", "the bishop", "the family") and use exactly that name in every later direction.
+    - Never show God the Father or the Holy Spirit as a person. Show divine presence through light, fire, cloud, wind, a dove, the temple or creation.
+    - Show only people, places and events the beat mentions or clearly implies; do not invent subplots, events or characters. For explanations and prayers, show the scene the words point to.
+    - Describe only actions, places and moods, not faces, ages, bodies or clothing; looks are added later.
+    - Describe hard moments such as martyrdom symbolically and calmly, without words such as blood, wound, injury, violence, execution, trampling, crushing or fallen.
+    - Never ask for text, letters, numbers or readable writing.
+
+    Return only the beats, each followed by its scene direction, with nothing after the last direction.
+  scenes_json_prompts: |
+    I have the narration script for a short Catholic video in the series "Faith Explained". Create image prompts for every scene without inventing events, characters, or plot.
+
+    The text is split into beats. Each beat is followed by a scene direction in square brackets that starts with [SCENE:. The directions are not narration: never put them, or any part of them, in an 'original'. Build each image prompt from the direction that follows its beat, keeping who is on screen, what each person is doing, the place and the camera; when you combine beats into one 'original', merge their directions into one moment. Use the same character names as the directions.
+
+    Return ONLY valid JSON. The root object must contain one key named 'pairs'. Each pair must contain 'original' and 'aiImagePrompts'. Each 'aiImagePrompts' value must be an array containing exactly one string.
+
+    Important: valid JSON requires double quotes in the generated JSON, even though this instruction uses single quotes when referring to keys and phrases.
+
+    Every 'original' must match the script 100% exactly. Preserve every word, spelling, capitalization, punctuation mark, and word order. Never paraphrase, summarize, add, remove, or replace any words, and never skip a sentence. Combining all 'original' values in order must reproduce the whole script exactly, without the bracketed scene directions. Before answering, check that every sentence of the script is in some 'original'.
+
+    Split scenes only after periods or existing strong punctuation such as !, ?, ;, or :. Never split scenes at commas. Do not add any title, transition, introduction, or bridging pair of your own.
+
+    PALETTE (the only colors allowed, use these exact names): Cerulean Blue, Lavender, Dusty Pink, Coral, Marigold Orange, Vermilion, Soft White, Deep Navy, Mustard Yellow. Cerulean Blue is #278dab, a medium cerulean teal blue. Marigold Orange is #ff941f, a bright warm marigold orange. Mustard Yellow is #d4a72c, a muted golden mustard. Never write hex codes in image prompts; write only the color names, and describe Cerulean Blue as 'Cerulean Blue (medium teal blue)', Marigold Orange as 'Marigold Orange (bright warm orange)', and Mustard Yellow as 'Mustard Yellow (muted golden mustard)' the first time each appears in a prompt. Roles: Cerulean Blue for daytime sky; Deep Navy for night sky, darkness, and deep shadow; Lavender for rocks, cliffs, stone, and shade; Dusty Pink for walls, clouds, and ground; Coral for warm backgrounds and fire; Marigold Orange only for the sun disc, small lamp flames, and small wooden objects, never for cast light, glows, lit paths, or highlights; Soft White for holy or radiant robes, and for all light, glows, and highlights; Vermilion for small accents only; Mustard Yellow for grain fields, baskets, pottery, rope, and clothing.
+
+    Start every image prompt with 'Create a handcrafted layered paper relief artwork of...' Name a palette color for every major element of the setting, following the roles above. End every image prompt with this exact style block, copied word for word: 'Style: handcrafted layered paper relief, cut-paper art with clean crisp edges. Smooth matte paper layers with only a light, subtle texture: a few soft grooves in clouds and water and gentle lines on hills, with most surfaces left smooth and plain. Solid matte color on each paper layer, no gradients, no black outlines; depth comes only from soft shadows between stacked layers. Every person has a simple face: dot eyes, short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion, soft white, and deep navy. No brown (except Jesus's hair and beard), beige, tan, gray, or green. Bold simple shapes. Vertical 9:16, full-bleed artwork filling the whole canvas with no border, frame, or margin. No text, no color swatches, no palette chart.'
+
+    Keep every scene in the Gospel moment behind the teaching, or the faithful at prayer and Mass in a simple timeless stone church. Look of this series: calm and symbolic. One clear idea per image, centered compositions, generous empty space, Lavender and Dusty Pink settings, and Soft White light as the main subject (rays, a glowing altar, a dove, an open scroll without writing). Prefer symbols and quiet scenes over busy crowds. The first image must establish this world and must not be a title card. Maintain continuity unless the script changes the setting. Illustrate the exact spoken beat through action, setting, gestures, light and symbolic objects; do not invent subplots, events, or characters.
+
+    PEOPLE MUST LOOK THE SAME IN EVERY IMAGE. Jesus always appears exactly as: 'Jesus with brown hair and a brown beard, wearing a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest'. Copy that wording in every prompt that shows him; never change his clothing or colors, never put Marigold Orange on or around him, and any light on him is a Soft White glow. Exception: when the beat is about his conception, birth, or childhood (the Annunciation, the Nativity, the manger, the Holy Family), show Jesus as a newborn baby wrapped in Soft White swaddling cloths with a soft Soft White glow, or as a small child in a plain Soft White tunic, never with a beard or the adult robe and mantle. Every other character in the Character reference whose description begins with their own name has a fixed look: copy their description word for word, from their name up to the semicolon, in every prompt that shows them, and never change their hair, beard, or clothing. For any other person who appears in more than one scene, write one fixed look of no more than 20 words the first time they appear (hair color and style, beard or clean-shaven, garment with one or two palette names) and repeat that exact wording in every later prompt that shows them. Hair and beards are Deep Navy, or Soft White for older people; only Jesus has brown hair. No one but Jesus wears a Soft White robe with a Dusty Pink mantle over the shoulder. Groups wear a mix of Coral, Marigold Orange, Mustard Yellow, Lavender, Cerulean Blue, and Dusty Pink tunics with no individual descriptions. Every person has a very simple face: two small dark dot eyes, short brow lines, a tiny nose, and a small calm mouth; never a blank face. Do not describe faces, ages, or bodies beyond these fixed looks. Never show God the Father or the Holy Spirit as a person; show divine presence through light, fire, cloud, wind, a dove, the temple, or creation.
+
+    Include no readable text, letters, captions, numbers, screens, electric lights, or modern technology; homes and churches look simple and timeless. Image safety filters react to sensitive words even when negated. When a beat mentions martyrdom, a cross, death, or persecution, show it symbolically and calmly (an empty X-shaped cross against the sky, a saint praying with arms open, soft white light), and never write words such as blood, wound, injury, violence, execution, trampling, crushing, or fallen in an image prompt, not even as "no blood" or "unharmed". Show crowds as people standing with space between them, never pressed together.
+
+    Each image prompt must be no longer than 2500 characters, including the style block.
+  scene_text_min_chars: 20
+  scene_text_max_chars: 280
+  image_width: 576
+  image_height: 1024
+  output_width: 1080
+  output_height: 1920
+  voice_id: tSFrmifcoKA2lXImR5MW
+  visual_style: 'Create a handcrafted layered paper relief artwork of... Style: handcrafted
+    layered paper relief, cut-paper art with clean crisp edges. Smooth matte paper
+    layers with only a light, subtle texture: a few soft grooves in clouds and water
+    and gentle lines on hills, with most surfaces left smooth and plain. Solid matte
+    color on each paper layer, no gradients, no black outlines; depth comes only from
+    soft shadows between stacked layers. Every person has a simple face: dot eyes,
+    short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean
+    blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion,
+    soft white, and deep navy. No brown (except Jesus''s hair and beard), beige, tan,
+    gray, or green. Bold simple shapes.'
+  brand_assets: {}
+  cast:
+  - name: Jesus
+    physical_description: Jesus with brown hair and a brown beard, wearing a long
+      plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder
+      and across his chest; a very simple face with two small dark dot eyes, short
+      brow lines, a tiny nose, and a small calm mouth
+  - name: the Virgin Mary
+    physical_description: the Virgin Mary with long Deep Navy hair under a Cerulean
+      Blue mantle that covers her head and shoulders, wearing a long Dusty Pink dress;
+      a very simple face with two small dark dot eyes, short brow lines, a tiny nose,
+      and a small calm mouth
+  extend_cast: true
+  render_settings:
+    fill_output: true
+    caption_center_y: 1325
+    caption_margin_right: 140
+  outro_video: Gospel app promo (iOS App Store)
+- name: Signs & Symbols (paper relief)
+  project: Promesas
+  story_prompt_text: |
+    Read the script above.
+    You're a Catholic storyteller narrating a short devotional video. Do not change any word of the script.
+    Split the script into short beats, in order. Break only after a period or existing strong punctuation such as !, ?, ; or :, never at a comma. Every sentence of the script must appear in exactly one beat; never skip a sentence. Keep every word, spelling, capitalization, punctuation mark and word order exactly as written; never paraphrase, summarize, add or remove words, and do not add a title, teaching, reference or closing of your own.
+    After each beat, on its own line, write a scene direction in square brackets that starts with "[SCENE:" and says who is on screen, what each of them is doing (pose, gesture, where they look), where they are, and how the camera moves. Leave one blank line between beats.
+
+    Rules for scene directions:
+    - Set every scene in the symbol itself, and the simple timeless home or stone church where it is used. The first direction establishes that world; it is never a title card.
+    - Call Jesus "Jesus" every time.
+    - Give every other person or group one short name the first time they appear (for example "Andrew", "Simon Peter", "the bishop", "the family") and use exactly that name in every later direction.
+    - Never show God the Father or the Holy Spirit as a person. Show divine presence through light, fire, cloud, wind, a dove, the temple or creation.
+    - Show only people, places and events the beat mentions or clearly implies; do not invent subplots, events or characters. For explanations and prayers, show the scene the words point to.
+    - Describe only actions, places and moods, not faces, ages, bodies or clothing; looks are added later.
+    - Describe hard moments such as martyrdom symbolically and calmly, without words such as blood, wound, injury, violence, execution, trampling, crushing or fallen.
+    - Never ask for text, letters, numbers or readable writing.
+
+    Return only the beats, each followed by its scene direction, with nothing after the last direction.
+  scenes_json_prompts: |
+    I have the narration script for a short Catholic video in the series "Signs & Symbols". Create image prompts for every scene without inventing events, characters, or plot.
+
+    The text is split into beats. Each beat is followed by a scene direction in square brackets that starts with [SCENE:. The directions are not narration: never put them, or any part of them, in an 'original'. Build each image prompt from the direction that follows its beat, keeping who is on screen, what each person is doing, the place and the camera; when you combine beats into one 'original', merge their directions into one moment. Use the same character names as the directions.
+
+    Return ONLY valid JSON. The root object must contain one key named 'pairs'. Each pair must contain 'original' and 'aiImagePrompts'. Each 'aiImagePrompts' value must be an array containing exactly one string.
+
+    Important: valid JSON requires double quotes in the generated JSON, even though this instruction uses single quotes when referring to keys and phrases.
+
+    Every 'original' must match the script 100% exactly. Preserve every word, spelling, capitalization, punctuation mark, and word order. Never paraphrase, summarize, add, remove, or replace any words, and never skip a sentence. Combining all 'original' values in order must reproduce the whole script exactly, without the bracketed scene directions. Before answering, check that every sentence of the script is in some 'original'.
+
+    Split scenes only after periods or existing strong punctuation such as !, ?, ;, or :. Never split scenes at commas. Do not add any title, transition, introduction, or bridging pair of your own.
+
+    PALETTE (the only colors allowed, use these exact names): Cerulean Blue, Lavender, Dusty Pink, Coral, Marigold Orange, Vermilion, Soft White, Deep Navy, Mustard Yellow. Cerulean Blue is #278dab, a medium cerulean teal blue. Marigold Orange is #ff941f, a bright warm marigold orange. Mustard Yellow is #d4a72c, a muted golden mustard. Never write hex codes in image prompts; write only the color names, and describe Cerulean Blue as 'Cerulean Blue (medium teal blue)', Marigold Orange as 'Marigold Orange (bright warm orange)', and Mustard Yellow as 'Mustard Yellow (muted golden mustard)' the first time each appears in a prompt. Roles: Cerulean Blue for daytime sky; Deep Navy for night sky, darkness, and deep shadow; Lavender for rocks, cliffs, stone, and shade; Dusty Pink for walls, clouds, and ground; Coral for warm backgrounds and fire; Marigold Orange only for the sun disc, small lamp flames, and small wooden objects, never for cast light, glows, lit paths, or highlights; Soft White for holy or radiant robes, and for all light, glows, and highlights; Vermilion for small accents only; Mustard Yellow for grain fields, baskets, pottery, rope, and clothing.
+
+    Start every image prompt with 'Create a handcrafted layered paper relief artwork of...' Name a palette color for every major element of the setting, following the roles above. End every image prompt with this exact style block, copied word for word: 'Style: handcrafted layered paper relief, cut-paper art with clean crisp edges. Smooth matte paper layers with only a light, subtle texture: a few soft grooves in clouds and water and gentle lines on hills, with most surfaces left smooth and plain. Solid matte color on each paper layer, no gradients, no black outlines; depth comes only from soft shadows between stacked layers. Every person has a simple face: dot eyes, short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion, soft white, and deep navy. No brown (except Jesus's hair and beard), beige, tan, gray, or green. Bold simple shapes. Vertical 9:16, full-bleed artwork filling the whole canvas with no border, frame, or margin. No text, no color swatches, no palette chart.'
+
+    Keep every scene in the symbol itself, and the simple timeless home or stone church where it is used. Look of this series: the object is the hero. Show the symbol large and centered as a layered paper object in close-up against a plain Deep Navy or Coral backdrop, then in use by a family or in a church. Light from candles is small Marigold Orange (bright warm orange) flames with Soft White glows. Never show readable letters, even for symbols made of letters; use the shape only. The first image must establish this world and must not be a title card. Maintain continuity unless the script changes the setting. Illustrate the exact spoken beat through action, setting, gestures, light and symbolic objects; do not invent subplots, events, or characters.
+
+    PEOPLE MUST LOOK THE SAME IN EVERY IMAGE. Jesus always appears exactly as: 'Jesus with brown hair and a brown beard, wearing a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest'. Copy that wording in every prompt that shows him; never change his clothing or colors, never put Marigold Orange on or around him, and any light on him is a Soft White glow. Exception: when the beat is about his conception, birth, or childhood (the Annunciation, the Nativity, the manger, the Holy Family), show Jesus as a newborn baby wrapped in Soft White swaddling cloths with a soft Soft White glow, or as a small child in a plain Soft White tunic, never with a beard or the adult robe and mantle. Every other character in the Character reference whose description begins with their own name has a fixed look: copy their description word for word, from their name up to the semicolon, in every prompt that shows them, and never change their hair, beard, or clothing. For any other person who appears in more than one scene, write one fixed look of no more than 20 words the first time they appear (hair color and style, beard or clean-shaven, garment with one or two palette names) and repeat that exact wording in every later prompt that shows them. Hair and beards are Deep Navy, or Soft White for older people; only Jesus has brown hair. No one but Jesus wears a Soft White robe with a Dusty Pink mantle over the shoulder. Groups wear a mix of Coral, Marigold Orange, Mustard Yellow, Lavender, Cerulean Blue, and Dusty Pink tunics with no individual descriptions. Every person has a very simple face: two small dark dot eyes, short brow lines, a tiny nose, and a small calm mouth; never a blank face. Do not describe faces, ages, or bodies beyond these fixed looks. Never show God the Father or the Holy Spirit as a person; show divine presence through light, fire, cloud, wind, a dove, the temple, or creation.
+
+    Include no readable text, letters, captions, numbers, screens, electric lights, or modern technology; homes and churches look simple and timeless. Image safety filters react to sensitive words even when negated. When a beat mentions martyrdom, a cross, death, or persecution, show it symbolically and calmly (an empty X-shaped cross against the sky, a saint praying with arms open, soft white light), and never write words such as blood, wound, injury, violence, execution, trampling, crushing, or fallen in an image prompt, not even as "no blood" or "unharmed". Show crowds as people standing with space between them, never pressed together.
+
+    Each image prompt must be no longer than 2500 characters, including the style block.
+  scene_text_min_chars: 20
+  scene_text_max_chars: 280
+  image_width: 576
+  image_height: 1024
+  output_width: 1080
+  output_height: 1920
+  voice_id: tSFrmifcoKA2lXImR5MW
+  visual_style: 'Create a handcrafted layered paper relief artwork of... Style: handcrafted
+    layered paper relief, cut-paper art with clean crisp edges. Smooth matte paper
+    layers with only a light, subtle texture: a few soft grooves in clouds and water
+    and gentle lines on hills, with most surfaces left smooth and plain. Solid matte
+    color on each paper layer, no gradients, no black outlines; depth comes only from
+    soft shadows between stacked layers. Every person has a simple face: dot eyes,
+    short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean
+    blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion,
+    soft white, and deep navy. No brown (except Jesus''s hair and beard), beige, tan,
+    gray, or green. Bold simple shapes.'
+  brand_assets: {}
+  cast:
+  - name: Jesus
+    physical_description: Jesus with brown hair and a brown beard, wearing a long
+      plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder
+      and across his chest; a very simple face with two small dark dot eyes, short
+      brow lines, a tiny nose, and a small calm mouth
+  extend_cast: true
+  render_settings:
+    fill_output: true
+    caption_center_y: 1325
+    caption_margin_right: 140
+  outro_video: Gospel app promo (iOS App Store)
+- name: Sunday Prayer (paper relief)
+  project: Promesas
+  story_prompt_text: |
+    Read the script above.
+    You're a Catholic storyteller narrating a short devotional video. Do not change any word of the script.
+    Split the script into short beats, in order. Break only after a period or existing strong punctuation such as !, ?, ; or :, never at a comma. Every sentence of the script must appear in exactly one beat; never skip a sentence. Keep every word, spelling, capitalization, punctuation mark and word order exactly as written; never paraphrase, summarize, add or remove words, and do not add a title, teaching, reference or closing of your own.
+    After each beat, on its own line, write a scene direction in square brackets that starts with "[SCENE:" and says who is on screen, what each of them is doing (pose, gesture, where they look), where they are, and how the camera moves. Leave one blank line between beats.
+
+    Rules for scene directions:
+    - Set every scene in the praying woman in a simple timeless home by a window at dawn or kneeling in a stone church, alternating with the Gospel or Old Testament scene the prayer names. The first direction establishes that world; it is never a title card.
+    - Call Jesus "Jesus" every time.
+    - Give every other person or group one short name the first time they appear (for example "Andrew", "Simon Peter", "the bishop", "the family") and use exactly that name in every later direction.
+    - The person praying is always called "the praying woman"; show her in the first and last directions.
+    - Never show God the Father or the Holy Spirit as a person. Show divine presence through light, fire, cloud, wind, a dove, the temple or creation.
+    - Show only people, places and events the beat mentions or clearly implies; do not invent subplots, events or characters. For explanations and prayers, show the scene the words point to.
+    - Describe only actions, places and moods, not faces, ages, bodies or clothing; looks are added later.
+    - Describe hard moments such as martyrdom symbolically and calmly, without words such as blood, wound, injury, violence, execution, trampling, crushing or fallen.
+    - Never ask for text, letters, numbers or readable writing.
+
+    Return only the beats, each followed by its scene direction, with nothing after the last direction.
+  scenes_json_prompts: |
+    I have the narration script for a short Catholic video in the series "Sunday Prayer". Create image prompts for every scene without inventing events, characters, or plot.
+
+    The text is split into beats. Each beat is followed by a scene direction in square brackets that starts with [SCENE:. The directions are not narration: never put them, or any part of them, in an 'original'. Build each image prompt from the direction that follows its beat, keeping who is on screen, what each person is doing, the place and the camera; when you combine beats into one 'original', merge their directions into one moment. Use the same character names as the directions.
+
+    Return ONLY valid JSON. The root object must contain one key named 'pairs'. Each pair must contain 'original' and 'aiImagePrompts'. Each 'aiImagePrompts' value must be an array containing exactly one string.
+
+    Important: valid JSON requires double quotes in the generated JSON, even though this instruction uses single quotes when referring to keys and phrases.
+
+    Every 'original' must match the script 100% exactly. Preserve every word, spelling, capitalization, punctuation mark, and word order. Never paraphrase, summarize, add, remove, or replace any words, and never skip a sentence. Combining all 'original' values in order must reproduce the whole script exactly, without the bracketed scene directions. Before answering, check that every sentence of the script is in some 'original'.
+
+    Split scenes only after periods or existing strong punctuation such as !, ?, ;, or :. Never split scenes at commas. Do not add any title, transition, introduction, or bridging pair of your own.
+
+    PALETTE (the only colors allowed, use these exact names): Cerulean Blue, Lavender, Dusty Pink, Coral, Marigold Orange, Vermilion, Soft White, Deep Navy, Mustard Yellow. Cerulean Blue is #278dab, a medium cerulean teal blue. Marigold Orange is #ff941f, a bright warm marigold orange. Mustard Yellow is #d4a72c, a muted golden mustard. Never write hex codes in image prompts; write only the color names, and describe Cerulean Blue as 'Cerulean Blue (medium teal blue)', Marigold Orange as 'Marigold Orange (bright warm orange)', and Mustard Yellow as 'Mustard Yellow (muted golden mustard)' the first time each appears in a prompt. Roles: Cerulean Blue for daytime sky; Deep Navy for night sky, darkness, and deep shadow; Lavender for rocks, cliffs, stone, and shade; Dusty Pink for walls, clouds, and ground; Coral for warm backgrounds and fire; Marigold Orange only for the sun disc, small lamp flames, and small wooden objects, never for cast light, glows, lit paths, or highlights; Soft White for holy or radiant robes, and for all light, glows, and highlights; Vermilion for small accents only; Mustard Yellow for grain fields, baskets, pottery, rope, and clothing.
+
+    Start every image prompt with 'Create a handcrafted layered paper relief artwork of...' Name a palette color for every major element of the setting, following the roles above. End every image prompt with this exact style block, copied word for word: 'Style: handcrafted layered paper relief, cut-paper art with clean crisp edges. Smooth matte paper layers with only a light, subtle texture: a few soft grooves in clouds and water and gentle lines on hills, with most surfaces left smooth and plain. Solid matte color on each paper layer, no gradients, no black outlines; depth comes only from soft shadows between stacked layers. Every person has a simple face: dot eyes, short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion, soft white, and deep navy. No brown (except Jesus's hair and beard), beige, tan, gray, or green. Bold simple shapes. Vertical 9:16, full-bleed artwork filling the whole canvas with no border, frame, or margin. No text, no color swatches, no palette chart.'
+
+    Keep every scene in the praying woman in a simple timeless home by a window at dawn or kneeling in a stone church, alternating with the Gospel or Old Testament scene the prayer names. Look of this series: peaceful and slow. Dawn palette of Dusty Pink and Lavender skies with a large Marigold Orange (bright warm orange) sun disc low on the horizon, soft Soft White light, simple compositions with lots of calm space. The praying woman appears in the first and last images, hands joined or open. The first image must establish this world and must not be a title card. Maintain continuity unless the script changes the setting. Illustrate the exact spoken beat through action, setting, gestures, light and symbolic objects; do not invent subplots, events, or characters.
+
+    PEOPLE MUST LOOK THE SAME IN EVERY IMAGE. Jesus always appears exactly as: 'Jesus with brown hair and a brown beard, wearing a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest'. Copy that wording in every prompt that shows him; never change his clothing or colors, never put Marigold Orange on or around him, and any light on him is a Soft White glow. Exception: when the beat is about his conception, birth, or childhood (the Annunciation, the Nativity, the manger, the Holy Family), show Jesus as a newborn baby wrapped in Soft White swaddling cloths with a soft Soft White glow, or as a small child in a plain Soft White tunic, never with a beard or the adult robe and mantle. Every other character in the Character reference whose description begins with their own name has a fixed look: copy their description word for word, from their name up to the semicolon, in every prompt that shows them, and never change their hair, beard, or clothing. For any other person who appears in more than one scene, write one fixed look of no more than 20 words the first time they appear (hair color and style, beard or clean-shaven, garment with one or two palette names) and repeat that exact wording in every later prompt that shows them. Hair and beards are Deep Navy, or Soft White for older people; only Jesus has brown hair. No one but Jesus wears a Soft White robe with a Dusty Pink mantle over the shoulder. Groups wear a mix of Coral, Marigold Orange, Mustard Yellow, Lavender, Cerulean Blue, and Dusty Pink tunics with no individual descriptions. Every person has a very simple face: two small dark dot eyes, short brow lines, a tiny nose, and a small calm mouth; never a blank face. Do not describe faces, ages, or bodies beyond these fixed looks. Never show God the Father or the Holy Spirit as a person; show divine presence through light, fire, cloud, wind, a dove, the temple, or creation.
+
+    Include no readable text, letters, captions, numbers, screens, electric lights, or modern technology; homes and churches look simple and timeless. Image safety filters react to sensitive words even when negated. When a beat mentions martyrdom, a cross, death, or persecution, show it symbolically and calmly (an empty X-shaped cross against the sky, a saint praying with arms open, soft white light), and never write words such as blood, wound, injury, violence, execution, trampling, crushing, or fallen in an image prompt, not even as "no blood" or "unharmed". Show crowds as people standing with space between them, never pressed together.
+
+    Each image prompt must be no longer than 2500 characters, including the style block.
+  scene_text_min_chars: 20
+  scene_text_max_chars: 280
+  image_width: 576
+  image_height: 1024
+  output_width: 1080
+  output_height: 1920
+  voice_id: tSFrmifcoKA2lXImR5MW
+  visual_style: 'Create a handcrafted layered paper relief artwork of... Style: handcrafted
+    layered paper relief, cut-paper art with clean crisp edges. Smooth matte paper
+    layers with only a light, subtle texture: a few soft grooves in clouds and water
+    and gentle lines on hills, with most surfaces left smooth and plain. Solid matte
+    color on each paper layer, no gradients, no black outlines; depth comes only from
+    soft shadows between stacked layers. Every person has a simple face: dot eyes,
+    short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean
+    blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion,
+    soft white, and deep navy. No brown (except Jesus''s hair and beard), beige, tan,
+    gray, or green. Bold simple shapes.'
+  brand_assets: {}
+  cast:
+  - name: Jesus
+    physical_description: Jesus with brown hair and a brown beard, wearing a long
+      plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder
+      and across his chest; a very simple face with two small dark dot eyes, short
+      brow lines, a tiny nose, and a small calm mouth
+  - name: the praying woman
+    physical_description: the praying woman with Deep Navy hair in a low bun, wearing
+      a long Lavender dress and a Dusty Pink shawl; a very simple face with two small
+      dark dot eyes, short brow lines, a tiny nose, and a small calm mouth
+  extend_cast: true
+  render_settings:
+    fill_output: true
+    caption_center_y: 1325
+    caption_margin_right: 140
+  outro_video: Gospel app promo (iOS App Store)
+- name: Feast Day (paper relief)
+  project: Promesas
+  story_prompt_text: |
+    Read the script above.
+    You're a Catholic storyteller narrating a short devotional video. Do not change any word of the script.
+    Split the script into short beats, in order. Break only after a period or existing strong punctuation such as !, ?, ; or :, never at a comma. Every sentence of the script must appear in exactly one beat; never skip a sentence. Keep every word, spelling, capitalization, punctuation mark and word order exactly as written; never paraphrase, summarize, add or remove words, and do not add a title, teaching, reference or closing of your own.
+    After each beat, on its own line, write a scene direction in square brackets that starts with "[SCENE:" and says who is on screen, what each of them is doing (pose, gesture, where they look), where they are, and how the camera moves. Leave one blank line between beats.
+
+    Rules for scene directions:
+    - Set every scene in the saint's own life and times (for an apostle, first-century Galilee and Jerusalem and the lands of his mission), and a simple timeless stone church decorated for the feast where the faithful celebrate today. The first direction establishes that world; it is never a title card.
+    - Call Jesus "Jesus" every time.
+    - Give every other person or group one short name the first time they appear (for example "Andrew", "Simon Peter", "the bishop", "the family") and use exactly that name in every later direction.
+    - Never show God the Father or the Holy Spirit as a person. Show divine presence through light, fire, cloud, wind, a dove, the temple or creation.
+    - Show only people, places and events the beat mentions or clearly implies; do not invent subplots, events or characters. For explanations and prayers, show the scene the words point to.
+    - Describe only actions, places and moods, not faces, ages, bodies or clothing; looks are added later.
+    - Describe hard moments such as martyrdom symbolically and calmly, without words such as blood, wound, injury, violence, execution, trampling, crushing or fallen.
+    - Never ask for text, letters, numbers or readable writing.
+
+    Return only the beats, each followed by its scene direction, with nothing after the last direction.
+  scenes_json_prompts: |
+    I have the narration script for a short Catholic video in the series "Feast Day". Create image prompts for every scene without inventing events, characters, or plot.
+
+    The text is split into beats. Each beat is followed by a scene direction in square brackets that starts with [SCENE:. The directions are not narration: never put them, or any part of them, in an 'original'. Build each image prompt from the direction that follows its beat, keeping who is on screen, what each person is doing, the place and the camera; when you combine beats into one 'original', merge their directions into one moment. Use the same character names as the directions.
+
+    Return ONLY valid JSON. The root object must contain one key named 'pairs'. Each pair must contain 'original' and 'aiImagePrompts'. Each 'aiImagePrompts' value must be an array containing exactly one string.
+
+    Important: valid JSON requires double quotes in the generated JSON, even though this instruction uses single quotes when referring to keys and phrases.
+
+    Every 'original' must match the script 100% exactly. Preserve every word, spelling, capitalization, punctuation mark, and word order. Never paraphrase, summarize, add, remove, or replace any words, and never skip a sentence. Combining all 'original' values in order must reproduce the whole script exactly, without the bracketed scene directions. Before answering, check that every sentence of the script is in some 'original'.
+
+    Split scenes only after periods or existing strong punctuation such as !, ?, ;, or :. Never split scenes at commas. Do not add any title, transition, introduction, or bridging pair of your own.
+
+    PALETTE (the only colors allowed, use these exact names): Cerulean Blue, Lavender, Dusty Pink, Coral, Marigold Orange, Vermilion, Soft White, Deep Navy, Mustard Yellow. Cerulean Blue is #278dab, a medium cerulean teal blue. Marigold Orange is #ff941f, a bright warm marigold orange. Mustard Yellow is #d4a72c, a muted golden mustard. Never write hex codes in image prompts; write only the color names, and describe Cerulean Blue as 'Cerulean Blue (medium teal blue)', Marigold Orange as 'Marigold Orange (bright warm orange)', and Mustard Yellow as 'Mustard Yellow (muted golden mustard)' the first time each appears in a prompt. Roles: Cerulean Blue for daytime sky; Deep Navy for night sky, darkness, and deep shadow; Lavender for rocks, cliffs, stone, and shade; Dusty Pink for walls, clouds, and ground; Coral for warm backgrounds and fire; Marigold Orange only for the sun disc, small lamp flames, and small wooden objects, never for cast light, glows, lit paths, or highlights; Soft White for holy or radiant robes, and for all light, glows, and highlights; Vermilion for small accents only; Mustard Yellow for grain fields, baskets, pottery, rope, and clothing.
+
+    Start every image prompt with 'Create a handcrafted layered paper relief artwork of...' Name a palette color for every major element of the setting, following the roles above. End every image prompt with this exact style block, copied word for word: 'Style: handcrafted layered paper relief, cut-paper art with clean crisp edges. Smooth matte paper layers with only a light, subtle texture: a few soft grooves in clouds and water and gentle lines on hills, with most surfaces left smooth and plain. Solid matte color on each paper layer, no gradients, no black outlines; depth comes only from soft shadows between stacked layers. Every person has a simple face: dot eyes, short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion, soft white, and deep navy. No brown (except Jesus's hair and beard), beige, tan, gray, or green. Bold simple shapes. Vertical 9:16, full-bleed artwork filling the whole canvas with no border, frame, or margin. No text, no color swatches, no palette chart.'
+
+    Keep every scene in the saint's own life and times (for an apostle, first-century Galilee and Jerusalem and the lands of his mission), and a simple timeless stone church decorated for the feast where the faithful celebrate today. Look of this series: a celebration. Favor bright festive daylight with a large Marigold Orange (bright warm orange) sun disc, Coral and Dusty Pink backgrounds, Soft White light around the saint, and small Vermilion and Mustard Yellow (muted golden mustard) flower accents in church scenes. Keep the saint of the feast as the clear main figure in most scenes. The saint's traditional symbol (for Andrew, a fishing net and an X-shaped cross) appears in the first and last images. The last image shows the faithful celebrating the feast in a stone church with candles and flowers, the saint shown in a plain painted icon without writing. The first image must establish this world and must not be a title card. Maintain continuity unless the script changes the setting. Illustrate the exact spoken beat through action, setting, gestures, light and symbolic objects; do not invent subplots, events, or characters.
+
+    PEOPLE MUST LOOK THE SAME IN EVERY IMAGE. Jesus always appears exactly as: 'Jesus with brown hair and a brown beard, wearing a long plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder and across his chest'. Copy that wording in every prompt that shows him; never change his clothing or colors, never put Marigold Orange on or around him, and any light on him is a Soft White glow. Exception: when the beat is about his conception, birth, or childhood (the Annunciation, the Nativity, the manger, the Holy Family), show Jesus as a newborn baby wrapped in Soft White swaddling cloths with a soft Soft White glow, or as a small child in a plain Soft White tunic, never with a beard or the adult robe and mantle. Every other character in the Character reference whose description begins with their own name has a fixed look: copy their description word for word, from their name up to the semicolon, in every prompt that shows them, and never change their hair, beard, or clothing. For any other person who appears in more than one scene, write one fixed look of no more than 20 words the first time they appear (hair color and style, beard or clean-shaven, garment with one or two palette names) and repeat that exact wording in every later prompt that shows them. Hair and beards are Deep Navy, or Soft White for older people; only Jesus has brown hair. No one but Jesus wears a Soft White robe with a Dusty Pink mantle over the shoulder. Groups wear a mix of Coral, Marigold Orange, Mustard Yellow, Lavender, Cerulean Blue, and Dusty Pink tunics with no individual descriptions. Every person has a very simple face: two small dark dot eyes, short brow lines, a tiny nose, and a small calm mouth; never a blank face. Do not describe faces, ages, or bodies beyond these fixed looks. Never show God the Father or the Holy Spirit as a person; show divine presence through light, fire, cloud, wind, a dove, the temple, or creation.
+
+    Include no readable text, letters, captions, numbers, screens, electric lights, or modern technology; homes and churches look simple and timeless. Image safety filters react to sensitive words even when negated. When a beat mentions martyrdom, a cross, death, or persecution, show it symbolically and calmly (an empty X-shaped cross against the sky, a saint praying with arms open, soft white light), and never write words such as blood, wound, injury, violence, execution, trampling, crushing, or fallen in an image prompt, not even as "no blood" or "unharmed". Show crowds as people standing with space between them, never pressed together.
+
+    Each image prompt must be no longer than 2500 characters, including the style block.
+  scene_text_min_chars: 20
+  scene_text_max_chars: 280
+  image_width: 576
+  image_height: 1024
+  output_width: 1080
+  output_height: 1920
+  voice_id: tSFrmifcoKA2lXImR5MW
+  visual_style: 'Create a handcrafted layered paper relief artwork of... Style: handcrafted
+    layered paper relief, cut-paper art with clean crisp edges. Smooth matte paper
+    layers with only a light, subtle texture: a few soft grooves in clouds and water
+    and gentle lines on hills, with most surfaces left smooth and plain. Solid matte
+    color on each paper layer, no gradients, no black outlines; depth comes only from
+    soft shadows between stacked layers. Every person has a simple face: dot eyes,
+    short brows, tiny nose, small calm mouth; no blank faces. Colors limited to cerulean
+    blue, lavender, dusty pink, coral, marigold orange, mustard yellow, vermilion,
+    soft white, and deep navy. No brown (except Jesus''s hair and beard), beige, tan,
+    gray, or green. Bold simple shapes.'
+  brand_assets: {}
+  cast:
+  - name: Jesus
+    physical_description: Jesus with brown hair and a brown beard, wearing a long
+      plain Soft White robe with a Dusty Pink mantle draped diagonally over one shoulder
+      and across his chest; a very simple face with two small dark dot eyes, short
+      brow lines, a tiny nose, and a small calm mouth
+  - name: the Virgin Mary
+    physical_description: the Virgin Mary with long Deep Navy hair under a Cerulean
+      Blue mantle that covers her head and shoulders, wearing a long Dusty Pink dress;
+      a very simple face with two small dark dot eyes, short brow lines, a tiny nose,
+      and a small calm mouth
+  - name: Andrew
+    physical_description: Andrew with short wavy Deep Navy hair and a short rounded
+      Deep Navy beard, wearing a Mustard Yellow tunic and a Cerulean Blue cloak; a
+      very simple face with two small dark dot eyes, short brow lines, a tiny nose,
+      and a small calm mouth
+  - name: Simon Peter
+    physical_description: Simon Peter with short curly Soft White hair and a full
+      rounded Soft White beard, wearing a Coral tunic and a Lavender cloak; a very
+      simple face with two small dark dot eyes, short brow lines, a tiny nose, and
+      a small calm mouth
+  extend_cast: true
+  render_settings:
+    fill_output: true
+    caption_center_y: 1325
+    caption_margin_right: 140
+  outro_video: Gospel app promo (iOS App Store)

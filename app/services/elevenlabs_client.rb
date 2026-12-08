@@ -1,3 +1,4 @@
+require "base64"
 require "stringio"
 require "tempfile"
 
@@ -13,20 +14,23 @@ class ElevenlabsClient
       return
     end
 
-    bytes = generate_audio_bytes(scene)
+    bytes, alignment = generate_audio(scene)
     return if bytes.blank?
 
     duration = audio_duration_seconds(bytes)
     Rails.logger.info("ElevenlabsClient audio duration=#{duration} scene=#{scene.id}")
 
-    attach_audio(scene, bytes)
+    attach_audio(scene, bytes, alignment: alignment)
     assign_audio_too_long!(scene, duration > LONG_AUDIO_WARNING_SECONDS)
     bytes
   end
 
-  def self.generate_audio_bytes(scene)
+  # Returns [mp3 bytes, alignment]. Captions-only (karaoke) scenes ask for the
+  # character timings too, so their captions can follow the voice word by word.
+  def self.generate_audio(scene)
+    timestamps = scene.captions_only?
     headers                  = {}
-    headers[:"Accept"]       = "audio/mpeg"
+    headers[:"Accept"]       = timestamps ? "application/json" : "audio/mpeg"
     headers[:"Content-Type"] = "application/json"
     headers[:"xi-api-key"]   = ENV["ELEVENLABS_KEY"]
 
@@ -44,19 +48,29 @@ class ElevenlabsClient
     options[:headers] = headers
     options[:body]    = data.to_json
 
-    res  = HTTParty.post(tts_endpoint(voice_id_for(scene)), options)
+    res  = HTTParty.post(tts_endpoint(voice_id_for(scene), timestamps: timestamps), options)
     body = res.body.to_s
+    bytes, alignment = timestamps ? timed_audio(body) : [ body.b, nil ]
 
-    unless res.success? && mpeg_audio?(body)
+    unless res.success? && mpeg_audio?(bytes)
       Rails.logger.error(
         "ElevenlabsClient create_audio_file failed scene=#{scene.id} status=#{res.code} body=#{body.slice(0, 500)}"
       )
       return
     end
 
-    body.b
+    [ bytes, alignment ]
   end
-  private_class_method :generate_audio_bytes
+  private_class_method :generate_audio
+
+  # The with-timestamps response: base64 audio plus per-character start/end times.
+  def self.timed_audio(body)
+    data = JSON.parse(body)
+    [ Base64.decode64(data["audio_base64"].to_s).b, data["alignment"].presence ]
+  rescue JSON::ParserError
+    [ nil, nil ]
+  end
+  private_class_method :timed_audio
 
   def self.previous_narration(scene)
     Scene.where(story_id: scene.story_id).where("id < ?", scene.id)
@@ -72,7 +86,7 @@ class ElevenlabsClient
   end
   private_class_method :assign_audio_too_long!
 
-  def self.attach_audio(scene, body)
+  def self.attach_audio(scene, body, alignment: nil)
     file_name = "story-#{scene.story_id}-scene-#{scene.id}-#{rand(10)}.mp3"
     io        = StringIO.new(body)
     io.set_encoding(Encoding::BINARY)
@@ -82,7 +96,8 @@ class ElevenlabsClient
       io:           io,
       filename:     file_name,
       content_type: "audio/mpeg",
-      identify:     false
+      identify:     false,
+      metadata:     alignment.present? ? { "alignment" => alignment } : {}
     )
   end
   private_class_method :attach_audio
@@ -92,8 +107,9 @@ class ElevenlabsClient
   end
   private_class_method :voice_id_for
 
-  def self.tts_endpoint(voice_id)
-    "https://api.elevenlabs.io/v1/text-to-speech/#{voice_id}?output_format=mp3_44100_128"
+  def self.tts_endpoint(voice_id, timestamps: false)
+    path = timestamps ? "#{voice_id}/with-timestamps" : voice_id
+    "https://api.elevenlabs.io/v1/text-to-speech/#{path}?output_format=mp3_44100_128"
   end
   private_class_method :tts_endpoint
 

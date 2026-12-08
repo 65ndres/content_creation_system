@@ -33,4 +33,21 @@ class CreateSceneAudioJobTest < ActiveJob::TestCase
       end
     end
   end
+
+  test "enqueues merge for a captions-only scene without a video" do
+    scene = scenes(:one)
+    scene.story.story_type.update!(render_settings: { "karaoke" => true })
+    scene.update_columns(video_url: nil, leonardo_video_url: nil)
+
+    ElevenlabsClient.stub(:create_audio_file, ->(s) {
+      s.audio.attach(io: StringIO.new("ID3"), filename: "n.mp3", content_type: "audio/mpeg")
+      "ID3"
+    }) do
+      VideoEditorClient.stub(:persist_scene_media, { "audio_path" => "/tmp/audio.mp3" }) do
+        assert_enqueued_with(job: MergeAudioVideoJob) do
+          CreateSceneAudioJob.perform_now(scene)
+        end
+      end
+    end
+  end
 end

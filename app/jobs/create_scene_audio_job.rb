@@ -9,7 +9,7 @@ class CreateSceneAudioJob < ApplicationJob
     if audio_bytes.to_s.bytesize.positive? || scene.audio.attached?
       VideoEditorClient.persist_scene_media(scene, persist_audio: true, audio_bytes: audio_bytes)
     end
-    if scene.video_url.present? && scene.audio.attached?
+    if (scene.video_url.present? || scene.captions_only?) && scene.audio.attached?
       MergeAudioVideoJob.set(wait: 1.minutes).perform_later(scene)
     end
   end

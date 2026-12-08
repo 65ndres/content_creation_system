@@ -1300,3 +1300,38 @@
     caption_center_y: 1325
     caption_margin_right: 140
   outro_video: Gospel app promo (iOS App Store)
+- name: Verse of the Day (karaoke)
+  project: Promesas
+  story_prompt_text: |-
+    Read the Bible verse above.
+    Do not change, add, or remove any word of the verse.
+    First write its reference the way a narrator says it out loud, ending with a period: for one verse '[Book] chapter [number], verse [number].', for a range '[Book] chapter [number], verses [start] to [end].'
+    Then leave a blank line and write the verse exactly as given, without the reference, verse numbers, headings, or surrounding quotation marks.
+    Return only the spoken reference and the verse, with nothing before or after.
+  scenes_json_prompts: |-
+    The text below is a Bible verse that will be narrated and shown as karaoke captions, one caption page per 'original'. These videos have no images.
+
+    Return ONLY valid JSON. The root object must contain one key named 'pairs'. Each pair must contain 'original' and 'aiImagePrompts'. Every 'aiImagePrompts' value must be an empty array.
+
+    Important: valid JSON requires double quotes in the generated JSON, even though this instruction uses single quotes when referring to keys and phrases.
+
+    The first 'original' is the spoken reference, copied exactly (for example 'Matthew chapter 11, verses 28 to 30.').
+
+    Every other 'original' must match the verse 100% exactly. Preserve every word, spelling, capitalization, punctuation mark, and word order. Never paraphrase, summarize, explain, add, remove, or replace Scripture. Combining all of them in order must reproduce the verse exactly.
+
+    Do not add any introduction, teaching, transition, label, or citation of your own.
+  scene_text_min_chars: 20
+  scene_text_max_chars: 150
+  image_width: 576
+  image_height: 1024
+  output_width: 1080
+  output_height: 1920
+  voice_id: tSFrmifcoKA2lXImR5MW
+  visual_style: Captions only. Karaoke text on the Promesas gradient, no images.
+  brand_assets: {}
+  cast: []
+  extend_cast: false
+  render_settings:
+    karaoke: true
+    fill_output: true
+  outro_video: Gospel app promo (iOS App Store)

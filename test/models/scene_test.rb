@@ -21,6 +21,17 @@ class SceneTest < ActiveSupport::TestCase
     end
   end
 
+  test "captions-only scenes never ask Leonardo for images" do
+    scene = scenes(:one)
+    scene.story.story_type.update!(render_settings: { "karaoke" => true })
+    scene.update_columns(video_url: nil, leonardo_video_url: nil, images_data: [])
+
+    assert scene.video_ready?
+    assert_no_enqueued_jobs only: [ CreateSceneImagesJob, LeonardoCreateSceneVideoJob ] do
+      assert_not scene.enqueue_leonardo_generation!
+    end
+  end
+
   test "enqueue leonardo generation skips in-flight wan jobs" do
     story = stories(:one)
     story.update_column(:video_generation_model, "wan-2.6")

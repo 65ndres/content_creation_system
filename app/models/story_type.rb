@@ -17,6 +17,12 @@ class StoryType < ApplicationRecord
     super
   end
 
+  # Captions-only story types (render_settings "karaoke") show the narration as
+  # karaoke captions on a brand background: no characters, images or AI video.
+  def karaoke?
+    ActiveModel::Type::Boolean.new.cast(render_settings.to_h.stringify_keys["karaoke"]) || false
+  end
+
   # The art style every image of this story type must share (character seed
   # included). Extracted once from scenes_json_prompts when it was never set.
   def seed_visual_style

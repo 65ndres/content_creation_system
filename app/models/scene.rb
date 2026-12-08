@@ -17,8 +17,13 @@ class Scene < ApplicationRecord
     merged_audio_video_url.present?
   end
 
+  # A captions-only scene needs no picture: the video editor draws its background.
   def video_ready?
-    leonardo_video_url.present? || video_url.present?
+    captions_only? || leonardo_video_url.present? || video_url.present?
+  end
+
+  def captions_only?
+    story.story_type.karaoke?
   end
 
   def leonardo_generation_in_flight?

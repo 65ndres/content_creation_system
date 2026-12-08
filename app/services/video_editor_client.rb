@@ -3,7 +3,7 @@ require "httparty"
 
 class VideoEditorClient
   VIDEO_ENDPOINT = "http://localhost:3003/reel_generator/videos"
-  RENDER_SETTING_KEYS = %w[fill_output caption_center_y caption_margin_right].freeze
+  RENDER_SETTING_KEYS = %w[fill_output caption_center_y caption_margin_right karaoke karaoke_center_y karaoke_heading].freeze
 
   def self.generate_scene_video(scene)
     if scene.video_url.present?
@@ -64,7 +64,7 @@ class VideoEditorClient
 
     scene.update!(merged_audio_video_gen_id: nil) if scene.merged_audio_video_gen_id.present?
 
-    unless scene.video_url.present?
+    unless scene.video_url.present? || scene.captions_only?
       Rails.logger.warn("merge_audio_video skipped scene=#{scene.id}: missing leonardo_video_url")
       return
     end
@@ -204,6 +204,15 @@ class VideoEditorClient
     payload["scene_id"]   = scene.id
     payload["story_id"]   = scene.story_id
     payload["scene_text"] = scene.text
+    # Karaoke captions fill each word as it is spoken (alignment saved with the narration).
+    if scene.captions_only?
+      alignment = scene.audio.attached? ? scene.audio.blob.metadata["alignment"] : nil
+      payload["word_timings"] = alignment if alignment.present?
+      # The verse reference sits under the narration on every card: the first
+      # line of the source ("Matthew 11:28-30").
+      reference = scene.story.source&.text.to_s.lines.first.to_s.strip
+      payload["karaoke_reference"] = reference if reference.present?
+    end
     payload.merge(render_settings_payload(scene.story.story_type))
   end
 

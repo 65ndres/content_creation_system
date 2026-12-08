@@ -5,7 +5,7 @@ class CreateStoryTextJob < ApplicationJob
     story = args.first
     Rails.logger.info("CreateStoryTextJob story=#{story.id}")
     story.create_text
-    story.create_characters
+    story.create_characters unless story.story_type.karaoke?
 
     if StoryJsonNormalizer.normalize_characters(story.characters).blank?
       Rails.logger.info("CreateStoryTextJob story=#{story.id}: no characters, skipping seed image")

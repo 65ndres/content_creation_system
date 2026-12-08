@@ -56,4 +56,31 @@ class VideoEditorClientTest < ActiveSupport::TestCase
     assert_not merge.key?("fill_output")
     assert_not merge.key?("output_width")
   end
+
+  test "karaoke scenes merge without a video and send their word timings" do
+    story = stories(:one)
+    story.story_type.update!(output_width: 1080, output_height: 1920, render_settings: { "karaoke" => true, "fill_output" => true })
+    story.source.update!(text: "Matthew 11:28-30\n\n\"Come to me...\"")
+    scene = Scene.create!(story: story, text: "Come to me")
+    alignment = { "characters" => %w[C o m e], "character_start_times_seconds" => [ 0, 0.1, 0.2, 0.3 ],
+                  "character_end_times_seconds" => [ 0.1, 0.2, 0.3, 0.4 ] }
+    scene.audio.attach(io: StringIO.new("ID3"), filename: "n.mp3", content_type: "audio/mpeg",
+                       metadata: { "alignment" => alignment })
+
+    sent = nil
+    response = Struct.new(:code, :body, :parsed_response) do
+      def success? = true
+    end.new(200, "", { "body" => { "gen_id" => "abc" } })
+    VideoEditorClient.stub(:persist_scene_media, { "audio_path" => "/media/audio.mp3" }) do
+      HTTParty.stub(:post, ->(_url, options) { sent = JSON.parse(options[:body]); response }) do
+        VideoEditorClient.merge_audio_video(scene)
+      end
+    end
+
+    assert_equal true, sent["karaoke"]
+    assert_nil sent["video_url"]
+    assert_equal alignment, sent["word_timings"]
+    assert_equal "Matthew 11:28-30", sent["karaoke_reference"]
+    assert_equal "abc", scene.reload.merged_audio_video_gen_id
+  end
 end

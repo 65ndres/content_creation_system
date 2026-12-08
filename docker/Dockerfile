@@ -12,7 +12,7 @@ ARG RUBY_IMAGE=ruby:3.4.13-bookworm
 FROM ${RUBY_IMAGE}
 
 # video_editor runs on its own Ruby, installed next to the image's one.
-ARG VE_RUBY_VERSION=3.2.5
+ARG VE_RUBY_VERSION=3.3.14
 
 ENV DEBIAN_FRONTEND=noninteractive \
     APPS_ROOT=/apps \

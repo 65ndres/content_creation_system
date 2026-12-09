@@ -83,4 +83,16 @@ class VideoEditorClientTest < ActiveSupport::TestCase
     assert_equal "Matthew 11:28-30", sent["karaoke_reference"]
     assert_equal "abc", scene.reload.merged_audio_video_gen_id
   end
+  test "verse + teaching scenes switch heading where the teaching starts" do
+    story = stories(:one)
+    story.story_type.update!(output_width: 1080, output_height: 1920,
+                             render_settings: { "karaoke" => true, "verse_teaching" => true, "karaoke_heading" => "Ignored" })
+    story.source.update!(text: "John 3:16\n\nFor God so loved the world.\n\nJesus tells Nicodemus how much God loves people.")
+    story.scenes.destroy_all
+    scenes = VerseTeachingScript.new(story.source.text).scenes.map { |scene| Scene.create!(story: story, text: scene[:text]) }
+
+    headings = scenes.map { |scene| VideoEditorClient.send(:merge_audio_video_payload, scene, audio_path: "/a.mp3")["karaoke_heading"] }
+
+    assert_equal [ "Verse of the day", "Verse of the day", "Teaching of the day" ], headings
+  end
 end

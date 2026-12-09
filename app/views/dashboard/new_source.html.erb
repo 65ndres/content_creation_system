@@ -12,6 +12,7 @@
   data-composer="source"
   data-generate-url="<%= generate_source_path %>"
   data-save-url="<%= sources_path %>"
+  data-verse-url="<%= verse_of_the_day_source_path %>"
 >
   <label class="field-label" for="source-prompt">Prompt</label>
   <textarea
@@ -26,6 +27,11 @@
 
   <div class="composer-bar">
     <p class="muted" data-status>ChatGPT will write the source from whatever you type above.</p>
+    <select class="select" aria-label="Verse language" data-verse-locale>
+      <option value="es">Español</option>
+      <option value="en">English</option>
+    </select>
+    <button type="button" class="btn" data-verse>Verse of the day</button>
     <button type="button" class="btn btn-primary" data-generate>Send to ChatGPT</button>
   </div>
 

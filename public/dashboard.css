@@ -389,6 +389,12 @@ input[type="color"].select {
 
 .composer-bar p {
   margin: 0;
+  flex: 1;
+}
+
+.composer-bar .select {
+  width: auto;
+  padding: 0.5rem 0.75rem;
 }
 
 .result {
@@ -1671,4 +1677,29 @@ a.cal-card-title:hover {
 /* Empty forms that buttons elsewhere submit (form="…"). */
 .button-form {
   display: none;
+}
+
+/* Verse video preview */
+.verse-preview {
+  margin-top: 1.25rem;
+}
+
+.verse-preview .section-title {
+  margin: 1.1rem 0 0.4rem;
+}
+
+.verse-preview-text {
+  margin: 0;
+  max-width: 62ch;
+  line-height: 1.6;
+}
+
+.verse-preview details {
+  margin-top: 1.1rem;
+}
+
+.verse-preview-pages {
+  margin: 0.6rem 0 0;
+  padding-left: 1.4rem;
+  line-height: 1.55;
 }

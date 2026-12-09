@@ -23,6 +23,13 @@ class StoryType < ApplicationRecord
     ActiveModel::Type::Boolean.new.cast(render_settings.to_h.stringify_keys["karaoke"]) || false
   end
 
+  # Karaoke story types with render_settings "verse_teaching" build their script and
+  # scenes from a Serenity verse of the day (VerseTeachingScript) instead of ChatGPT:
+  # the verse, then its teaching, in one video.
+  def verse_teaching?
+    karaoke? && (ActiveModel::Type::Boolean.new.cast(render_settings.to_h.stringify_keys["verse_teaching"]) || false)
+  end
+
   # The art style every image of this story type must share (character seed
   # included). Extracted once from scenes_json_prompts when it was never set.
   def seed_visual_style

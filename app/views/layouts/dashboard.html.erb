@@ -25,6 +25,9 @@
           <nav class="tabs" aria-label="<%= current_project.name %>">
             <%= link_to "Stories", stories_path, class: "tab #{'is-active' if controller_name == 'dashboard' && action_name.in?(%w[index show new create])}" %>
             <%= link_to "Story types", story_types_path, class: "tab #{'is-active' if controller_name == 'story_types' || action_name == 'new_story_type'}" %>
+            <% if current_project.story_types.any?(&:verse_teaching?) %>
+              <%= link_to "Verse video", verse_video_path, class: "tab #{'is-active' if controller_name == 'verse_videos'}" %>
+            <% end %>
             <%= link_to "Sources", sources_path, class: "tab #{'is-active' if controller_name == 'sources' || action_name == 'new_source'}" %>
             <%= link_to approvals_path, class: "tab #{'is-active' if controller_name == 'approvals'}" do %>
               Approvals<% if (waiting = Post.for_project(current_project).pending.count).positive? %> <span class="tab-count"><%= waiting %></span><% end %>

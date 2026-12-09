@@ -111,6 +111,27 @@ class StoryTest < ActiveSupport::TestCase
     assert_equal [ "First scene text here.", "Second scene text here." ], story.scenes.order(:id).pluck(:text)
   end
 
+  test "a verse + teaching story writes its script and scenes from the source without ChatGPT" do
+    story = stories(:one)
+    story.scenes.destroy_all
+    story.update!(auto_produce: false)
+    story.story_type.update!(render_settings: { "karaoke" => true, "verse_teaching" => true })
+    story.source.update!(text: "John 3:16\n\nFor God so loved the world.\n\nJesus tells Nicodemus how much God loves people.")
+    no_chatgpt = ->(*) { flunk "ChatGPT should not be called" }
+
+    ChatGPTClient.stub(:generate_story_text, no_chatgpt) do
+      ChatGPTClient.stub(:generate_scene_images_prompts, no_chatgpt) do
+        story.create_text
+        story.create_scenes
+        story.create_scenes # a rerun adds nothing
+      end
+    end
+
+    expected = [ "John chapter 3, verse 16.", "For God so loved the world.", "Jesus tells Nicodemus how much God loves people." ]
+    assert_equal expected, story.scenes.order(:id).pluck(:text)
+    assert_equal expected.join("\n\n"), story.reload.text
+  end
+
   test "create_scenes skips texts that already exist" do
     story = stories(:one)
     story.scenes.destroy_all

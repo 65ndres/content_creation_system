@@ -1,0 +1,66 @@
+<% content_for :title, "Verse video" %>
+
+<header class="page-head">
+  <div>
+    <p class="kicker"><%= current_project.name %> · Create</p>
+    <h1>Verse video</h1>
+  </div>
+</header>
+
+<% if @story_type.nil? %>
+  <section class="empty">
+    <p>This project has no verse + teaching story type.</p>
+    <p class="muted">A karaoke story type with <code>verse_teaching: true</code> in its render settings makes one.</p>
+  </section>
+<% else %>
+  <%= form_with url: verse_video_path, method: :get, local: true, class: "composer" do %>
+    <div class="form-grid">
+      <label>
+        <span class="field-label">Date</span>
+        <%= date_field_tag :date, @date, class: "select", required: true %>
+      </label>
+      <label>
+        <span class="field-label">Language</span>
+        <%= select_tag :locale, options_for_select([ [ "English", "en" ], [ "Español", "es" ] ], @locale), class: "select" %>
+      </label>
+    </div>
+    <div class="composer-bar">
+      <p class="muted">The verse Serenity plans for that day, then its teaching, in one karaoke video (<%= @story_type.name %>).</p>
+      <%= submit_tag "Load verse", class: "btn", name: nil %>
+    </div>
+  <% end %>
+
+  <% if @error %>
+    <p class="flash flash-alert is-error" role="alert"><%= @error %></p>
+  <% end %>
+
+  <% if @verse && @script&.valid? %>
+    <section class="composer verse-preview">
+      <p class="kicker"><%= @date.strftime("%A, %B %-d, %Y") %> · <%= @verse.reference %><%= " · #{@verse.translation}" if @verse.translation.present? %></p>
+
+      <h2 class="section-title"><%= @script.heading(:verse) %></h2>
+      <p class="verse-preview-text"><%= @verse.text %></p>
+
+      <h2 class="section-title"><%= @script.heading(:teaching) %></h2>
+      <p class="verse-preview-text"><%= @verse.explanation %></p>
+
+      <details>
+        <summary class="muted"><%= pluralize(@script.scenes.size, "caption page") %>, read in this order</summary>
+        <ol class="verse-preview-pages">
+          <% @script.scenes.each do |scene| %>
+            <li><span class="muted"><%= @script.heading(scene[:section]) %> ·</span> <%= scene[:text] %></li>
+          <% end %>
+        </ol>
+      </details>
+
+      <%= form_with url: create_verse_video_path, method: :post, local: true do %>
+        <%= hidden_field_tag :date, @date.iso8601 %>
+        <%= hidden_field_tag :locale, @locale %>
+        <div class="composer-bar">
+          <p class="muted">Saves it as a source and queues the story. It produces the full video and ends with <%= @story_type.outro_video&.name || "no outro" %>.</p>
+          <%= submit_tag "Create video", class: "btn btn-primary", name: nil %>
+        </div>
+      <% end %>
+    </section>
+  <% end %>
+<% end %>

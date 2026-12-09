@@ -213,7 +213,13 @@ class VideoEditorClient
       reference = scene.story.source&.text.to_s.lines.first.to_s.strip
       payload["karaoke_reference"] = reference if reference.present?
     end
-    payload.merge(render_settings_payload(scene.story.story_type))
+    payload = payload.merge(render_settings_payload(scene.story.story_type))
+    # A verse + teaching story switches heading where the teaching starts.
+    if scene.story.story_type.verse_teaching?
+      script = VerseTeachingScript.new(scene.story.source&.text)
+      payload["karaoke_heading"] = script.heading_for_index(scene.story.scenes.where("id < ?", scene.id).count) if script.valid?
+    end
+    payload
   end
 
   def self.attached_audio_bytes(scene)

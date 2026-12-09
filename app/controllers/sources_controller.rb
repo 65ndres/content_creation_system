@@ -23,6 +23,16 @@ class SourcesController < ActionController::Base
     render json: { error: e.message }, status: :unprocessable_entity
   end
 
+  # Today's Serenity verse and explanation, for the New source composer.
+  def verse_of_the_day
+    locale = SerenityClient::LOCALES.include?(params[:locale]) ? params[:locale] : "en"
+    verse = SerenityClient.verse_of_the_day(locale: locale)
+    render json: verse.to_h.merge(text_for_source: verse.to_source_text)
+  rescue SerenityClient::Error => e
+    Rails.logger.error("SourcesController#verse_of_the_day failed: #{e.message}")
+    render json: { error: e.message }, status: :bad_gateway
+  end
+
   def create
     text = params[:text].to_s.strip
     if text.blank?

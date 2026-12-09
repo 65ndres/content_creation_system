@@ -46,8 +46,12 @@ Rails.application.routes.draw do
 
     get "sources/new", to: "dashboard#new_source", as: :new_source
     post "sources/generate", to: "sources#generate", as: :generate_source
+    get "sources/verse_of_the_day", to: "sources#verse_of_the_day", as: :verse_of_the_day_source
     get "sources", to: "sources#index", as: :sources
     post "sources", to: "sources#create"
+
+    get "verse_video", to: "verse_videos#new", as: :verse_video
+    post "verse_video", to: "verse_videos#create", as: :create_verse_video
 
     get "story_types/new", to: "dashboard#new_story_type", as: :new_story_type
     post "story_types/generate", to: "story_types#generate", as: :generate_story_type

@@ -71,6 +71,32 @@
       }
     });
 
+    // New source: today's Serenity verse and explanation go straight into the source box.
+    const verseBtn = root.querySelector("[data-verse]");
+    verseBtn?.addEventListener("click", async () => {
+      const locale = root.querySelector("[data-verse-locale]")?.value || "en";
+      verseBtn.disabled = true;
+      setStatus(statusEl, "Fetching the verse of the day from Serenity…");
+
+      try {
+        const url = root.dataset.verseUrl + "?locale=" + encodeURIComponent(locale);
+        const response = await fetch(url, { credentials: "same-origin", headers: { Accept: "application/json" } });
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(data.error || "Request failed");
+
+        resultEl.hidden = false;
+        setStatus(saveStatusEl, "");
+        const textEl = root.querySelector("[data-source-text]");
+        textEl.value = data.text_for_source || "";
+        setStatus(statusEl, "Verse of the day for " + data.shown_on + " (" + data.reference + "). Edit it below if you want, then save.");
+        textEl.focus();
+      } catch (error) {
+        setStatus(statusEl, error.message, true);
+      } finally {
+        verseBtn.disabled = false;
+      }
+    });
+
     saveBtn?.addEventListener("click", async () => {
       let body;
 

@@ -114,7 +114,11 @@ class Story < ApplicationRecord
   end
 
   def create_text
-    self.text = ChatGPTClient.generate_story_text(self)
+    self.text = if story_type.verse_teaching?
+      VerseTeachingScript.new(source.text).story_text
+    else
+      ChatGPTClient.generate_story_text(self)
+    end
     self.save
   end
 
@@ -142,14 +146,18 @@ class Story < ApplicationRecord
 
   def create_scenes
     Rails.logger.info("Creating scenes for story #{id}")
-    response = ChatGPTClient.generate_scene_images_prompts(self)
-    data     = JSON.parse(response.gsub("```json", "").gsub("```", "").strip)
     existing_texts = scenes.reload.pluck(:text).map { |text| normalize_scene_text(text) }
 
-    pairs = StoryJsonNormalizer.merge_mid_phrase_pairs(StoryJsonNormalizer.normalize_pairs(data))
+    pairs = if story_type.verse_teaching?
+      existing_texts.any? ? [] : verse_teaching_pairs # a rerun keeps the scenes it made
+    else
+      response = ChatGPTClient.generate_scene_images_prompts(self)
+      data     = JSON.parse(response.gsub("```json", "").gsub("```", "").strip)
+      StoryJsonNormalizer.merge_mid_phrase_pairs(StoryJsonNormalizer.normalize_pairs(data))
+    end
     pairs.each do |obj|
       text = obj["original"].to_s
-      if scene_text_already_present?(text, existing_texts)
+      if !story_type.verse_teaching? && scene_text_already_present?(text, existing_texts)
         Rails.logger.info("Skipping existing scene text for story #{id}")
         next
       end
@@ -242,6 +250,15 @@ class Story < ApplicationRecord
     return if source.nil? || story_type.nil? || source.project_id == story_type.project_id
 
     errors.add(:source, "belongs to a different project than the story type")
+  end
+
+  # The scenes of a verse + teaching story, word for word from its Serenity source.
+  # Pages are never skipped as duplicates: the heading of each scene follows its position.
+  def verse_teaching_pairs
+    script = VerseTeachingScript.new(source.text)
+    raise ArgumentError, "The source needs a reference, the verse and its teaching, separated by blank lines" unless script.valid?
+
+    script.scenes.map { |scene| { "original" => scene[:text], "aiImagePrompts" => [] } }
   end
 
   def leave_queue!(state, error: nil)

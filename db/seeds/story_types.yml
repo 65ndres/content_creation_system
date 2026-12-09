@@ -70,6 +70,7 @@
     fill_output: true
     caption_center_y: 1325
     caption_margin_right: 140
+  outro_video: Gospel app promo (App Store badge)
 - name: Christian gospel (paper relief)
   project: Promesas
   story_prompt_text: |
@@ -157,7 +158,7 @@
     fill_output: true
     caption_center_y: 1325
     caption_margin_right: 140
-  outro_video: Gospel
+  outro_video: Gospel app promo (App Store badge)
 - name: Tiny Rest Paper-Cut Nursery
   project: Tiny Rest
   story_prompt_text: |2
@@ -493,7 +494,7 @@
     fill_output: true
     caption_center_y: 1325
     caption_margin_right: 140
-  outro_video: Gospel app promo (iOS App Store)
+  outro_video: Gospel app promo (App Store badge)
 - name: Tiny Rest Dragon & Unicorn Reels
   project: Tiny Rest
   story_prompt_text: |2
@@ -733,7 +734,7 @@
     fill_output: true
     caption_center_y: 1325
     caption_margin_right: 140
-  outro_video: Gospel
+  outro_video: Gospel app promo (App Store badge)
 - name: Saint of the Month (paper relief)
   project: Promesas
   story_prompt_text: |
@@ -821,7 +822,7 @@
     fill_output: true
     caption_center_y: 1325
     caption_margin_right: 140
-  outro_video: Gospel app promo (iOS App Store)
+  outro_video: Gospel app promo (App Store badge)
 - name: The Twelve (paper relief)
   project: Promesas
   story_prompt_text: |
@@ -904,7 +905,7 @@
     fill_output: true
     caption_center_y: 1325
     caption_margin_right: 140
-  outro_video: Gospel app promo (iOS App Store)
+  outro_video: Gospel app promo (App Store badge)
 - name: Moments that Shaped the Church (paper relief)
   project: Promesas
   story_prompt_text: |
@@ -982,7 +983,7 @@
     fill_output: true
     caption_center_y: 1325
     caption_margin_right: 140
-  outro_video: Gospel app promo (iOS App Store)
+  outro_video: Gospel app promo (App Store badge)
 - name: Faith Explained (paper relief)
   project: Promesas
   story_prompt_text: |
@@ -1060,7 +1061,7 @@
     fill_output: true
     caption_center_y: 1325
     caption_margin_right: 140
-  outro_video: Gospel app promo (iOS App Store)
+  outro_video: Gospel app promo (App Store badge)
 - name: Signs & Symbols (paper relief)
   project: Promesas
   story_prompt_text: |
@@ -1133,7 +1134,7 @@
     fill_output: true
     caption_center_y: 1325
     caption_margin_right: 140
-  outro_video: Gospel app promo (iOS App Store)
+  outro_video: Gospel app promo (App Store badge)
 - name: Sunday Prayer (paper relief)
   project: Promesas
   story_prompt_text: |
@@ -1211,7 +1212,7 @@
     fill_output: true
     caption_center_y: 1325
     caption_margin_right: 140
-  outro_video: Gospel app promo (iOS App Store)
+  outro_video: Gospel app promo (App Store badge)
 - name: Feast Day (paper relief)
   project: Promesas
   story_prompt_text: |
@@ -1299,7 +1300,7 @@
     fill_output: true
     caption_center_y: 1325
     caption_margin_right: 140
-  outro_video: Gospel app promo (iOS App Store)
+  outro_video: Gospel app promo (App Store badge)
 - name: Verse of the Day (karaoke)
   project: Promesas
   story_prompt_text: |-
@@ -1334,4 +1335,28 @@
   render_settings:
     karaoke: true
     fill_output: true
-  outro_video: Gospel app promo (iOS App Store)
+  outro_video: Gospel app promo (App Store badge)
+- name: Verse + Teaching (karaoke)
+  project: Promesas
+  story_prompt_text: |-
+    Not sent to ChatGPT: render_settings verse_teaching builds this story from its Serenity source
+    (reference, verse and teaching separated by blank lines, see VerseTeachingScript), word for word.
+  scenes_json_prompts: |-
+    Not sent to ChatGPT: the scenes are the spoken reference, the verse and the teaching in caption pages
+    (VerseTeachingScript). Verse pages show "Verse of the day", teaching pages "Teaching of the day".
+  scene_text_min_chars: 30
+  scene_text_max_chars: 150
+  image_width: 576
+  image_height: 1024
+  output_width: 1080
+  output_height: 1920
+  voice_id: tSFrmifcoKA2lXImR5MW
+  visual_style: Captions only. Karaoke text on the Promesas gradient, no images.
+  brand_assets: {}
+  cast: []
+  extend_cast: false
+  render_settings:
+    karaoke: true
+    fill_output: true
+    verse_teaching: true
+  outro_video: Gospel app promo (App Store badge)

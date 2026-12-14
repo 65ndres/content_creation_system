@@ -171,7 +171,12 @@ class ChatGPTClient
 
     Rules:
     - Open with a hook from the story in one short line. Never start with "In this video".
-    - 2 to 4 short lines in total, plain text, no markdown, no quotation marks around it.
+    - Then one to three short sentences on what happens in the story.
+    - Then the teaching on its own line, starting with "✨ The teaching:" (in Spanish,
+      "✨ La enseñanza:"): the lesson of the story for the viewer's life, in one or two sentences.
+      Every caption has it. If a teaching is given below, use it word for word.
+    - Then a short call to action, and the hashtags on the last line.
+    - Plain text with blank lines between the parts, no markdown, no quotation marks around it.
     - Follow the project's caption style below for tone, call to action and hashtags. If it gives
       no hashtags, add 3 to 5 relevant ones on the last line.
     - Write in the same language as the narration.
@@ -183,8 +188,20 @@ class ChatGPTClient
     narration = story.text.to_s.gsub(/\[[^\]]*\]/, " ").squish
     style = story.project&.caption_style.presence || "Warm, short, inviting."
     input = "#{POST_CAPTION_PROMPT}\nProject: #{story.project&.name}\nCaption style: #{style}\n\nNarration:\n#{narration}"
+    teaching = post_caption_teaching(story)
+    input += "\n\nTeaching (use word for word):\n#{teaching}" if teaching.present?
     responses_request(input).to_s.strip.gsub(/\A["'`]+|["'`]+\z/, "").strip
   end
+
+  # The teaching a verse + teaching story already has from Serenity, so the
+  # caption carries it as written instead of a paraphrase.
+  def self.post_caption_teaching(story)
+    return unless story.story_type&.verse_teaching?
+
+    script = VerseTeachingScript.new(story.source&.text)
+    script.teaching if script.valid?
+  end
+  private_class_method :post_caption_teaching
 
   def self.generate_scene_images_prompts(story)
     story_type = story.story_type
@@ -236,7 +253,8 @@ class ChatGPTClient
 
     body = { "model" => CHAT_MODEL, "input" => input }
     cmd  = [
-      "curl", "-sS", "-f",
+      # No -f: OpenAI's error body says why a request failed (out of credits, rate limited…).
+      "curl", "-sS",
       RESPONSES_URL,
       "-H", "Content-Type: application/json",
       "-H", "Authorization: Bearer #{api_key}",
@@ -252,7 +270,8 @@ class ChatGPTClient
     parsed = JSON.parse(stdout)
     if parsed["error"].present?
       Rails.logger.error("ChatGPTClient API error: #{parsed['error']}")
-      raise parsed["error"].to_json
+      error = parsed["error"].is_a?(Hash) ? parsed["error"] : { "message" => parsed["error"].to_s }
+      raise "OpenAI: #{error['message']} (#{error['code'].presence || error['type']})"
     end
 
     text = extract_responses_output_text(parsed)

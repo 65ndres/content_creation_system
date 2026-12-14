@@ -23,6 +23,22 @@ class SocialPublishingJobsTest < ActiveJob::TestCase
     assert_equal "OpenAI is down", post.caption_error
   end
 
+  test "a rate-limited caption draft is retried instead of left blank" do
+    post = Post.create!(story: stories(:two))
+    rate_limited = ->(_) { raise "OpenAI: Rate limit reached for requests (rate_limit_exceeded)" }
+
+    assert_enqueued_with(job: DraftPostCaptionJob) do
+      ChatGPTClient.stub(:generate_post_caption, rate_limited) { DraftPostCaptionJob.perform_now(post) }
+    end
+    assert_nil post.reload.caption_error
+
+    no_credits = ->(_) { raise "OpenAI: You have no credits remaining. (credit_balance_exhausted)" }
+    assert_no_enqueued_jobs(only: DraftPostCaptionJob) do
+      ChatGPTClient.stub(:generate_post_caption, no_credits) { DraftPostCaptionJob.perform_now(post) }
+    end
+    assert_includes post.reload.caption_error, "no credits remaining"
+  end
+
   test "publishing waits for the scheduled time and skips unscheduled posts" do
     @post.update!(scheduled_at: 1.hour.from_now)
     assert_no_enqueued_jobs(only: PublishTargetJob) { PublishPostJob.perform_now(@post) }

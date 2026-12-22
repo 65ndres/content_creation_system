@@ -190,7 +190,30 @@ class ChatGPTClient
     input = "#{POST_CAPTION_PROMPT}\nProject: #{story.project&.name}\nCaption style: #{style}\n\nNarration:\n#{narration}"
     teaching = post_caption_teaching(story)
     input += "\n\nTeaching (use word for word):\n#{teaching}" if teaching.present?
-    responses_request(input).to_s.strip.gsub(/\A["'`]+|["'`]+\z/, "").strip
+    tag = bible_chapter_hashtag(story.source&.text)
+    input += "\n\nInclude this hashtag with the others on the last line: #{tag}" if tag
+    caption = responses_request(input).to_s.strip.gsub(/\A["'`]+|["'`]+\z/, "").strip
+    return caption if tag.nil? || caption.blank? || hashtag_in?(caption, tag)
+
+    "#{caption} #{tag}"
+  end
+
+  # A story read from one Bible passage opens with its reference: "Luke chapter 1,
+  # verses 39 to 45." for a Gospel, "Isaiah 9:6" for a verse of the day. Its
+  # caption carries the book and chapter as one hashtag (#Luke1, #Isaiah9,
+  # #1Corinthians13), which people search for. Nil for stories with no reference.
+  BIBLE_REFERENCE = /\A\s*((?:[1-3]\s?)?\p{Lu}\p{L}+(?:\s+(?:of\s+|de\s+)?\p{Lu}\p{L}+)*)\s+(?:(?:chapter|cap[ií]tulo)\s+(\d+)|(\d+):\d+)/
+  # True when caption has exactly this hashtag: #John1 is not in "#John114".
+  def self.hashtag_in?(caption, tag)
+    caption.to_s.match?(/#{Regexp.escape(tag)}(?![\p{L}\p{N}_])/i)
+  end
+
+  def self.bible_chapter_hashtag(source_text)
+    match = BIBLE_REFERENCE.match(source_text.to_s.lines.first.to_s)
+    return unless match
+
+    book = match[1].split(/\s+/).map { |word| word[0].upcase + word[1..] }.join
+    "##{book}#{match[2] || match[3]}"
   end
 
   # The teaching a verse + teaching story already has from Serenity, so the

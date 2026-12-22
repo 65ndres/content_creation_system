@@ -62,6 +62,13 @@ class LeonardoClient
   # swatch strips and wrap illustrations in a white margin or panel frame.
   FULL_BLEED_SUFFIX = "Full-bleed illustration that fills the entire canvas edge to edge: no border, no frame, " \
                       "no white margin, no panel outline. Do not draw color swatches, a palette chart, or color labels."
+  # Appended to every image prompt that could show a baby or small child. The
+  # Promesas style lines mention "Jesus's hair and beard", and image models
+  # then draw the infant Jesus in the manger with an adult's beard, even when
+  # the prompt asks for a newborn or does not mention the baby at all.
+  BABY_PROMPT_PATTERN = /\b(?:bab(?:y|ies|e)|infants?|newborns?|manger|crib|cradle|nativity|swaddl\w*|child(?:ren)?|toddlers?)\b/i
+  BABY_FACE_SUFFIX = "Every baby and small child shown, including the infant Jesus in a manger, is plainly a baby or child: " \
+                     "a small round smooth face with no beard, no mustache, and no stubble. Only grown men have beards."
   DEFAULT_PROMPT_REWRITE_INSTRUCTION = "make this scene less violent, and remove blood"
 
   def self.normalize_image_model(model)
@@ -635,8 +642,9 @@ class LeonardoClient
   # are stripped (also from prompts already stored on scenes).
   def self.finalize_image_prompt(prompt, max_length)
     body = prompt.to_s.gsub(/\s*#\h{6}\b/, "").strip
-    body = truncate_prompt(body, max_length - FULL_BLEED_SUFFIX.length - 1)
-    "#{body} #{FULL_BLEED_SUFFIX}"
+    suffix = body.match?(BABY_PROMPT_PATTERN) ? "#{BABY_FACE_SUFFIX} #{FULL_BLEED_SUFFIX}" : FULL_BLEED_SUFFIX
+    body = truncate_prompt(body, max_length - suffix.length - 1)
+    "#{body} #{suffix}"
   end
   private_class_method :finalize_image_prompt
 

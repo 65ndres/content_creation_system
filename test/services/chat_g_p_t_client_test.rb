@@ -50,6 +50,34 @@ class ChatGPTClientTest < ActiveSupport::TestCase
     ChatGPTClient.stub(:responses_request, ->(input) { sent = input; "A caption" }) do
       ChatGPTClient.generate_post_caption(story)
     end
-    assert sent.end_with?("Teaching (use word for word):\nJesus tells Nicodemus how much God loves people.")
+    assert_includes sent, "Teaching (use word for word):\nJesus tells Nicodemus how much God loves people."
+    assert sent.end_with?("Include this hashtag with the others on the last line: #John3")
+  end
+
+  test "bible chapter hashtag joins the book and chapter of the opening reference" do
+    assert_equal "#Luke1", ChatGPTClient.bible_chapter_hashtag("Luke chapter 1, verses 39 to 45. Mary arose in those days.")
+    assert_equal "#Isaiah9", ChatGPTClient.bible_chapter_hashtag("Isaiah 9:6\n\nFor a child is born to us.")
+    assert_equal "#1Corinthians13", ChatGPTClient.bible_chapter_hashtag("1 Corinthians 13:4-7\n\nLove is patient.")
+    assert_equal "#SongOfSongs2", ChatGPTClient.bible_chapter_hashtag("Song of Songs 2:4\n\nHis banner over me is love.")
+    assert_equal "#Lucas2", ChatGPTClient.bible_chapter_hashtag("Lucas capítulo 2, versículos 1 al 14.")
+    assert_nil ChatGPTClient.bible_chapter_hashtag("Almost every home has a nativity scene at Christmas.")
+    assert_nil ChatGPTClient.bible_chapter_hashtag("Day 3 of Advent: 12 days to go.")
+  end
+
+  test "post caption of a passage asks for its book and chapter hashtag and adds it if left out" do
+    story = stories(:one)
+    story.source.update!(text: "Luke chapter 1, verses 39 to 45. Mary arose in those days.")
+    sent = nil
+    ChatGPTClient.stub(:responses_request, ->(input) { sent = input; "A caption\n\n#Gospel #Faith" }) do
+      assert_equal "A caption\n\n#Gospel #Faith #Luke1", ChatGPTClient.generate_post_caption(story)
+    end
+    assert sent.end_with?("Include this hashtag with the others on the last line: #Luke1")
+
+    ChatGPTClient.stub(:responses_request, "A caption\n\n#Luke145 #Gospel") do
+      assert_equal "A caption\n\n#Luke145 #Gospel #Luke1", ChatGPTClient.generate_post_caption(story)
+    end
+    ChatGPTClient.stub(:responses_request, "A caption\n\n#Luke1 #Gospel") do
+      assert_equal "A caption\n\n#Luke1 #Gospel", ChatGPTClient.generate_post_caption(story)
+    end
   end
 end

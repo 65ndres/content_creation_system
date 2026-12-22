@@ -1,6 +1,8 @@
 # Verse video: pick a date and language, preview Serenity's verse of the day for
 # it, and turn it into one karaoke video, the verse then its teaching (a story of
 # the project's verse + teaching story type, see VerseTeachingScript).
+# Verse videos always draw their images with Lucid Origin, whatever the
+# project's default image model is.
 class VerseVideosController < ActionController::Base
   include ProjectScoped
 
@@ -18,8 +20,9 @@ class VerseVideosController < ActionController::Base
 
     source = @project.sources.create!(text: @verse.to_source_text)
     story = Story.create!(
-      @project.new_story.attributes.slice("image_generation_model", "video_generation_model")
-        .merge(story_type: @story_type, source: source, auto_produce: true)
+      @project.new_story.attributes.slice("video_generation_model")
+        .merge(story_type: @story_type, source: source, auto_produce: true,
+               image_generation_model: LeonardoClient::DEFAULT_IMAGE_MODEL)
     )
     redirect_to story_path(story), notice: "#{@verse.reference} is in the story queue."
   rescue ActiveRecord::RecordInvalid => e

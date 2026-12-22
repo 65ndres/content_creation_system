@@ -1,0 +1,276 @@
+# Promesas content for the week of Monday, December 21 – Sunday, December 27, 2026.
+# Post times are America/New_York, the same slots as last week:
+#   05:30 daily Gospel · 17:00 Serenity Verse + Teaching · 19:00 evening series.
+# Gospel texts: World English Bible (public domain, the translation Serenity uses).
+# Load with: bin/rails runner content_plans/create_week.rb content_plans/2026-12-21_promesas_week.yml
+project: Promesas
+stories:
+  # ---------------------------------------------------------------- Mon 21
+  - date: 2026-12-21
+    time: "05:30"
+    story_type: Christian gospel (paper relief)
+    label: "Gospel: Luke 1:39-45 (the Visitation)"
+    text: |-
+      Luke chapter 1, verses 39 to 45. Mary arose in those days and went into the hill country with haste, into a city of Judah, and entered into the house of Zacharias and greeted Elizabeth.
+      When Elizabeth heard Mary’s greeting, the baby leaped in her womb, and Elizabeth was filled with the Holy Spirit.
+      She called out with a loud voice, and said, “Blessed are you among women, and blessed is the fruit of your womb!
+      Why am I so favored, that the mother of my Lord should come to me?
+      For behold, when the voice of your greeting came into my ears, the baby leaped in my womb for joy!
+      Blessed is she who believed, for there will be a fulfillment of the things which have been spoken to her from the Lord!”
+  - date: 2026-12-21
+    time: "19:00"
+    story_type: Saint of the Month (paper relief)
+    label: "Saint of the Month: Saint Juan Diego, part 3 of 4"
+    text: |-
+      He took the long way around the hill, so she would not see him. But she came down to meet him. What would you have said?
+      This month, every Monday: Saint of the Month. Saint Juan Diego. Part three of four.
+      The bishop had asked for a sign. But when Juan Diego came home, he found his uncle, Juan Bernardino, gravely ill.
+      All the next day, he stayed by his uncle's side. Nothing helped.
+      Before dawn on December twelfth, his uncle begged him: go to the city, and bring a priest.
+      The road passed by the hill of Tepeyac. Juan Diego was ashamed he had not returned, so he took another path around the hill.
+      But she came down the hill and stood in his way. Where are you going, my son?
+      He told her about his uncle. And she answered with words Mexico has never forgotten: "Am I not here, I who am your mother?"
+      She told him his uncle was already healed. Then she sent him to the top of the hill to gather flowers.
+      It was December, on a hilltop of cold stone and thorns. But there he found roses, fresh and full of dew.
+      He gathered them in his tilma, his cloak. She arranged them with her own hands, and told him to open it only before the bishop.
+      Juan Diego teaches us that we cannot hide from a mother who loves us. She always finds the other path.
+      In part four: what his uncle saw that same morning, and the name she gave herself. Follow so you don't miss it.
+      Saint Juan Diego, pray for us.
+  # ---------------------------------------------------------------- Tue 22
+  - date: 2026-12-22
+    time: "05:30"
+    story_type: Christian gospel (paper relief)
+    label: "Gospel: Luke 1:46-56 (the Magnificat)"
+    text: |-
+      Luke chapter 1, verses 46 to 56. Mary said, “My soul magnifies the Lord.
+      My spirit has rejoiced in God my Savior, for he has looked at the humble state of his servant.
+      For behold, from now on, all generations will call me blessed.
+      For he who is mighty has done great things for me.
+      Holy is his name.
+      His mercy is for generations of generations on those who fear him.
+      He has shown strength with his arm.
+      He has scattered the proud in the imagination of their hearts.
+      He has put down princes from their thrones.
+      And has exalted the lowly.
+      He has filled the hungry with good things.
+      He has sent the rich away empty.
+      He has given help to Israel, his servant, that he might remember mercy, As he spoke to our fathers, to Abraham and his offspring forever.”
+      Mary stayed with her about three months, and then returned to her house.
+  - date: 2026-12-22
+    time: "19:00"
+    story_type: The Twelve (paper relief)
+    label: "The Twelve: Saint Peter, part 3 of 4"
+    text: |-
+      He swore he would die for Jesus. A few hours later, a servant girl asked him one question. What did he say?
+      This month, every Tuesday: The Twelve. Saint Peter. Part three of four.
+      At the Last Supper, Peter promised: "Even if all the others fall away, I never will."
+      Jesus looked at him and said: "Before the rooster crows, you will deny me three times."
+      That night, in the garden, Jesus was arrested. The disciples ran.
+      Peter followed from a distance, into the courtyard of the high priest, and stood by a charcoal fire to keep warm.
+      A servant girl looked at him: "You were with Jesus of Nazareth." He said: "I do not know him."
+      Someone else said: "You are one of them." Peter said: "I am not."
+      An hour later, another insisted: "Your accent gives you away." Peter swore: "I do not know the man."
+      At that moment, the rooster crowed.
+      Luke tells us that the Lord turned and looked at Peter.
+      Peter remembered his words, went outside, and wept bitterly.
+      Peter teaches us that falling is not the end of the story. His tears were not the end. They were the way back.
+      In part four: another charcoal fire, a beach at dawn, and three questions. Follow so you don't miss it.
+      Saint Peter, pray for us.
+  # ---------------------------------------------------------------- Wed 23
+  - date: 2026-12-23
+    time: "05:30"
+    story_type: Christian gospel (paper relief)
+    label: "Gospel: Luke 1:57-66 (the birth of John)"
+    text: |-
+      Luke chapter 1, verses 57 to 66. Now the time that Elizabeth should give birth was fulfilled, and she gave birth to a son.
+      Her neighbors and her relatives heard that the Lord had magnified his mercy towards her, and they rejoiced with her.
+      On the eighth day, they came to circumcise the child; and they would have called him Zacharias, after the name of his father.
+      His mother answered, “Not so; but he will be called John.”
+      They said to her, “There is no one among your relatives who is called by this name.”
+      They made signs to his father, what he would have him called.
+      He asked for a writing tablet, and wrote, “His name is John.”
+      They all marveled.
+      His mouth was opened immediately, and his tongue freed, and he spoke, blessing God.
+      Fear came on all who lived around them, and all these sayings were talked about throughout all the hill country of Judea.
+      All who heard them laid them up in their heart, saying, “What then will this child be?”
+      The hand of the Lord was with him.
+  - date: 2026-12-23
+    time: "19:00"
+    story_type: Moments that Shaped the Church (paper relief)
+    label: "How Christmas Came to Be, part 4 of 4: Saint Francis and the first nativity scene"
+    text: |-
+      Almost every home has a nativity scene at Christmas. But do you know who made the very first one?
+      This month, every Wednesday: How Christmas Came to Be. The first nativity scene. Part four of four.
+      It was the year twelve twenty-three, in Greccio, a small town on a hillside in Italy.
+      Saint Francis of Assisi wanted to see, with his own eyes, how the Child of Bethlehem lay in a manger.
+      Two weeks before Christmas, he asked a friend in Greccio to prepare a cave: a manger, hay, an ox, and a donkey.
+      On Christmas Eve, the friars and the people of the town came up the hill, carrying candles and torches. The night shone like day.
+      Mass was celebrated right there, over the manger.
+      Francis sang the Gospel, and preached with such tenderness about the Babe of Bethlehem that the people wept with joy.
+      An early biographer tells us that one man saw a child lying in the manger, and Francis bent down to wake him.
+      From that night, the nativity scene spread through Italy, and then the whole world: in churches, town squares, and homes.
+      Francis did not want a decoration. He wanted us to see how poor and how close God chose to be.
+      Tonight, stop for a moment in front of your nativity scene. Bethlehem is not far away.
+      Thank you for following How Christmas Came to Be. A new series begins in January. Follow so you don't miss it.
+      Come, Lord Jesus.
+  # ---------------------------------------------------------------- Thu 24 · Christmas Eve
+  - date: 2026-12-24
+    time: "05:30"
+    story_type: Christian gospel (paper relief)
+    label: "Gospel: Luke 1:67-79 (the Benedictus)"
+    text: |-
+      Luke chapter 1, verses 67 to 79. His father, Zacharias, was filled with the Holy Spirit, and prophesied, saying, “Blessed be the Lord, the God of Israel, for he has visited and redeemed his people; and has raised up a horn of salvation for us in the house of his servant David (as he spoke by the mouth of his holy prophets who have been from of old), salvation from our enemies, and from the hand of all who hate us; to show mercy towards our fathers, to remember his holy covenant, the oath which he swore to Abraham, our father, to grant to us that we, being delivered out of the hand of our enemies, should serve him without fear, In holiness and righteousness before him all the days of our life.
+      And you, child, will be called a prophet of the Most High, for you will go before the face of the Lord to prepare his ways, to give knowledge of salvation to his people by the remission of their sins, because of the tender mercy of our God, whereby the dawn from on high will visit us, to shine on those who sit in darkness and the shadow of death; to guide our feet into the way of peace.”
+  - date: 2026-12-24
+    time: "19:00"
+    story_type: Feast Day (paper relief)
+    label: "CHRISTMAS EVE SPECIAL: the night God became small"
+    text: |-
+      Tonight, the God who made the stars fits in a feeding trough. Why would he come this small?
+      Tonight, December twenty-fourth, Christmas Eve, the Church begins the great feast of the Nativity of the Lord.
+      Two thousand years ago, a young couple arrived in Bethlehem, tired and far from home, with nowhere to stay.
+      There was no room in the inn. So the Son of God was born among the animals, and laid in a manger.
+      Bethlehem means house of bread. And a manger is the place where animals come to eat.
+      From his very first night, Jesus was laid where the hungry are fed. One day he would say: I am the bread of life.
+      Out in the fields, shepherds were keeping watch over their flock. Poor men, working the night shift.
+      They were the first ones heaven told. An angel said: Do not be afraid. I bring you good news of great joy for all the people.
+      Then the sky filled with angels, singing: Glory to God in the highest, and on earth peace.
+      God did not come with an army, a palace, or a crown. He came as a baby, so that no one would be afraid to come close.
+      Tonight, the Church keeps watch like the shepherds. Go to Christmas Mass, kneel before the manger, and let him find you.
+      From all of us at Promesas, Merry Christmas.
+      Glory to God in the highest.
+  # ---------------------------------------------------------------- Fri 25 · Christmas Day
+  - date: 2026-12-25
+    time: "05:30"
+    story_type: Christian gospel (paper relief)
+    label: "Gospel: Luke 2:1-14 (the Nativity, Mass at Night)"
+    text: |-
+      Luke chapter 2, verses 1 to 14. Now in those days, a decree went out from Caesar Augustus that all the world should be enrolled.
+      This was the first enrollment made when Quirinius was governor of Syria.
+      All went to enroll themselves, everyone to his own city.
+      Joseph also went up from Galilee, out of the city of Nazareth, into Judea, to David’s city, which is called Bethlehem, because he was of the house and family of David; to enroll himself with Mary, who was pledged to be married to him as wife, being pregnant.
+      While they were there, the day had come for her to give birth.
+      She gave birth to her firstborn son.
+      She wrapped him in bands of cloth, and laid him in a feeding trough, because there was no room for them in the inn.
+      There were shepherds in the same country staying in the field, and keeping watch by night over their flock.
+      Behold, an angel of the Lord stood by them, and the glory of the Lord shone around them, and they were terrified.
+      The angel said to them, “Don’t be afraid, for behold, I bring you good news of great joy which will be to all the people.
+      For there is born to you today, in David’s city, a Savior, who is Christ the Lord.
+      This is the sign to you: you will find a baby wrapped in strips of cloth, lying in a feeding trough.”
+      Suddenly, there was with the angel a multitude of the heavenly army praising God, and saying, “Glory to God in the highest, on earth peace, good will toward men.”
+  - date: 2026-12-25
+    time: "19:00"
+    story_type: Faith Explained (paper relief)
+    label: "God With Us, part 4 of 4: why Christmas has three Masses (moved from Thursday for Christmas)"
+    text: |-
+      Christmas is the only day of the year with three different Masses. Do you know why?
+      This month: God With Us. Why Christmas has three Masses. Part four of four, a Christmas special.
+      Most days, the Church celebrates one Mass of the day. But on Christmas, there are three, each with its own prayers and readings.
+      The Mass at Night, often called Midnight Mass. The Mass at Dawn. And the Mass during the Day.
+      The custom comes from Rome. By the five hundreds, the pope celebrated three Christmas Masses in three different churches.
+      At night, in Saint Mary Major, where pieces of the manger of Bethlehem are kept. At dawn, in the church of Saint Anastasia. During the day, at Saint Peter's.
+      Saint Thomas Aquinas saw in them the three births of Christ.
+      At night, his eternal birth from the Father, before all time, hidden from our eyes.
+      At dawn, his birth in our hearts, rising like the morning star.
+      And in the day, his birth from Mary, in the light, for the whole world to see.
+      Any one of these Masses fulfills the Christmas obligation. But together, they tell the whole mystery.
+      The God who has no beginning was born in time, so that he could be born in you.
+      Thank you for following God With Us. A new series begins in January. Follow so you don't miss it.
+      Merry Christmas.
+  # ---------------------------------------------------------------- Sat 26 · Saint Stephen
+  - date: 2026-12-26
+    time: "05:30"
+    story_type: Christian gospel (paper relief)
+    label: "Gospel: Matthew 10:17-22 (Saint Stephen)"
+    text: |-
+      Matthew chapter 10, verses 17 to 22. But beware of men: for they will deliver you up to councils, and in their synagogues they will scourge you.
+      Yes, and you will be brought before governors and kings for my sake, for a testimony to them and to the nations.
+      But when they deliver you up, don’t be anxious how or what you will say, for it will be given you in that hour what you will say.
+      For it is not you who speak, but the Spirit of your Father who speaks in you.
+      Brother will deliver up brother to death, and the father his child.
+      Children will rise up against parents, and cause them to be put to death.
+      You will be hated by all men for my name’s sake, but he who endures to the end will be saved.
+  - date: 2026-12-26
+    time: "19:00"
+    story_type: Signs & Symbols (paper relief)
+    label: "Signs & Symbols: the Twelve Days of Christmas"
+    text: |-
+      For most people, Christmas is over today. For the Church, it has only begun. Did you know Christmas lasts twelve days?
+      Every Saturday: Signs and Symbols. This week: the Twelve Days of Christmas.
+      In the year five hundred sixty-seven, a council of bishops in Tours, in France, named the twelve days from Christmas to Epiphany one festive season.
+      The first eight days are the Octave of Christmas. The Church celebrates them as one long day of Christmas, until January first, the feast of Mary, Mother of God.
+      And the days are full of witnesses. Today, the Church remembers Saint Stephen, the first martyr. Soon come Saint John, the beloved disciple, and the Holy Innocents.
+      On the twelfth night comes Epiphany, when the Wise Men arrive with their gifts for the newborn King.
+      That is why the old carol counts twelve days, and why some families give a small gift each day, or keep the tree lit until the Wise Men come.
+      So keep the lights on. Keep the nativity scene out. And keep saying Merry Christmas.
+      Follow for a new sign every Saturday.
+      Glory to God in the highest.
+  # ---------------------------------------------------------------- Sun 27 · Holy Family
+  - date: 2026-12-27
+    time: "19:00"
+    story_type: Sunday Prayer (paper relief)
+    label: "Sunday Prayer: the Holy Family (Luke 2:22-40)"
+    text: |-
+      Jesus grew up in a family with ordinary days, worries, and joys. Could your family be holy too?
+      Every Sunday: a prayer from the Gospel. This week: the Holy Family.
+      In today's Gospel, Mary and Joseph bring the baby Jesus to the Temple. Old Simeon takes him in his arms and praises God, and the prophetess Anna speaks about the child to everyone.
+      Then they go home to Nazareth, and the child grows strong, filled with wisdom, and the favor of God is upon him.
+      Let us pray.
+      Jesus, Mary, and Joseph, you knew long roads, small rooms, and an uncertain future.
+      Bless my family, just as it is today.
+      Where there is tiredness, give us patience. Where there is hurt, give us the courage to forgive.
+      Teach us to listen to each other, like Joseph listened, and to treasure each moment, like Mary did.
+      Make our home a place where Jesus can grow, in wisdom and in grace.
+      Remember those who spend these days alone, or with an empty chair at the table. Be their family.
+      And like Simeon, let us hold Jesus close, and find our peace in him.
+      Jesus, Mary, and Joseph, pray for us.
+      Amen.
+      Follow for a new prayer every Sunday.
+
+# Serenity verse of the day (17:00 Verse + Teaching karaoke videos).
+# Serenity has no verse planned for Dec 21-27 yet ("No verse available"): add these
+# in Serenity's admin (Verses → new, then assign each day), then make each video
+# from the Verse video tab. Text: World English Bible.
+serenity_verses:
+  - date: 2026-12-21
+    reference: Isaiah 9:6
+    text: >-
+      For to us a child is born. To us a son is given; and the government will be on his shoulders. His name will be called Wonderful, Counselor, Mighty God, Everlasting Father, Prince of Peace.
+    explanation: >-
+      Isaiah spoke these words to a people walking through dark and frightening times. God promised them a child who would carry what no one else could. Christians see this promise fulfilled in Jesus, born in Bethlehem. Whatever weighs on you this week, he is strong enough to carry it, and he brings real peace.
+  - date: 2026-12-22
+    reference: Micah 5:2
+    text: >-
+      But you, Bethlehem Ephrathah, being small among the clans of Judah, out of you one will come out to me that is to be ruler in Israel; whose goings out are from of old, from ancient times.
+    explanation: >-
+      Centuries before Jesus was born, the prophet Micah named the town where the promised ruler would come from. Bethlehem was small and easy to overlook, yet God chose it. God loves to work through small places and humble people. If you feel unimportant, remember that the Savior's story began in a little town.
+  - date: 2026-12-23
+    reference: Isaiah 7:14
+    text: >-
+      Therefore the Lord himself will give you a sign. Behold, the virgin will conceive, and bear a son, and shall call his name Immanuel.
+    explanation: >-
+      When King Ahaz was afraid and refused to trust God, God gave a sign anyway. Matthew's Gospel tells us this sign was fulfilled when Mary conceived Jesus. Immanuel means God with us. You are never facing anything alone, because God came close enough to share your life.
+  - date: 2026-12-24
+    reference: Luke 2:10-11
+    text: >-
+      The angel said to them, “Don’t be afraid, for behold, I bring you good news of great joy which will be to all the people. For there is born to you today, in David’s city, a Savior, who is Christ the Lord.
+    explanation: >-
+      On the night Jesus was born, the first to hear the news were shepherds working in the fields. The angel's first words were "Don't be afraid." This joy was for everyone, not only the important. Tonight, the same good news is for you. A Savior has been born, and he came for you.
+  - date: 2026-12-25
+    reference: John 1:14
+    text: >-
+      The Word became flesh, and lived among us. We saw his glory, such glory as of the one and only Son of the Father, full of grace and truth.
+    explanation: >-
+      John begins his Gospel not in Bethlehem, but before all time, with the eternal Word of God. Then he tells us the astonishing part: that Word became a real human being and lived among us. This is Christmas. God did not stay far away. He moved into the neighborhood, full of grace for you.
+  - date: 2026-12-26
+    reference: Galatians 4:4-5
+    text: >-
+      But when the fullness of the time came, God sent out his Son, born to a woman, born under the law, that he might redeem those who were under the law, that we might receive the adoption of children.
+    explanation: >-
+      Paul explains why Jesus came. At exactly the right moment, God sent his Son, born of Mary, to set us free. And the goal was not only rescue but family. Through Jesus, you are not a stranger or a servant to God. You are welcomed as his own beloved child.
+  - date: 2026-12-27
+    reference: Colossians 3:14-15
+    text: >-
+      Above all these things, walk in love, which is the bond of perfection. And let the peace of God rule in your hearts, to which also you were called in one body; and be thankful.
+    explanation: >-
+      Paul writes to a young church about how to live together as God's family. After patience, kindness and forgiveness, he names the one thing that holds everything together: love. This Sunday, as the Church celebrates the Holy Family, ask God to let his peace rule in your home, and be thankful.

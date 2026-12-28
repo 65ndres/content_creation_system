@@ -47,9 +47,9 @@ class PostTarget < ApplicationRecord
       scheduled_at <= MetaClient::FACEBOOK_SCHEDULE_MAX_LEAD.from_now
   end
 
-  # What Facebook should have: this time and the post's caption.
+  # What Facebook should have: this time, the post's caption, and its cover.
   def platform_digest_now
-    Digest::SHA256.hexdigest([ scheduled_at&.to_i, post.caption ].join("\u0000"))
+    Digest::SHA256.hexdigest([ scheduled_at&.to_i, post.caption, post.cover_image_url ].join("\u0000"))
   end
 
   # Move this account's post to another time (the calendar's drag and drop).

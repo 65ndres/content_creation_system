@@ -156,6 +156,11 @@ class Scene < ApplicationRecord
     images_data.any? { |image_data| image_data["static_url"].present? }
   end
 
+  # The scene's first drawn picture (a post's cover can be any scene's).
+  def still_url
+    Array(images_data).filter_map { |image_data| image_data.is_a?(Hash) ? image_data["static_url"].presence : nil }.first
+  end
+
   def assign_audio_too_long(value)
     self.class.refresh_audio_too_long_column!
     return unless has_attribute?(:audio_too_long)

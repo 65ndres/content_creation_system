@@ -12,7 +12,7 @@
 <div class="approval-card post-edit">
   <div class="approval-media">
     <% if (src = story_video_src(story)) %>
-      <video controls preload="metadata" playsinline src="<%= src %>"<% if (poster = story_poster_url(story)) %> poster="<%= poster %>"<% end %>></video>
+      <video controls preload="metadata" playsinline src="<%= src %>"<% if (poster = @post.cover_image_url || story_poster_url(story)) %> poster="<%= poster %>"<% end %>></video>
     <% else %>
       <div class="placeholder">No final video</div>
     <% end %>
@@ -22,6 +22,8 @@
     <label class="field-label" for="caption">Caption</label>
     <textarea id="caption" name="caption" class="box caption-box" rows="7"><%= @post.caption %></textarea>
     <p class="muted field-help">One caption for every account. Accounts that already posted keep what they posted.</p>
+
+    <%= render "shared/cover_picker", post: @post %>
 
     <fieldset class="approval-accounts">
       <legend class="field-label">Accounts and times (<%= local_time(Time.current).strftime("%Z") %>)</legend>

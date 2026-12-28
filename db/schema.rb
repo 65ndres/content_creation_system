@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_29_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -147,6 +147,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
     t.datetime "published_at"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.bigint "cover_scene_id"
+    t.index ["cover_scene_id"], name: "index_posts_on_cover_scene_id"
     t.index ["status", "scheduled_at"], name: "index_posts_on_status_and_scheduled_at"
     t.index ["story_id"], name: "index_posts_on_story_id", unique: true
   end
@@ -313,6 +315,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
   add_foreign_key "outro_videos", "projects"
   add_foreign_key "post_targets", "posts", on_delete: :cascade
   add_foreign_key "post_targets", "social_accounts", on_delete: :cascade
+  add_foreign_key "posts", "scenes", column: "cover_scene_id", on_delete: :nullify
   add_foreign_key "posts", "stories"
   add_foreign_key "projects", "outro_videos", column: "default_outro_video_id", on_delete: :nullify
   add_foreign_key "projects", "story_types", column: "default_story_type_id", on_delete: :nullify

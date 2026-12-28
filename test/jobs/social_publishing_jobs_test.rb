@@ -76,7 +76,22 @@ class SocialPublishingJobsTest < ActiveJob::TestCase
     assert_equal "container-1", @ig.container_id
     assert_equal 1, @ig.attempts
     assert_equal({ ig_user_id: "17841400000000001", token: "page-token-promesas",
-                   video_url: "https://cdn.example.com/final.mp4", caption: "Hook line\n#faith" }, calls.first)
+                   video_url: "https://cdn.example.com/final.mp4", caption: "Hook line\n#faith", cover_url: nil }, calls.first)
+  end
+
+  test "instagram and facebook get the post's cover picture" do
+    @post.update!(status: "publishing")
+    @post.story.scenes.first.update_columns(images_data: [ { "static_url" => "https://cdn.leonardo.ai/cover.jpg" } ])
+    covers = []
+
+    MetaClient.stub(:create_instagram_reel, ->(**args) { covers << args[:cover_url]; "container-1" }) do
+      PublishTargetJob.perform_now(@ig)
+    end
+    MetaClient.stub(:publish_facebook_video, ->(**args) { covers << args[:cover_url]; { id: "v1", permalink: nil } }) do
+      VideoDuration.stub(:seconds, 42.0) { PublishTargetJob.perform_now(@fb) }
+    end
+
+    assert_equal [ "https://cdn.leonardo.ai/cover.jpg" ] * 2, covers
   end
 
   test "facebook publishes directly and records the link" do

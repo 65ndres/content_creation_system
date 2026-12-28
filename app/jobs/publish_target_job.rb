@@ -27,7 +27,7 @@ class PublishTargetJob < ApplicationJob
     elsif account.instagram?
       container_id = MetaClient.create_instagram_reel(
         ig_user_id: account.external_id, token: account.access_token,
-        video_url: post.public_video_url, caption: post.caption
+        video_url: post.public_video_url, caption: post.caption, cover_url: post.cover_image_url
       )
       target.update!(container_id: container_id)
       CheckInstagramContainerJob.set(wait: CheckInstagramContainerJob::INTERVAL).perform_later(target)
@@ -35,7 +35,7 @@ class PublishTargetJob < ApplicationJob
       result = MetaClient.publish_facebook_video(
         page_id: account.external_id, token: account.access_token,
         video_url: post.public_video_url, description: post.caption,
-        duration: VideoDuration.seconds(post.story.video_url)
+        duration: VideoDuration.seconds(post.story.video_url), cover_url: post.cover_image_url
       )
       target.published!(external_id: result[:id], permalink: result[:permalink])
     end
@@ -56,7 +56,8 @@ class PublishTargetJob < ApplicationJob
 
     publish_id = post.with_local_video do |path|
       TiktokClient.upload_video(token: token, path: path, mode: account.post_mode,
-                                caption: post.caption, privacy_level: target.privacy_level)
+                                caption: post.caption, privacy_level: target.privacy_level,
+                                cover_ms: post.cover_timestamp_ms)
     end
     target.update!(container_id: publish_id)
     CheckTiktokPublishJob.set(wait: CheckTiktokPublishJob::INTERVAL).perform_later(target)

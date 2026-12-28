@@ -26,7 +26,7 @@
         <li class="approval-card" id="post-<%= post.id %>">
           <div class="approval-media">
             <% if (src = story_video_src(story)) %>
-              <video controls preload="metadata" playsinline src="<%= src %>"<% if (poster = story_poster_url(story)) %> poster="<%= poster %>"<% end %>></video>
+              <video controls preload="metadata" playsinline src="<%= src %>"<% if (poster = post.cover_image_url || story_poster_url(story)) %> poster="<%= poster %>"<% end %>></video>
             <% else %>
               <div class="placeholder">No final video</div>
             <% end %>
@@ -44,6 +44,8 @@
             <% if post.caption_error.present? %>
               <p class="is-error field-help">The caption couldn't be drafted: <%= post.caption_error %></p>
             <% end %>
+
+            <%= render "shared/cover_picker", post: post %>
 
             <fieldset class="approval-accounts">
               <legend class="field-label">Post to</legend>

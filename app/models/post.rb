@@ -9,6 +9,8 @@ class Post < ApplicationRecord
   STATUSES = %w[pending scheduled publishing published failed declined].freeze
 
   belongs_to :story
+  # The scene whose picture is the cover; empty means the first scene (see #cover).
+  belongs_to :cover_scene, class_name: "Scene", optional: true
   has_many :post_targets, dependent: :destroy
   has_many :social_accounts, through: :post_targets
   has_one :project, through: :story
@@ -35,19 +37,45 @@ class Post < ApplicationRecord
   # the same time. The calendar can move them apart afterwards.
   # privacy: { account_id => TikTok privacy level } for TikTok direct posts,
   # which need one picked for every post.
-  def approve!(caption:, accounts:, at: nil, privacy: {})
+  def approve!(caption:, accounts:, at: nil, privacy: {}, cover_scene_id: nil)
     raise ArgumentError, "Pick at least one account." if accounts.empty?
     raise ArgumentError, "Pick a time in the future." if at.present? && at < 1.minute.ago
 
     publish_at = at.presence || Time.current
-    schedule!(caption: caption, times: accounts.index_with { publish_at }, privacy: privacy)
+    schedule!(caption: caption, times: accounts.index_with { publish_at }, privacy: privacy, cover_scene_id: cover_scene_id)
+  end
+
+  # The scenes that can be the cover: those with a drawn picture, in order.
+  def cover_choices
+    story.scenes.sort_by(&:id).select { |scene| scene.still_url.present? }
+  end
+
+  # The cover scene: the one picked, or the story's first scene with a picture.
+  def cover
+    (cover_scene if cover_scene&.still_url.present?) || cover_choices.first
+  end
+
+  def cover_image_url
+    cover&.still_url
+  end
+
+  # Where the cover scene is in the final video, for TikTok's cover frame: one
+  # second into the scene (or its middle, if shorter). Nil when a scene's
+  # length can't be read.
+  def cover_timestamp_ms
+    scene = cover or return
+    before = story.scenes.sort_by(&:id).take_while { |s| s.id != scene.id }
+    lengths = (before + [ scene ]).map { |s| VideoDuration.seconds(s.merged_audio_video_url) }
+    return if lengths.any?(&:nil?)
+
+    ((lengths[0...-1].sum + [ 1.0, lengths.last / 2 ].min) * 1000).round
   end
 
   # Set the caption and when each account gets the post ({ account => time }).
   # Accounts left out are dropped unless they already went out. Each account
   # that is new or moved gets a PublishTargetJob at its time; the job checks
   # the time again, so an earlier job for a moved account does nothing.
-  def schedule!(caption:, times:, privacy: {})
+  def schedule!(caption:, times:, privacy: {}, cover_scene_id: nil)
     raise ArgumentError, "Write a caption first." if caption.to_s.strip.empty?
     raise ArgumentError, "This post was declined." if declined?
 
@@ -62,12 +90,16 @@ class Post < ApplicationRecord
       end
     end
 
+    new_cover = cover_scene_id.present? ? story.scenes.find_by(id: cover_scene_id) : (cover_scene || cover)
+    raise ArgumentError, "That cover isn't a scene of this story." if cover_scene_id.present? && new_cover.nil?
+
     caption_changed = caption.strip != self.caption.to_s
-    guard_platform_locked!(times, caption_changed)
+    cover_changed = cover_scene_id.present? && new_cover != cover
+    guard_platform_locked!(times, caption_changed || cover_changed)
 
     moved = []
     transaction do
-      update!(caption: caption.strip, approved_at: approved_at || Time.current)
+      update!(caption: caption.strip, approved_at: approved_at || Time.current, cover_scene: new_cover)
       post_targets.pending.where.not(social_account_id: times.keys.map(&:id)).destroy_all
       times.each do |account, at|
         target = post_targets.find_or_initialize_by(social_account: account)
@@ -84,8 +116,8 @@ class Post < ApplicationRecord
       refresh_status!
     end
     moved.each(&:enqueue_publish!)
-    # Facebook has the old caption: schedule those again with the new one.
-    if caption_changed
+    # Facebook has the old caption or cover: schedule those again with the new one.
+    if caption_changed || cover_changed
       (post_targets.reload.select { |t| t.pending? && t.scheduled_on_platform? } - moved).each(&:sync_platform_schedule_later)
     end
     self
@@ -176,10 +208,10 @@ class Post < ApplicationRecord
   private
 
   # A Facebook post minutes from going out can't be moved, dropped or edited.
-  def guard_platform_locked!(times, caption_changed)
+  def guard_platform_locked!(times, content_changed)
     wanted = times.transform_keys(&:id)
     post_targets.select { |t| t.pending? && t.platform_locked? }.each do |target|
-      next if !caption_changed && wanted.key?(target.social_account_id) && wanted[target.social_account_id] == target.scheduled_at
+      next if !content_changed && wanted.key?(target.social_account_id) && wanted[target.social_account_id] == target.scheduled_at
 
       raise ArgumentError, "Facebook posts this in a few minutes, so it can't be changed now."
     end

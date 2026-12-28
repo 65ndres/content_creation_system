@@ -93,7 +93,9 @@ class TiktokClient
   # Starts a post and uploads the file. Returns the publish_id to check on.
   #   mode: "inbox"  → a draft in the creator's TikTok inbox
   #         "direct" → posted with the given privacy level and caption
-  def self.upload_video(token:, path:, mode:, caption: nil, privacy_level: nil)
+  # cover_ms: the moment of the video TikTok shows as the cover (direct posts;
+  # an inbox draft's cover is picked in the TikTok app).
+  def self.upload_video(token:, path:, mode:, caption: nil, privacy_level: nil, cover_ms: nil)
     size = File.size(path)
     chunk_size, chunks = chunking(size)
     source = { source: "FILE_UPLOAD", video_size: size, chunk_size: chunk_size, total_chunk_count: chunks }
@@ -102,8 +104,10 @@ class TiktokClient
       if mode == "direct"
         raise Error, "Pick who can see this TikTok post." if privacy_level.blank?
 
+        post_info = { title: caption.to_s.truncate(2200, omission: ""), privacy_level: privacy_level }
+        post_info[:video_cover_timestamp_ms] = cover_ms.to_i if cover_ms.present?
         api_post("post/publish/video/init/", token, {
-          post_info: { title: caption.to_s.truncate(2200, omission: ""), privacy_level: privacy_level },
+          post_info: post_info,
           source_info: source
         })
       else

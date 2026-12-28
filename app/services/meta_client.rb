@@ -88,6 +88,11 @@ class MetaClient
                                 caption: caption, share_to_feed: true).fetch("id").to_s
   end
 
+  # A story container (no caption); published like a reel once FINISHED.
+  def self.create_instagram_story(ig_user_id:, token:, video_url:)
+    post("#{ig_user_id}/media", access_token: token, media_type: "STORIES", video_url: video_url).fetch("id").to_s
+  end
+
   # status_code: IN_PROGRESS, FINISHED, ERROR, EXPIRED or PUBLISHED.
   def self.instagram_container_status(container_id:, token:)
     data = get(container_id, access_token: token, fields: "status_code,status")
@@ -152,16 +157,33 @@ class MetaClient
     true
   end
 
+  # ---- Facebook Page story ---------------------------------------------------
+
+  # Start an upload session, let Facebook fetch the video, then publish it.
+  # Facebook can't schedule stories, so this posts it now.
+  def self.publish_facebook_video_story(page_id:, token:, video_url:)
+    video_id = post("#{page_id}/video_stories", access_token: token, upload_phase: "start").fetch("video_id").to_s
+    rupload(video_id: video_id, token: token, video_url: video_url)
+    body = post("#{page_id}/video_stories", access_token: token, upload_phase: "finish", video_id: video_id)
+    post_id = body["post_id"].presence&.to_s || video_id
+    { id: post_id, permalink: "https://www.facebook.com/stories/#{page_id}" }
+  end
+
   def self.upload_facebook_reel(page_id:, token:, video_url:)
     video_id = post("#{page_id}/video_reels", access_token: token, upload_phase: "start").fetch("video_id").to_s
+    rupload(video_id: video_id, token: token, video_url: video_url)
+    video_id
+  end
+  private_class_method :upload_facebook_reel
 
+  # Facebook downloads the video from video_url into the upload session.
+  def self.rupload(video_id:, token:, video_url:)
     upload = HTTParty.post("https://rupload.facebook.com/video-upload/#{version}/#{video_id}",
                            headers: { "Authorization" => "OAuth #{token}", "file_url" => video_url },
                            timeout: 120)
     parse!(upload)
-    video_id
   end
-  private_class_method :upload_facebook_reel
+  private_class_method :rupload
 
   def self.publish_facebook_page_video(page_id:, token:, video_url:, description:)
     video_id = post("#{page_id}/videos", access_token: token, file_url: video_url, description: description).fetch("id").to_s

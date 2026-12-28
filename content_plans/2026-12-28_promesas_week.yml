@@ -1,0 +1,146 @@
+# Promesas content for the week of Monday, December 28, 2026 – Sunday, January 3, 2027.
+# New schedule from this week: the Gospel only on Sundays; every day a verse
+# taken from that day's Mass readings, as a 10-second card video (verse 5 s,
+# teaching 5 s, over music: "Verse + Teaching (cards)"). Story videos use the
+# anime story types and the shared anime cast. Saint of the Month is dropped
+# (part 4 of Juan Diego is not made); The Twelve ends with Saint Peter part 4.
+# Post times are America/New_York:
+#   05:30 Sunday Gospel · 17:00 verse cards (daily) · 19:00 evening videos.
+# Gospel text: World English Bible (public domain). Verses: Serenity's own Bible copy.
+# Load with: bin/rails runner content_plans/create_week.rb content_plans/2026-12-28_promesas_week.yml
+project: Promesas
+stories:
+  # ---------------------------------------------------------------- Tue 29
+  - date: 2026-12-29
+    time: "19:00"
+    story_type: The Twelve (anime)
+    label: "The Twelve: Saint Peter, part 4 of 4"
+    text: |-
+      Three times he said he did not know Jesus. Then, on a beach at dawn, Jesus asked him three questions. What were they?
+      This month, every Tuesday: The Twelve. Saint Peter. Part four of four.
+      After the resurrection, Peter went back to the Sea of Galilee. "I'm going fishing," he said, and six other disciples went with him.
+      They worked all night and caught nothing.
+      At dawn, a man stood on the shore and called out: cast the net on the right side of the boat.
+      The net filled with so many fish that they could not haul it in. John looked at Peter and said: "It is the Lord!"
+      Peter did not wait for the boat. He threw himself into the sea and swam to shore.
+      On the beach, Jesus had made a charcoal fire, with fish and bread. The last time Peter stood by a charcoal fire, he denied him.
+      After breakfast, Jesus asked him: "Simon, son of John, do you love me?" "Yes, Lord, you know that I love you." "Feed my lambs."
+      A second time: "Do you love me?" "Yes, Lord." "Tend my sheep."
+      A third time. Peter was hurt, and said: "Lord, you know everything. You know that I love you." "Feed my sheep."
+      Three denials. Three questions. Three answers of love. Jesus did not take back the keys. He gave him his flock.
+      Then he said the same two words he had said by this same sea, years before: "Follow me."
+      Peter followed him all the way to Rome, where he gave his life for Christ. Saint Peter's Basilica stands over his tomb.
+      Peter teaches us that Jesus never asks how many times we fell. He asks: do you love me?
+      Thank you for following The Twelve: Saint Peter. Another apostle's story begins in January. Follow so you don't miss it.
+      Saint Peter, pray for us.
+  # ---------------------------------------------------------------- Sat 2 · eve of the Epiphany
+  - date: 2027-01-02
+    time: "19:00"
+    story_type: Signs & Symbols (anime)
+    label: "Signs & Symbols: gold, frankincense, and myrrh"
+    text: |-
+      Tomorrow the Wise Men arrive in Bethlehem. But why would anyone bring gold, frankincense, and myrrh to a baby?
+      Every Saturday: Signs and Symbols. This week: the gifts of the Magi.
+      Saint Matthew tells us they opened their treasures and offered him gifts: gold, frankincense, and myrrh.
+      From the earliest centuries, Christians have seen in each gift a sign of who this child is.
+      Gold is a gift for a king. The child in Mary's arms is the King of kings.
+      Frankincense is incense, burned in worship. Its smoke rises like a prayer, and worship belongs to God alone. This child is God with us.
+      Myrrh was used to prepare the dead for burial. It points to the cross, where this King would give his life for us.
+      Matthew never says there were three kings. We count three because there were three gifts.
+      Tomorrow is the Epiphany, the day the Church celebrates Jesus shown to all the nations.
+      What gift will you bring him this year? He does not ask for gold. He asks for your heart.
+      Follow for a new sign every Saturday.
+      Glory to God in the highest.
+  # ---------------------------------------------------------------- Sun 3 · Epiphany
+  - date: 2027-01-03
+    time: "05:30"
+    story_type: Christian gospel (anime)
+    label: "Gospel: Matthew 2:1-12 (the Epiphany)"
+    text: |-
+      Matthew chapter 2, verses 1 to 12. Now when Jesus was born in Bethlehem of Judea in the days of King Herod, behold, wise men from the east came to Jerusalem, saying, “Where is he who is born King of the Jews? For we saw his star in the east, and have come to worship him.”
+      When King Herod heard it, he was troubled, and all Jerusalem with him.
+      Gathering together all the chief priests and scribes of the people, he asked them where the Christ would be born.
+      They said to him, “In Bethlehem of Judea, for this is written through the prophet, ‘You Bethlehem, land of Judah, are in no way least among the princes of Judah: for out of you shall come a governor, who shall shepherd my people, Israel.’”
+      Then Herod secretly called the wise men, and learned from them exactly what time the star appeared.
+      He sent them to Bethlehem, and said, “Go and search diligently for the young child. When you have found him, bring me word, so that I also may come and worship him.”
+      They, having heard the king, went their way; and behold, the star, which they saw in the east, went before them, until it came and stood over where the young child was.
+      When they saw the star, they rejoiced with exceedingly great joy.
+      They came into the house and saw the young child with Mary, his mother, and they fell down and worshiped him.
+      Opening their treasures, they offered to him gifts: gold, frankincense, and myrrh.
+      Being warned in a dream that they shouldn’t return to Herod, they went back to their own country another way.
+  - date: 2027-01-03
+    time: "19:00"
+    story_type: Sunday Prayer (anime)
+    label: "Sunday Prayer: the Epiphany (Matthew 2:1-12)"
+    text: |-
+      The Wise Men followed a star for months without knowing where it would lead. What star are you following this year?
+      Every Sunday: a prayer from the Gospel. This week: the Epiphany.
+      In today's Gospel, wise men from the east follow a star to Bethlehem. They find the child with Mary, his mother, kneel down, and worship him.
+      Then, warned in a dream, they go home by another way.
+      Let us pray.
+      Lord Jesus, light of the nations, you called the Wise Men from far away with a single star.
+      At the start of this new year, be my star.
+      When the road is long, keep me walking. When I cannot see you, help me trust that you are there.
+      Give me the joy the Wise Men felt when the star stopped over your house.
+      I have no gold or incense to bring, but I bring you my heart, my plans, and my whole year.
+      And after I meet you, let me go home by another way, changed.
+      Mary, Mother of God, show us your Son.
+      Amen.
+      Follow for a new prayer every Sunday.
+
+# Serenity verse of the day: one verse from each day's Mass readings, made into
+# the 10-second card video (Verse video tab → Style: 10-second cards) at 17:00.
+# Added in Serenity's admin on Dec 26 (verses 1031-1037, each assigned to its
+# day, with English and Spanish teachings). Verse text is Serenity's own Bible
+# copy, like every Serenity verse, with a leading lowercase word dropped where
+# it started mid-sentence. Teachings are short so the 5-second card can be read.
+serenity_verses:
+  - date: 2026-12-28
+    reading: Holy Innocents · First reading, 1 John 1:5-2:2
+    reference: 1 John 1:9
+    text: >-
+      If we confess our sins, he is just and may be trusted to forgive our sins and cleanse us from all wrongdoing.
+    explanation: >-
+      No sin is too big for God's mercy. When we honestly bring him our failures, he forgives completely and makes us clean again.
+  - date: 2026-12-29
+    reading: Fifth day in the Octave of Christmas · Gospel, Luke 2:22-35
+    reference: Luke 2:30-32
+    text: >-
+      For my eyes have seen the salvation which you have prepared in the sight of all nations – a light to bring light to the Gentiles, and to be the glory of your people Israel.
+    explanation: >-
+      Simeon waited his whole life for God's promise. Holding the baby Jesus, he knew it had come. Jesus is the light God sends for every people.
+  - date: 2026-12-30
+    reading: Sixth day in the Octave of Christmas · First reading, 1 John 2:12-17
+    reference: 1 John 2:17
+    text: >-
+      And the world, and all that it gratifies, is passing away, but they who do God’s will remain for ever.
+    explanation: >-
+      Everything the world chases fades with time. A life spent doing God's will is never wasted. It lasts forever, held in his hands.
+  - date: 2026-12-31
+    reading: Seventh day in the Octave of Christmas · Gospel, John 1:1-18
+    reference: John 1:5
+    text: >-
+      The light shines in the darkness, and the darkness never overpowered it.
+    explanation: >-
+      As this year ends, remember: no darkness you walked through was stronger than Jesus. His light still shines, and it goes with you into the new year.
+  - date: 2027-01-01
+    reading: Mary, the Holy Mother of God · Gospel, Luke 2:16-21
+    reference: Luke 2:19
+    text: >-
+      Mary treasured in her heart all that they said, and thought about it often.
+    explanation: >-
+      Mary did not understand everything, but she kept it all in her heart and prayed over it. Begin this new year like her, treasuring what God does.
+  - date: 2027-01-02
+    reading: Saints Basil and Gregory · First reading, 1 John 2:22-28
+    reference: 1 John 2:25
+    text: >-
+      And this is what he himself promised us – eternal life!
+    explanation: >-
+      Of all God's promises, this is the greatest: eternal life with him. Every other promise leads to this one, and he always keeps his word.
+  - date: 2027-01-03
+    reading: The Epiphany of the Lord · Gospel, Matthew 2:1-12
+    reference: Matthew 2:10
+    text: >-
+      At the sight of the star they were filled with joy.
+    explanation: >-
+      The Wise Men traveled far, following a star. When it led them to Jesus, their joy overflowed. Seeking God always ends in joy.

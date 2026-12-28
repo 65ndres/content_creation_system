@@ -22,6 +22,7 @@ class SocialAccount < ApplicationRecord
 
   belongs_to :project
   has_many :post_targets, dependent: :destroy
+  has_many :social_stories, dependent: :destroy
 
   encrypts :access_token
   encrypts :refresh_token

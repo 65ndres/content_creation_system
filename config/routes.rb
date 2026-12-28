@@ -60,6 +60,10 @@ Rails.application.routes.draw do
     post "story_types/:id/outro", to: "story_types#update_outro", as: :story_type_outro
 
     resources :outro_videos, only: [ :index, :create ]
+    # POST for updates too: api_only mode has no _method override.
+    resources :cast_members, path: "cast", only: [ :index, :create ]
+    post "cast/:id", to: "cast_members#update", as: :cast_member
+    post "cast/:id/portrait", to: "cast_members#portrait", as: :cast_member_portrait
 
     # Social accounts (Settings) and the Approvals queue.
     post "social/meta/connect", to: "meta_oauth#start", as: :connect_meta

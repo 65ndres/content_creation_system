@@ -91,8 +91,27 @@
               <% if scene.audio_too_long? %>
                 <span class="pill pill-warn">Long narration</span>
               <% end %>
+              <% case scene.image_review_status %>
+              <% when "flagged" %>
+                <span class="pill pill-warn">Image check: problems</span>
+              <% when "fixed" %>
+                <span class="pill">Image fixed</span>
+              <% end %>
             </span>
           </summary>
+
+          <% if scene.image_review_status.in?(%w[flagged fixed]) %>
+            <div class="image-review">
+              <p class="field-label">
+                <%= scene.image_review_status == "flagged" ? "Image check still sees problems after #{SceneImageReview::MAX_REDRAWS} redraws" : "Image check redrew this scene for" %>
+              </p>
+              <ul class="muted">
+                <% scene.image_review_problems.each do |problem| %>
+                  <li><%= problem %></li>
+                <% end %>
+              </ul>
+            </div>
+          <% end %>
 
           <%= form_with url: regenerate_story_scene_audio_path(@story, scene), method: :post, class: "rewrite-form" do %>
             <label class="field-label" for="text-<%= scene.id %>">Narration</label>

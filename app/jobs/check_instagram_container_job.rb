@@ -1,5 +1,6 @@
 # Instagram downloads and processes the video before it can be published.
-# Polls the container until it is FINISHED, then publishes it.
+# Polls the container until it is FINISHED, then publishes it. Works for a
+# PostTarget (reel) or a SocialStory (story): both have the same interface.
 class CheckInstagramContainerJob < ApplicationJob
   queue_as :default
 

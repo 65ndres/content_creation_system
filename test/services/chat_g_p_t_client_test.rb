@@ -80,4 +80,28 @@ class ChatGPTClientTest < ActiveSupport::TestCase
       assert_equal "A caption\n\n#Luke1 #Gospel", ChatGPTClient.generate_post_caption(story)
     end
   end
+
+  test "an image review shows the model the image with the scene, prompt and character descriptions" do
+    scene = scenes(:one)
+    scene.story.update_columns(characters: [ { "name" => "Zacharias", "physical_description" => "Elderly man with a Soft White beard" } ])
+    sent = nil
+    answer = %(```json\n{"ok": false, "problems": ["Zacharias looks young."], "fixed_prompt": "Old Zacharias prays."}\n```)
+    verdict = ChatGPTClient.stub(:responses_request, ->(input) { sent = input; answer }) do
+      ChatGPTClient.review_scene_image(scene, image_url: "https://cdn.leonardo.ai/z.jpg", prompt: "Zacharias prays.")
+    end
+
+    assert_equal({ "ok" => false, "problems" => [ "Zacharias looks young." ], "notes" => [], "fixed_prompt" => "Old Zacharias prays." }, verdict)
+    content = sent.first["content"]
+    assert_equal({ "type" => "input_image", "image_url" => "https://cdn.leonardo.ai/z.jpg" }, content.last)
+    assert_includes content.first["text"], "Zacharias: Elderly man with a Soft White beard"
+    assert_includes content.first["text"], "Image prompt:\nZacharias prays."
+  end
+
+  test "an image review answer that is not a verdict raises" do
+    ChatGPTClient.stub(:responses_request, "Looks great!") do
+      assert_raises(JSON::ParserError) do
+        ChatGPTClient.review_scene_image(scenes(:one), image_url: "https://cdn.leonardo.ai/z.jpg", prompt: "x")
+      end
+    end
+  end
 end

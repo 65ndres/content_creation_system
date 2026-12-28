@@ -226,6 +226,72 @@ class ChatGPTClient
   end
   private_class_method :post_caption_teaching
 
+  SCENE_IMAGE_REVIEW_PROMPT = <<~PROMPT.squish
+    You check one AI-generated illustration for a short narrated video before it is published.
+    Compare it with the art style, the story's characters, the story, this scene's narration and the image prompt below.
+    Fail it ONLY for a serious problem that would embarrass the channel or confuse a viewer:
+    a baby or small child with a beard, mustache, stubble or a grown man's face;
+    an adult figure where the scene needs a baby (for example in the manger);
+    a main character whose age is plainly wrong (an old character drawn young or middle-aged, a child drawn as an adult);
+    the wrong main characters, or the main subject of the narration missing;
+    a character who has a reference portrait below drawn as a clearly different person (a different face, age,
+    hair or beard color, or clothes);
+    broken anatomy (extra or missing limbs, fingers or heads, merged bodies, melted or distorted faces);
+    readable or garbled text, letters, numbers or watermarks;
+    the picture split into two or more panels, frames, or stacked pictures instead of one single scene;
+    the scene drawn sideways or upside down (people lying at 90 degrees in an upright frame);
+    clearly modern objects or clothing in an ancient or historical scene;
+    a completely different art style, or anything indecent or disrespectful.
+    Do NOT fail it for: colors outside the palette, small differences in clothing, accessories, head coverings,
+    hair or beard length or exact color, background or extra people (their number, age or hair),
+    lit or unlit candles and similar props, composition, framing, or image orientation.
+    Write those minor differences under notes instead; notes never fail an image.
+    Return ONLY valid JSON with no markdown fences:
+    {"ok": true or false, "problems": ["one short sentence per serious problem"], "notes": ["minor differences"], "fixed_prompt": "..."}.
+    ok is false exactly when problems is not empty.
+    When ok is false, fixed_prompt is the image prompt rewritten so the serious problems cannot happen again:
+    keep its art style text, scene and colors, and state each fix plainly in the prompt
+    (for example "Zacharias is an old man of about seventy with Soft White hair and a Soft White beard",
+    or "the newborn baby in the manger has a small round beardless baby face"). Keep it under 1500 characters.
+    When ok is true, fixed_prompt is "".
+  PROMPT
+
+  # The vision model's verdict on one scene image:
+  # { "ok" => true/false, "problems" => [...], "fixed_prompt" => "..." }.
+  # Raises when the request fails or the answer is not JSON.
+  REVIEW_PORTRAITS = 3
+
+  def self.review_scene_image(scene, image_url:, prompt:)
+    story = scene.story
+    characters = StoryJsonNormalizer.normalize_characters(story.characters).map do |character|
+      "- #{character['name']}: #{character['physical_description']}"
+    end
+    context = [
+      SCENE_IMAGE_REVIEW_PROMPT,
+      "Art style:\n#{story.story_type.visual_style.presence || 'not given'}",
+      "Characters:\n#{characters.presence&.join("\n") || 'none described'}",
+      "Story:\n#{story.text.to_s.truncate(6000)}",
+      "This scene's narration:\n#{scene.text}",
+      "Image prompt:\n#{prompt}"
+    ].join("\n\n")
+    content = [ { "type" => "input_text", "text" => context },
+                { "type" => "input_image", "image_url" => image_url } ]
+    # Reference portraits of the shared cast members the prompt names, after the image under review.
+    LeonardoClient.scene_cast_members(prompt, story).first(REVIEW_PORTRAITS).each do |member|
+      content << { "type" => "input_text", "text" => "Reference portrait of #{member.name} (not the image under review):" }
+      content << { "type" => "input_image", "image_url" => member.portrait_url }
+    end
+    input = [ { "role" => "user", "content" => content } ]
+
+    raw = responses_request(input).to_s
+    data = JSON.parse(raw.gsub(/```(?:json)?/, "").strip)
+    raise "image review answer is not a JSON object" unless data.is_a?(Hash) && [ true, false ].include?(data["ok"])
+
+    problems = Array(data["problems"]).map(&:to_s).reject(&:blank?)
+    { "ok" => data["ok"] && problems.empty?, "problems" => problems,
+      "notes" => Array(data["notes"]).map(&:to_s).reject(&:blank?), "fixed_prompt" => data["fixed_prompt"].to_s.strip }
+  end
+
   def self.generate_scene_images_prompts(story)
     story_type = story.story_type
     input = story_type.scenes_json_prompts.to_s + " " + story.text.to_s
@@ -239,13 +305,24 @@ class ChatGPTClient
     text
   end
 
+  # Shared cast members (CastMember) are drawn from their portraits, which are
+  # added to each image request, so the prompts only need their exact names.
   def self.character_reference_block(story)
-    lines = StoryJsonNormalizer.normalize_characters(story.characters).map do |character|
-      "- #{character['name']}: #{character['physical_description']}"
-    end
+    shared = story.story_type.cast_members.map { |member| member.name.downcase }
+    characters = StoryJsonNormalizer.normalize_characters(story.characters)
+    designed, others = characters.partition { |character| shared.include?(character["name"].to_s.downcase) }
 
-    "\n\nCharacter reference (use these exact physical descriptions whenever a character appears in a prompt):\n" +
-      lines.join("\n")
+    block = ""
+    if others.any?
+      block += "\n\nCharacter reference (use these exact physical descriptions whenever a character appears in a prompt):\n" +
+               others.map { |character| "- #{character['name']}: #{character['physical_description']}" }.join("\n")
+    end
+    if designed.any?
+      block += "\n\nCharacters with a fixed design (their reference portrait is added to every image automatically): " \
+               "#{designed.map { |character| character['name'] }.join(', ')}. Whenever one of them is on screen, call them by " \
+               "exactly that name, and do not describe their face, age, hair, beard or clothes."
+    end
+    block
   end
   private_class_method :character_reference_block
 
@@ -281,10 +358,11 @@ class ChatGPTClient
       RESPONSES_URL,
       "-H", "Content-Type: application/json",
       "-H", "Authorization: Bearer #{api_key}",
-      "-d", body.to_json
+      # The body goes through stdin: an image review can be too big for an argument.
+      "--data-binary", "@-"
     ]
 
-    stdout, stderr, status = Open3.capture3(*cmd)
+    stdout, stderr, status = Open3.capture3(*cmd, stdin_data: body.to_json)
     unless status.success?
       Rails.logger.error("ChatGPTClient curl failed: #{stderr}")
       raise "OpenAI request failed: #{stderr.presence || stdout}"

@@ -1554,6 +1554,10 @@ a.pill:hover {
   background: var(--panel-2);
 }
 
+.cal-card.cal-story {
+  border-style: dashed;
+}
+
 .cal-card[draggable="true"] {
   cursor: grab;
 }
@@ -1703,3 +1707,10 @@ a.cal-card-title:hover {
   padding-left: 1.4rem;
   line-height: 1.55;
 }
+
+/* Cast page: shared characters and their base portraits */
+.cast-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.cast-card { display: flex; flex-direction: column; gap: 8px; }
+.cast-card img, .cast-placeholder { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 8px; }
+.cast-placeholder { display: grid; place-items: center; border: 1px dashed currentColor; }
+.cast-form { display: flex; flex-direction: column; gap: 6px; }

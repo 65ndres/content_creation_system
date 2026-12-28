@@ -113,6 +113,7 @@ class LeonardoClientTest < ActiveSupport::TestCase
     scene.reload
     assert_equal "https://cdn.leonardo.ai/baby.jpg", scene.images_data.first["static_url"]
     assert_equal 0, scene.image_prompt_rewrite_count
+    assert_enqueued_with(job: ReviewSceneImagesJob, args: [ scene ])
   end
 
   test "a moderation tag on a running video is not treated as blocked" do

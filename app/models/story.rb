@@ -115,7 +115,7 @@ class Story < ApplicationRecord
 
   def create_text
     self.text = if story_type.verse_teaching?
-      VerseTeachingScript.new(source.text).story_text
+      VerseTeachingScript.new(source.text, cards: story_type.verse_cards?).story_text
     else
       ChatGPTClient.generate_story_text(self)
     end
@@ -125,9 +125,10 @@ class Story < ApplicationRecord
   # A fixed cast keeps its exact descriptions (and order) for the characters this
   # story mentions. Without extend_cast that is the whole list; with it, ChatGPT
   # adds the story's other characters after them.
+  # Shared cast members (StoryType#cast_members) the story mentions join the fixed cast.
   def create_characters
-    cast  = StoryJsonNormalizer.normalize_characters(story_type.cast)
-    fixed = StoryJsonNormalizer.filter_characters_in_text(cast, text.to_s)
+    cast  = story_type.full_cast
+    fixed = story_type.full_cast(text.to_s)
     if cast.present? && !story_type.extend_cast?
       self.characters = fixed
       return save
@@ -255,7 +256,7 @@ class Story < ApplicationRecord
   # The scenes of a verse + teaching story, word for word from its Serenity source.
   # Pages are never skipped as duplicates: the heading of each scene follows its position.
   def verse_teaching_pairs
-    script = VerseTeachingScript.new(source.text)
+    script = VerseTeachingScript.new(source.text, cards: story_type.verse_cards?)
     raise ArgumentError, "The source needs a reference, the verse and its teaching, separated by blank lines" unless script.valid?
 
     script.scenes.map { |scene| { "original" => scene[:text], "aiImagePrompts" => [] } }

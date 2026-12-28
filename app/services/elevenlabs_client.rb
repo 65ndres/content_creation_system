@@ -8,6 +8,10 @@ class ElevenlabsClient
   # Narration text is never rewritten (Scripture must stay verbatim).
   LONG_AUDIO_WARNING_SECONDS = 15.0
 
+  # ElevenLabs refused the request for now (HTTP 429: too many requests at once
+  # for the plan, or too many per minute). CreateSceneAudioJob retries it.
+  class RateLimited < StandardError; end
+
   def self.create_audio_file(scene)
     if scene.text.blank?
       Rails.logger.error("ElevenlabsClient create_audio_file skipped scene=#{scene.id}: blank text")
@@ -52,6 +56,10 @@ class ElevenlabsClient
     body = res.body.to_s
     bytes, alignment = timestamps ? timed_audio(body) : [ body.b, nil ]
 
+    if res.code.to_i == 429
+      Rails.logger.warn("ElevenlabsClient rate limited scene=#{scene.id} body=#{body.slice(0, 200)}")
+      raise RateLimited, "ElevenLabs rate limited scene #{scene.id}"
+    end
     unless res.success? && mpeg_audio?(bytes)
       Rails.logger.error(
         "ElevenlabsClient create_audio_file failed scene=#{scene.id} status=#{res.code} body=#{body.slice(0, 500)}"

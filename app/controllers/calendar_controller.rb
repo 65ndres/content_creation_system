@@ -20,6 +20,8 @@ class CalendarController < ActionController::Base
                         .includes(:social_account, post: { story: [ :scenes, :story_type ] })
                         .order(:scheduled_at)
     @cells = targets.group_by { |t| [ t.social_account_id, local_time(t.scheduled_at).to_date ] }
+    @story_cells = SocialStory.where(social_account: @accounts, scheduled_at: range).order(:scheduled_at)
+                              .group_by { |s| [ s.social_account_id, local_time(s.scheduled_at).to_date ] }
     @tray = Post.for_project(@project).pending.newest_first.includes(story: [ :scenes, :story_type ])
     @today = local_time(Time.current).to_date
   end

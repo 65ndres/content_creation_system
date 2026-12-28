@@ -65,6 +65,30 @@ class MetaClientTest < ActiveSupport::TestCase
     assert_equal at.to_i, page_video[:scheduled_publish_time]
   end
 
+  test "stories: Instagram gets a STORIES container, a Facebook Page story goes start, upload, finish" do
+    posts = []
+    fake_post = ->(path, params) { posts << [ path, params ]; { "id" => "c1", "video_id" => "fv1", "post_id" => "fp1" } }
+    uploads = []
+    ok = Struct.new(:parsed_response, :code) { def success? = true }.new({ "success" => true }, 200)
+
+    MetaClient.stub(:post, fake_post) do
+      assert_equal "c1", MetaClient.create_instagram_story(ig_user_id: "ig", token: "t", video_url: "https://x/s.mp4")
+      HTTParty.stub(:post, ->(url, **opts) { uploads << [ url, opts[:headers] ]; ok }) do
+        result = MetaClient.publish_facebook_video_story(page_id: "p", token: "t", video_url: "https://x/s.mp4")
+        assert_equal "fp1", result[:id]
+      end
+    end
+
+    ig = posts.first
+    assert_equal "ig/media", ig.first
+    assert_equal "STORIES", ig.last[:media_type]
+    assert_nil ig.last[:caption]
+    assert_equal [ [ "p/video_stories", "start" ], [ "p/video_stories", "finish" ] ], posts.drop(1).map { |path, params| [ path, params[:upload_phase] ] }
+    assert_equal "fv1", posts.last.last[:video_id]
+    assert_match %r{rupload.facebook.com/video-upload/.+/fv1}, uploads.first.first
+    assert_equal "https://x/s.mp4", uploads.first.last["file_url"]
+  end
+
   test "Meta error messages come through" do
     response = Struct.new(:parsed_response, :code) do
       def success? = false

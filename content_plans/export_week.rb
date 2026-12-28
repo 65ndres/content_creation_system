@@ -2,7 +2,7 @@
 # for export_week.sh, which copies them into a folder per day on the Desktop.
 #   bin/rails runner content_plans/export_week.rb content_plans/<plan>.yml
 # Each plan story is matched to the newest story made from its exact source text,
-# and each Serenity verse to the newest verse + teaching story that opens with its
+# and each Serenity verse to the newest verse + teaching story (karaoke or cards) that opens with its
 # reference. A pending caption missing its book-and-chapter hashtag gets it here,
 # so the Approvals tab and the exported text match.
 require "yaml"
@@ -12,7 +12,8 @@ path = ARGV.first or abort("usage: export_week.rb PLAN.yml")
 plan = YAML.safe_load_file(path, permitted_classes: [ Date ])
 project = Project.find_by!(name: plan.fetch("project"))
 stories = Story.joins(:story_type).where(story_types: { project_id: project.id }).includes(:source).order(id: :desc)
-verse_type = project.story_types.order(:id).find(&:verse_teaching?)
+# Karaoke or 10-second cards: any verse + teaching type (the newest story wins).
+verse_type_ids = project.story_types.select(&:verse_teaching?).map(&:id)
 host_root = ENV.fetch("VIDEO_EDITOR_HOST_DIR", "/home/andres/Desktop/codes/video_editor")
 
 entries = plan.fetch("stories").map do |entry|
@@ -21,7 +22,7 @@ entries = plan.fetch("stories").map do |entry|
 end
 entries += Array(plan["serenity_verses"]).map do |verse|
   reference = verse.fetch("reference")
-  story = stories.find { |s| s.story_type_id == verse_type&.id && s.source&.text.to_s.start_with?(reference) }
+  story = stories.find { |s| verse_type_ids.include?(s.story_type_id) && s.source&.text.to_s.start_with?(reference) }
   [ { "date" => verse["date"], "time" => "17:00", "label" => "Verse: #{reference}" }, story ]
 end
 

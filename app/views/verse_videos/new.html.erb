@@ -23,9 +23,21 @@
         <span class="field-label">Language</span>
         <%= select_tag :locale, options_for_select([ [ "English", "en" ], [ "Español", "es" ] ], @locale), class: "select" %>
       </label>
+      <% if @styles.size > 1 %>
+        <label>
+          <span class="field-label">Style</span>
+          <%= select_tag :style, options_for_select(@styles.invert, @style), class: "select" %>
+        </label>
+      <% end %>
     </div>
     <div class="composer-bar">
-      <p class="muted">The verse Serenity plans for that day, then its teaching, in one karaoke video (<%= @story_type.name %>).</p>
+      <p class="muted">
+        <% if @story_type.verse_cards? %>
+          The verse Serenity plans for that day, then its teaching: two cards, <%= @story_type.card_seconds.to_i %> seconds each, over music (<%= @story_type.name %>).
+        <% else %>
+          The verse Serenity plans for that day, then its teaching, in one karaoke video (<%= @story_type.name %>).
+        <% end %>
+      </p>
       <%= submit_tag "Load verse", class: "btn", name: nil %>
     </div>
   <% end %>
@@ -45,7 +57,7 @@
       <p class="verse-preview-text"><%= @verse.explanation %></p>
 
       <details>
-        <summary class="muted"><%= pluralize(@script.scenes.size, "caption page") %>, read in this order</summary>
+        <summary class="muted"><%= pluralize(@script.scenes.size, @story_type.verse_cards? ? "card" : "caption page") %>, <%= @story_type.verse_cards? ? "shown" : "read" %> in this order</summary>
         <ol class="verse-preview-pages">
           <% @script.scenes.each do |scene| %>
             <li><span class="muted"><%= @script.heading(scene[:section]) %> ·</span> <%= scene[:text] %></li>
@@ -56,6 +68,7 @@
       <%= form_with url: create_verse_video_path, method: :post, local: true do %>
         <%= hidden_field_tag :date, @date.iso8601 %>
         <%= hidden_field_tag :locale, @locale %>
+        <%= hidden_field_tag :style, @style %>
         <div class="composer-bar">
           <p class="muted">Saves it as a source and queues the story. It produces the full video and ends with <%= @story_type.outro_video&.name || "no outro" %>.</p>
           <%= submit_tag "Create video", class: "btn btn-primary", name: nil %>

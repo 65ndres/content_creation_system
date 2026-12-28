@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_28_120000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -48,6 +48,21 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
     t.string "year", limit: 4
   end
 
+  create_table "cast_members", force: :cascade do |t|
+    t.bigint "project_id", null: false
+    t.string "style", null: false
+    t.string "name", null: false
+    t.jsonb "aliases", default: [], null: false
+    t.text "look", null: false
+    t.string "portrait_gen_id"
+    t.string "portrait_image_id"
+    t.string "portrait_url"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["project_id", "style", "name"], name: "index_cast_members_on_project_id_and_style_and_name", unique: true
+    t.index ["project_id"], name: "index_cast_members_on_project_id"
+  end
+
   create_table "categories", primary_key: "category_id", id: :serial, force: :cascade do |t|
     t.string "category_name", limit: 255
     t.string "description", limit: 255
@@ -60,6 +75,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
     t.string "city", limit: 255
     t.string "postal_code", limit: 255
     t.string "country", limit: 255
+  end
+
+  create_table "jobs", force: :cascade do |t|
+    t.string "gen_id"
+    t.string "action_name"
+    t.string "class_name"
+    t.string "file_path"
+    t.integer "status", default: 0
+    t.jsonb "params_sent"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
   end
 
   create_table "motos", id: false, force: :cascade do |t|
@@ -170,6 +196,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
     t.string "start_frame_gen_id"
     t.string "start_frame_image_id"
     t.string "start_frame_image_type"
+    t.jsonb "image_reviews", default: [], null: false
   end
 
   create_table "social_accounts", force: :cascade do |t|
@@ -189,6 +216,24 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
     t.jsonb "privacy_options", default: [], null: false
     t.index ["project_id", "platform", "external_id"], name: "idx_on_project_id_platform_external_id_dce77a3c98", unique: true
     t.index ["project_id"], name: "index_social_accounts_on_project_id"
+  end
+
+  create_table "social_stories", force: :cascade do |t|
+    t.bigint "social_account_id", null: false
+    t.string "title", null: false
+    t.string "video_path", null: false
+    t.datetime "scheduled_at", null: false
+    t.string "status", default: "pending", null: false
+    t.string "container_id"
+    t.string "external_id"
+    t.string "permalink"
+    t.text "error"
+    t.integer "attempts", default: 0, null: false
+    t.datetime "published_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["scheduled_at"], name: "index_social_stories_on_scheduled_at"
+    t.index ["social_account_id"], name: "index_social_stories_on_social_account_id"
   end
 
   create_table "sources", force: :cascade do |t|
@@ -244,6 +289,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
     t.boolean "extend_cast", default: false, null: false
     t.jsonb "render_settings", default: {}, null: false
     t.bigint "project_id", null: false
+    t.string "cast_style"
+    t.jsonb "style_reference_ids", default: [], null: false
     t.index ["outro_video_id"], name: "index_story_types_on_outro_video_id"
     t.index ["project_id"], name: "index_story_types_on_project_id"
   end
@@ -262,6 +309,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
 
   add_foreign_key "active_storage_attachments", "active_storage_blobs", column: "blob_id"
   add_foreign_key "active_storage_variant_records", "active_storage_blobs", column: "blob_id"
+  add_foreign_key "cast_members", "projects"
   add_foreign_key "outro_videos", "projects"
   add_foreign_key "post_targets", "posts", on_delete: :cascade
   add_foreign_key "post_targets", "social_accounts", on_delete: :cascade
@@ -269,6 +317,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_02_160000) do
   add_foreign_key "projects", "outro_videos", column: "default_outro_video_id", on_delete: :nullify
   add_foreign_key "projects", "story_types", column: "default_story_type_id", on_delete: :nullify
   add_foreign_key "social_accounts", "projects"
+  add_foreign_key "social_stories", "social_accounts"
   add_foreign_key "sources", "projects"
   add_foreign_key "stories", "sources"
   add_foreign_key "stories", "story_types"

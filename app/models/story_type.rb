@@ -30,6 +30,45 @@ class StoryType < ApplicationRecord
     karaoke? && (ActiveModel::Type::Boolean.new.cast(render_settings.to_h.stringify_keys["verse_teaching"]) || false)
   end
 
+  # A verse + teaching type with render_settings "cards" makes the short card
+  # video instead of karaoke: the verse card, then the teaching card, each on
+  # screen for card_seconds with every word lit, over a slice of the music file
+  # (render_settings "music", a path under the app) instead of a narrator.
+  DEFAULT_CARD_SECONDS = 5
+  DEFAULT_CARD_MUSIC = "storage/music/verse-cards.mp3"
+
+  def verse_cards?
+    verse_teaching? && (ActiveModel::Type::Boolean.new.cast(render_settings.to_h.stringify_keys["cards"]) || false)
+  end
+
+  def card_seconds
+    seconds = render_settings.to_h.stringify_keys["card_seconds"].to_f
+    seconds.positive? ? seconds : DEFAULT_CARD_SECONDS
+  end
+
+  def card_music_path
+    Rails.root.join(render_settings.to_h.stringify_keys["music"].presence || DEFAULT_CARD_MUSIC).to_s
+  end
+
+  # The project's shared recurring characters this type draws from (see
+  # CastMember), when cast_style is set: "anime" types share one Peter.
+  def cast_members
+    return CastMember.none if cast_style.blank?
+
+    project.cast_members.styled(cast_style)
+  end
+
+  # This type's own cast, then the shared cast members the text mentions (all of
+  # them without text). The shared description wins over the type's own.
+  def full_cast(text = nil)
+    shared = cast_members.to_a
+    shared = shared.select { |member| member.mentioned_in?(text) } if text
+    own = StoryJsonNormalizer.normalize_characters(cast)
+    own = StoryJsonNormalizer.filter_characters_in_text(own, text.to_s) if text
+    shared_names = shared.map { |member| member.name.downcase }
+    own.reject { |character| shared_names.include?(character["name"].to_s.downcase) } + shared.map(&:to_character)
+  end
+
   # The art style every image of this story type must share (character seed
   # included). Extracted once from scenes_json_prompts when it was never set.
   def seed_visual_style

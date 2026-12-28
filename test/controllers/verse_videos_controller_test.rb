@@ -64,4 +64,15 @@ class VerseVideosControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_includes response.body, "Serenity has no verse planned for March 1, 2027."
   end
+
+  test "the style picker queues the 10-second cards type" do
+    cards = @type.dup.tap { |t| t.update!(name: "Verse cards", render_settings: { "karaoke" => true, "verse_teaching" => true, "cards" => true }) }
+    SerenityClient.stub(:verse_of_the_day, ->(**) { @verse }) do
+      get verse_video_url(date: "2026-12-10", locale: "en", style: "cards")
+      assert_includes response.body, "two cards, 5 seconds each"
+      post create_verse_video_url, params: { date: "2026-12-10", locale: "en", style: "cards" }
+    end
+
+    assert_equal cards, Story.order(:id).last.story_type
+  end
 end

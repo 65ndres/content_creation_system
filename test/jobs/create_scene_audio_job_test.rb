@@ -50,4 +50,14 @@ class CreateSceneAudioJobTest < ActiveJob::TestCase
       end
     end
   end
+
+  test "a narration ElevenLabs refuses for too many requests at once is tried again later" do
+    scene = scenes(:one)
+    limited = Struct.new(:code, :body) { def success? = false }.new(429, '{"detail":{"code":"concurrent_limit_exceeded"}}')
+    HTTParty.stub(:post, limited) do
+      assert_enqueued_with(job: CreateSceneAudioJob, args: [ scene ]) do
+        CreateSceneAudioJob.perform_now(scene)
+      end
+    end
+  end
 end

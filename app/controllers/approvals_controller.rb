@@ -34,7 +34,8 @@ class ApprovalsController < ActionController::Base
     end
 
     privacy = params.fetch(:tiktok_privacy, {}).to_unsafe_h
-    post.approve!(caption: params[:caption], accounts: accounts.to_a, at: at, privacy: privacy)
+    post.approve!(caption: params[:caption], accounts: accounts.to_a, at: at, privacy: privacy,
+                  cover_scene_id: params[:cover_scene_id].presence)
     notice = at ? "Scheduled for #{local_time(at).strftime('%b %-d at %-l:%M %p')}." : "Publishing now."
     redirect_to approvals_path, notice: notice
   rescue ArgumentError => e

@@ -65,6 +65,58 @@ class MetaClientTest < ActiveSupport::TestCase
     assert_equal at.to_i, page_video[:scheduled_publish_time]
   end
 
+  test "a cover goes to Instagram as cover_url and to Facebook as the video's preferred thumbnail" do
+    posts = []
+    MetaClient.stub(:post, ->(path, params) { posts << [ path, params ]; { "id" => "c1", "video_id" => "r1" } }) do
+      MetaClient.create_instagram_reel(ig_user_id: "ig", token: "t", video_url: "https://x/v.mp4", caption: "c", cover_url: "https://x/cover.jpg")
+      MetaClient.create_instagram_reel(ig_user_id: "ig", token: "t", video_url: "https://x/v.mp4", caption: "c")
+    end
+    assert_equal "https://x/cover.jpg", posts[0].last[:cover_url]
+    assert_not posts[1].last.key?(:cover_url)
+
+    image = Struct.new(:body, :code) { def success? = true }.new("jpeg-bytes", 200)
+    ok = Struct.new(:parsed_response, :code) { def success? = true }.new({ "success" => true }, 200)
+    sent = nil
+    HTTParty.stub(:get, image) do
+      HTTParty.stub(:post, ->(url, **opts) { sent = [ url, opts[:body][:is_preferred], opts[:multipart], opts[:body][:source].read ]; ok }) do
+        assert MetaClient.set_facebook_thumbnail(video_id: "v9", token: "t", image_url: "https://x/cover.jpg")
+      end
+    end
+    assert_match %r{/v9/thumbnails\z}, sent[0]
+    assert_equal [ true, true, "jpeg-bytes" ], sent[1..]
+  end
+
+  test "a cover Facebook won't take never stops the post" do
+    HTTParty.stub(:get, ->(*) { raise SocketError, "down" }) do
+      assert_equal false, MetaClient.set_facebook_thumbnail(video_id: "v9", token: "t", image_url: "https://x/cover.jpg")
+    end
+    assert_equal false, MetaClient.set_facebook_thumbnail(video_id: "v9", token: "t", image_url: nil)
+  end
+
+  test "stories: Instagram gets a STORIES container, a Facebook Page story goes start, upload, finish" do
+    posts = []
+    fake_post = ->(path, params) { posts << [ path, params ]; { "id" => "c1", "video_id" => "fv1", "post_id" => "fp1" } }
+    uploads = []
+    ok = Struct.new(:parsed_response, :code) { def success? = true }.new({ "success" => true }, 200)
+
+    MetaClient.stub(:post, fake_post) do
+      assert_equal "c1", MetaClient.create_instagram_story(ig_user_id: "ig", token: "t", video_url: "https://x/s.mp4")
+      HTTParty.stub(:post, ->(url, **opts) { uploads << [ url, opts[:headers] ]; ok }) do
+        result = MetaClient.publish_facebook_video_story(page_id: "p", token: "t", video_url: "https://x/s.mp4")
+        assert_equal "fp1", result[:id]
+      end
+    end
+
+    ig = posts.first
+    assert_equal "ig/media", ig.first
+    assert_equal "STORIES", ig.last[:media_type]
+    assert_nil ig.last[:caption]
+    assert_equal [ [ "p/video_stories", "start" ], [ "p/video_stories", "finish" ] ], posts.drop(1).map { |path, params| [ path, params[:upload_phase] ] }
+    assert_equal "fv1", posts.last.last[:video_id]
+    assert_match %r{rupload.facebook.com/video-upload/.+/fv1}, uploads.first.first
+    assert_equal "https://x/s.mp4", uploads.first.last["file_url"]
+  end
+
   test "Meta error messages come through" do
     response = Struct.new(:parsed_response, :code) do
       def success? = false

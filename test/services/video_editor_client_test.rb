@@ -95,4 +95,19 @@ class VideoEditorClientTest < ActiveSupport::TestCase
 
     assert_equal [ "Verse of the day", "Verse of the day", "Teaching of the day" ], headings
   end
+
+  test "verse cards show every word lit, with the card's heading" do
+    story = stories(:one)
+    story.story_type.update!(output_width: 1080, output_height: 1920,
+                             render_settings: { "karaoke" => true, "verse_teaching" => true, "cards" => true })
+    story.source.update!(text: "John 3:16\n\nFor God so loved the world.\n\nJesus tells Nicodemus how much God loves people.")
+    story.scenes.destroy_all
+    scenes = VerseTeachingScript.new(story.source.text, cards: true).scenes.map { |scene| Scene.create!(story: story, text: scene[:text]) }
+
+    payloads = scenes.map { |scene| VideoEditorClient.send(:merge_audio_video_payload, scene, audio_path: "/a.mp3") }
+
+    assert_equal [ "Verse of the day", "Teaching of the day" ], payloads.map { |p| p["karaoke_heading"] }
+    assert payloads.all? { |p| p["karaoke_static"] }
+    assert_equal "John 3:16", payloads.first["karaoke_reference"]
+  end
 end

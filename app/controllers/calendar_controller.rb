@@ -20,6 +20,8 @@ class CalendarController < ActionController::Base
                         .includes(:social_account, post: { story: [ :scenes, :story_type ] })
                         .order(:scheduled_at)
     @cells = targets.group_by { |t| [ t.social_account_id, local_time(t.scheduled_at).to_date ] }
+    @story_cells = SocialStory.where(social_account: @accounts, scheduled_at: range).order(:scheduled_at)
+                              .group_by { |s| [ s.social_account_id, local_time(s.scheduled_at).to_date ] }
     @tray = Post.for_project(@project).pending.newest_first.includes(story: [ :scenes, :story_type ])
     @today = local_time(Time.current).to_date
   end
@@ -65,7 +67,8 @@ class CalendarController < ActionController::Base
     times = accounts.to_h do |account|
       [ account, parse_local_time(params.dig(:scheduled_at, account.id.to_s)) ]
     end
-    @post.schedule!(caption: params[:caption], times: times, privacy: params[:tiktok_privacy]&.to_unsafe_h || {})
+    @post.schedule!(caption: params[:caption], times: times, privacy: params[:tiktok_privacy]&.to_unsafe_h || {},
+                   cover_scene_id: params[:cover_scene_id].presence)
     redirect_to calendar_path(week: local_time(@post.reload.scheduled_at || Time.current).to_date.iso8601), notice: "Post saved."
   rescue ArgumentError => e
     @post.caption = params[:caption] if params[:caption].present?

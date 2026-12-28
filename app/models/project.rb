@@ -7,6 +7,7 @@ class Project < ApplicationRecord
   has_many :sources, dependent: :restrict_with_error
   has_many :outro_videos, dependent: :restrict_with_error
   has_many :social_accounts, dependent: :destroy
+  has_many :cast_members, dependent: :destroy
 
   belongs_to :default_story_type, class_name: "StoryType", optional: true
   belongs_to :default_outro_video, class_name: "OutroVideo", optional: true

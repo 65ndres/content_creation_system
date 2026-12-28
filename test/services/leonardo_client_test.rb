@@ -113,6 +113,7 @@ class LeonardoClientTest < ActiveSupport::TestCase
     scene.reload
     assert_equal "https://cdn.leonardo.ai/baby.jpg", scene.images_data.first["static_url"]
     assert_equal 0, scene.image_prompt_rewrite_count
+    assert_enqueued_with(job: ReviewSceneImagesJob, args: [ scene ])
   end
 
   test "a moderation tag on a running video is not treated as blocked" do
@@ -158,6 +159,20 @@ class LeonardoClientTest < ActiveSupport::TestCase
       payload = LeonardoClient.send(:image_generation_payload, "nano-banana-2", "A quiet hill.", story_type)
       assert_equal expected, [ payload.dig("parameters", "width"), payload.dig("parameters", "height") ]
     end
+  end
+
+  test "image prompts that could show a baby insist the baby has no beard" do
+    story_type = StoryType.new(image_width: 576, image_height: 1024)
+    manger = "Francis kneels near the manger in the Greccio cave. No brown (except Jesus's hair and beard)."
+    [ "nano-banana-2", "lucid" ].each do |model|
+      payload = LeonardoClient.send(:image_generation_payload, model, manger, story_type)
+      prompt = payload.dig("parameters", "prompt") || payload["prompt"]
+      assert_includes prompt, LeonardoClient::BABY_FACE_SUFFIX, model
+      assert prompt.end_with?(LeonardoClient::FULL_BLEED_SUFFIX), model
+    end
+
+    plain = LeonardoClient.send(:image_generation_payload, "nano-banana-2", "Peter casts his net at dawn.", story_type)
+    refute_includes plain.dig("parameters", "prompt"), LeonardoClient::BABY_FACE_SUFFIX
   end
 
   test "direct video scenes first request a Nano Banana 2 frame that references the character seed" do

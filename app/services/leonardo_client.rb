@@ -62,6 +62,13 @@ class LeonardoClient
   # swatch strips and wrap illustrations in a white margin or panel frame.
   FULL_BLEED_SUFFIX = "Full-bleed illustration that fills the entire canvas edge to edge: no border, no frame, " \
                       "no white margin, no panel outline. Do not draw color swatches, a palette chart, or color labels."
+  # Appended to every image prompt that could show a baby or small child. The
+  # Promesas style lines mention "Jesus's hair and beard", and image models
+  # then draw the infant Jesus in the manger with an adult's beard, even when
+  # the prompt asks for a newborn or does not mention the baby at all.
+  BABY_PROMPT_PATTERN = /\b(?:bab(?:y|ies|e)|infants?|newborns?|manger|crib|cradle|nativity|swaddl\w*|child(?:ren)?|toddlers?)\b/i
+  BABY_FACE_SUFFIX = "Every baby and small child shown, including the infant Jesus in a manger, is plainly a baby or child: " \
+                     "a small round smooth face with no beard, no mustache, and no stubble. Only grown men have beards."
   DEFAULT_PROMPT_REWRITE_INSTRUCTION = "make this scene less violent, and remove blood"
 
   def self.normalize_image_model(model)
@@ -97,7 +104,8 @@ class LeonardoClient
       next if scene.images_data[i].is_a?(Hash) && scene.images_data[i]["leonardo_image_gen_id"].present?
 
       begin
-        payload  = image_generation_payload(model, prompt, story_type, seed: story.image_generation_seed)
+        prompt, references = with_cast_references(prompt, story, model)
+        payload  = image_generation_payload(model, prompt, story_type, seed: story.image_generation_seed, references: references)
         response = generate_asset(payload, endpoint)
         Rails.logger.info("Leonardo generate_scene_images scene=#{scene.id} model=#{model} response=#{response.inspect&.slice(0, 500)}")
 
@@ -254,7 +262,8 @@ class LeonardoClient
     return if pending
 
     if scene.has_generated_stills? && scene.video_url.blank? && scene.video_gen_id.blank?
-      GenerateSceneVideoJob.perform_later(scene)
+      # A second look at the images before they become the scene's video.
+      ReviewSceneImagesJob.perform_later(scene)
     elsif scene.video_url.blank? && scene.video_gen_id.blank?
       Rails.logger.error("Leonardo check_scene_images_generation_status scene=#{scene.id}: no stills to build video")
       scene.story.fail_in_queue!("Scene ##{scene.id}: Leonardo made no images")
@@ -635,8 +644,9 @@ class LeonardoClient
   # are stripped (also from prompts already stored on scenes).
   def self.finalize_image_prompt(prompt, max_length)
     body = prompt.to_s.gsub(/\s*#\h{6}\b/, "").strip
-    body = truncate_prompt(body, max_length - FULL_BLEED_SUFFIX.length - 1)
-    "#{body} #{FULL_BLEED_SUFFIX}"
+    suffix = body.match?(BABY_PROMPT_PATTERN) ? "#{BABY_FACE_SUFFIX} #{FULL_BLEED_SUFFIX}" : FULL_BLEED_SUFFIX
+    body = truncate_prompt(body, max_length - suffix.length - 1)
+    "#{body} #{suffix}"
   end
   private_class_method :finalize_image_prompt
 
@@ -656,7 +666,7 @@ class LeonardoClient
   end
   private_class_method :nano_banana_2_size
 
-  def self.image_generation_payload(model, prompt, story_type, seed: nil)
+  def self.image_generation_payload(model, prompt, story_type, seed: nil, references: [])
     model = normalize_image_model(model)
     seed_value = integer_seed(seed)
     if model == NANO_BANANA_2_MODEL
@@ -670,6 +680,7 @@ class LeonardoClient
         "prompt_enhance" => "OFF"
       }
       parameters["seed"] = seed_value if seed_value
+      parameters["guidances"] = { "image_reference" => references } if references.present?
       {
         "model"      => NANO_BANANA_2_MODEL,
         "parameters" => parameters,
@@ -725,6 +736,119 @@ class LeonardoClient
     nil
   end
   private_class_method :integer_seed
+
+  # The shared cast members (CastMember) a scene prompt names, with portraits.
+  # A story type with style examples keeps at least one reference slot for them.
+  def self.scene_cast_members(scene_prompt, story)
+    members = story.story_type.cast_members.select(&:portrait?)
+    limit = MAX_NANO_BANANA_REFERENCES - (story.story_type.style_reference_ids.present? ? 1 : 0)
+    CastMember.named_in(scene_prompt, members).first(limit)
+  end
+
+  STYLE_EXAMPLES_NOTE = "show only the drawing style, linework, and colors to copy: never copy their people, faces, " \
+                        "poses, or places."
+
+  # For Nano Banana 2, each shared cast member the prompt names sends their
+  # portrait as an image reference, and the prompt says which reference is who;
+  # the story type's style examples fill the slots left. Other models (no
+  # references) get the fixed descriptions only.
+  def self.with_cast_references(prompt, story, model)
+    members = scene_cast_members(prompt, story)
+
+    if model == NANO_BANANA_2_MODEL
+      text = prompt
+      references = members.map { |member| { "image" => { "id" => member.portrait_image_id, "type" => "GENERATED" }, "strength" => "HIGH" } }
+      if members.any?
+        lines = members.each_with_index.map { |member, i| "Reference image #{i + 1} is #{member.name}: #{member.look}" }
+        text += "\n\nCharacters: draw each one below exactly like their reference image, with the same face, age, " \
+                "hair, beard and clothes, in this scene's art style, pose and lighting. Use the reference images only for " \
+                "these characters, never for their background or framing.\n#{lines.join("\n")}"
+      end
+      styles = style_references(story.story_type, MAX_NANO_BANANA_REFERENCES - references.size)
+      if styles.any?
+        first = references.size + 1
+        last = references.size + styles.size
+        span = first == last ? "Reference image #{first} is a style example: it shows" : "Reference images #{first} to #{last} are style examples: they show"
+        text += "\n\n#{span} #{STYLE_EXAMPLES_NOTE}"
+        references += styles
+      end
+      [ text, references ]
+    elsif members.any?
+      [ "#{prompt}\n\nCharacters: #{members.map { |member| "#{member.name}: #{member.look}" }.join(' ')}", [] ]
+    else
+      [ prompt, [] ]
+    end
+  end
+  private_class_method :with_cast_references
+
+  def self.style_references(story_type, slots)
+    return [] if story_type.nil? || slots <= 0
+
+    Array(story_type.style_reference_ids).first(slots).map { |id| { "image" => { "id" => id, "type" => "UPLOADED" }, "strength" => "HIGH" } }
+  end
+  private_class_method :style_references
+
+  # The base portrait of a cast member: one clear figure on a plain background,
+  # drawn in the style of the story types that use the cast.
+  def self.cast_portrait_prompt(member)
+    # The style without its prompt opener or its scenery (the portrait has a plain background).
+    style = member.style_text.sub(/\ACreate .*?\.\.\.\s*/m, "").sub(/Hand-painted backgrounds[^.]*\.\s*/, "").strip.sub(/[.\s]+\z/, "")
+    # A style shown by example images (the ink comic cast) is not anime.
+    if member.style_reference_ids.present?
+      count = [ member.style_reference_ids.size, MAX_NANO_BANANA_REFERENCES ].min
+      span = count == 1 ? "Reference image 1 is a style example: it shows" : "Reference images 1 to #{count} are style examples: they show"
+      return <<~PROMPT.squish
+        Character design portrait of #{member.name}: #{member.look}.
+        Clothing from the character's own time and place; for people of the Bible, ankle-length tunics and robes
+        with simple leather sandals, never trousers, boots, or armor unless they are a soldier.
+        One person only, standing, full figure from head to feet, facing the viewer with a calm, kind expression,
+        both hands visible, on a plain flat pale gold background with nothing else.
+        #{span} #{STYLE_EXAMPLES_NOTE} #{style.present? ? "#{style}." : ""} No text or labels.
+      PROMPT
+    end
+
+    <<~PROMPT.squish
+      Official anime character design reference of #{member.name}: #{member.look}.
+      Drawn like a modern anime series character sheet: large expressive anime eyes, clean anime facial features.
+      Clothing from the character's own time and place; for people of the Bible, ankle-length tunics and robes
+      with simple leather sandals, never trousers, boots, or armor unless they are a soldier.
+      One person only, standing, full figure from head to feet, facing the viewer with a calm natural expression,
+      both hands visible. Plain soft light-gray background with nothing else in it, even soft lighting.
+      No text, labels, names, captions, or logos anywhere in the image.
+      #{style.present? ? "Art style: #{style}." : ""}
+    PROMPT
+  end
+
+  def self.generate_cast_portrait(member)
+    styles = Array(member.style_reference_ids).first(MAX_NANO_BANANA_REFERENCES)
+                                             .map { |id| { "image" => { "id" => id, "type" => "UPLOADED" }, "strength" => "HIGH" } }
+    payload = image_generation_payload(NANO_BANANA_2_MODEL, cast_portrait_prompt(member), nil, references: styles)
+    response = generate_asset(payload, image_generation_endpoint(NANO_BANANA_2_MODEL))
+    generation_id = extract_generation_id(response)
+    unless generation_id
+      Rails.logger.error("Leonardo cast portrait #{member.name}: missing generationId #{response.inspect&.slice(0, 500)}")
+      return
+    end
+
+    member.update!(portrait_gen_id: generation_id)
+    GenerateCastPortraitJob.set(wait: 1.minute).perform_later(member, generation_id)
+  end
+
+  def self.check_cast_portrait(member, generation_id)
+    return unless member.portrait_gen_id == generation_id # a newer redraw replaced it
+
+    payload = generation_status_payload(check_asset_generation_status(generation_id))
+    status = generation_status_value(payload)
+    image = generation_first_image(payload)
+    if status == "COMPLETE" && image.is_a?(Hash) && image["id"].present?
+      member.update!(portrait_image_id: image["id"].to_s, portrait_url: generation_image_url(image), portrait_gen_id: nil)
+    elsif status == "FAILED"
+      Rails.logger.error("Leonardo cast portrait #{member.name}: generation #{generation_id} failed")
+      member.update!(portrait_gen_id: nil)
+    else
+      GenerateCastPortraitJob.set(wait: 30.seconds).perform_later(member, generation_id)
+    end
+  end
 
   def self.build_character_seed_prompt(characters, story_type)
     lines = characters.map do |character|

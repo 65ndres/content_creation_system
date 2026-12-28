@@ -1,0 +1,29 @@
+<%# The post's cover: one of the story's scene pictures, the first by default. %>
+<% choices = post.cover_choices %>
+<% if choices.any? %>
+  <% chosen = post.cover %>
+  <fieldset class="cover-picker">
+    <legend class="field-label">Cover</legend>
+    <p class="muted field-help">Facebook and Instagram show this picture before the video plays; TikTok uses this moment of the video.</p>
+    <div class="cover-choices">
+      <% choices.each_with_index do |scene, i| %>
+        <label class="cover-choice">
+          <input type="radio" name="cover_scene_id" value="<%= scene.id %>"<% if scene == chosen %> checked<% end %>>
+          <img src="<%= scene.still_url %>" alt="Scene <%= i + 1 %>" loading="lazy">
+          <span class="cover-number">Scene <%= i + 1 %></span>
+        </label>
+      <% end %>
+    </div>
+  </fieldset>
+<% end %>
+<% unless @cover_picker_script %>
+  <% @cover_picker_script = true %>
+  <script>
+    // Show the picked cover as the video's poster.
+    document.addEventListener("change", (event) => {
+      const input = event.target.closest(".cover-choice input");
+      const video = input?.closest(".approval-card")?.querySelector(".approval-media video");
+      if (video) video.poster = input.nextElementSibling.src;
+    });
+  </script>
+<% end %>

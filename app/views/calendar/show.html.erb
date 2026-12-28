@@ -89,6 +89,22 @@
                 </span>
               </div>
             <% end %>
+            <% Array(@story_cells[[ account.id, day ]]).each do |story| %>
+              <div class="cal-card cal-story is-<%= story.status %> is-locked" title="Story: disappears after 24 hours">
+                <span class="cal-card-body">
+                  <span class="cal-card-time">
+                    <%= local_time(story.scheduled_at).strftime("%-l:%M %p") %>
+                    <span class="cal-status">Story<%= " · #{story.status.humanize}" unless story.pending? %></span>
+                  </span>
+                  <span class="cal-card-title"><%= story.title %></span>
+                  <% if story.published? && story.permalink.present? %>
+                    <a class="cal-card-meta" href="<%= story.permalink %>" target="_blank" rel="noopener">View story</a>
+                  <% elsif story.failed? %>
+                    <span class="cal-card-meta is-error" title="<%= story.error %>">Failed</span>
+                  <% end %>
+                </span>
+              </div>
+            <% end %>
           </div>
         <% end %>
       </div>

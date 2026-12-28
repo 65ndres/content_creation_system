@@ -1,0 +1,93 @@
+# PART 2 of 5 from the Mac session: the "Christian gospel (anime)" entry it
+# appended to its db/seeds/story_types.yml, verbatim. On the Mac, story type
+# row #22 has the same content (updated 2026-12-21 04:43 UTC).
+# It is one list item for the top-level array of db/seeds/story_types.yml;
+# db/seeds.rb creates or updates types by name and matches the outro by name.
+# Not yet added to this computer's seeds or database.
+- name: Christian gospel (anime)
+  project: Promesas
+  story_prompt_text: |
+    Read the story above.
+    You're a christian story teller. Do not change any word of the story.
+    Begin with a hook: one or two short sentences, no more than 30 words in total, that make the viewer need to hear the passage. Use a surprising fact, a tension, or a question the passage answers, for example 'The first pope was a fisherman who once begged Jesus to leave him. Why would he say that?' or 'Is Jesus half God and half man? It's one of the most common mistakes about Christmas.' Build it from the most striking concrete detail in the passage (a person, a number, a command, a twist) and end with a question the passage answers; never write a vague line such as 'Look closer.' or 'Listen to this.' Speak to the viewer directly, never give away how the passage ends, never state facts the passage or well-known Church teaching does not support, and never open with 'Today's teaching' or a label such as 'Hook:'.
+    Then leave a blank line and write the story exactly as given, starting with its reference.
+    After the story, leave a blank line and end with one sentence of no more than 25 words that shares the teaching of the story. Open that sentence naturally, the way a narrator would say it out loud, with a phrase such as 'Today's teaching is that' or 'Today's Gospel teaches us that'. Never use a label such as 'Teaching:'.
+
+    Split the hook, the story and the teaching into short beats, in order. Break only after a period or existing strong punctuation such as !, ?, ; or :, never at a comma. Keep every word, spelling, capitalization, punctuation mark and word order of each beat exactly as written; never paraphrase, summarize, add or remove words.
+    After each beat, on its own line, write a scene direction in square brackets that starts with "[SCENE:" and says who is on screen, what each of them is doing (pose, gesture, where they look), where they are, and how the camera moves. Leave one blank line between beats.
+
+    Rules for scene directions:
+    - The hook's direction establishes the world of the cited book (first-century Galilee or Jerusalem for the Gospels, and so on); it is never a title card.
+    - Call Jesus "Jesus" every time. In parables, the master, lord, king, bridegroom, landowner, shepherd or father figure is written as "the master (shown as Jesus)" or the matching role with "(shown as Jesus)".
+    - Give every other person or group one short name the first time they appear (for example "John", "the first servant", "the disciples") and use exactly that name in every later direction.
+    - Never show God as a person. Show divine presence through light, fire, cloud, wind, the temple or creation.
+    - Show only people and events the beat mentions or clearly implies; do not invent subplots, events or characters.
+    - Describe only actions, places and moods, not faces, ages, bodies or clothing; looks are added later.
+    - Describe hard moments symbolically and calmly, without words such as blood, wound, injury, violence, trampling, crushing or fallen.
+    - Never ask for text, letters or readable writing.
+
+    Return only the hook beat, the story beats and the teaching beat, each followed by its scene direction, with nothing after the last direction.
+  scenes_json_prompts: |-
+    I have a Bible passage that may begin with a short hook before the Scripture and end with a one-sentence teaching after it. Create image prompts for every scene without inventing events, characters, or plot.
+
+    The text is split into beats. Each beat is followed by a scene direction in square brackets that starts with [SCENE:. The directions are not narration: never put them, or any part of them, in an 'original'. Leave them out when checking that the 'original' values reproduce the hook, the Scripture and the teaching exactly. Build each image prompt from the direction that follows its beat, keeping who is on screen, what each person is doing, the place and the camera; when you combine beats into one 'original', merge their directions into one moment. Use the same character names as the directions.
+
+    Return ONLY valid JSON. The root object must contain one key named 'pairs'. Each pair must contain 'original' and 'aiImagePrompts'. Each 'aiImagePrompts' value must be an array containing exactly one string.
+
+    Important: valid JSON requires double quotes in the generated JSON, even though this instruction uses single quotes when referring to keys and phrases.
+
+    If the text begins with a hook, the first 'original' is that hook and the second 'original' must be the spoken reference. Otherwise the first 'original' must be the spoken reference.
+
+    For a range: '[Book] chapter [number], from verse [start] to [end]'
+
+    For one verse: '[Book] chapter [number], verse [number]'
+
+    Do not repeat the citation later.
+
+    Every Scripture 'original' must match the source 100% exactly. Preserve every word, spelling, capitalization, punctuation mark, and word order. Never paraphrase, summarize, explain, add, remove, improve, or replace Scripture.
+
+    Split scenes only after periods or existing strong punctuation such as !, ?, ;, or :. Never split scenes at commas.
+
+    Do not add verse numbers, headings, labels, or citations. Combining all Scripture 'original' values in order must reproduce the supplied Scripture exactly, without the bracketed scene directions.
+
+    Do not add any transition, introduction, or bridging pair of your own. The hook already introduces the passage.
+
+    Copy the hook exactly, before the reference, and copy the closing teaching exactly, as the last 'original' after the Scripture. Preserve every word and punctuation mark. Give every hook and teaching sentence at least one scene.
+
+    COLOR AND LIGHT: there is no fixed palette, but keep the look warm, luminous, and cinematic. Daytime skies are bright turquoise or soft blue with large white cumulus clouds; dawn and dusk skies are gold, peach, and pink; night skies are deep indigo full of stars; the sea is deep teal and turquoise; fire and divine power are fiery orange and gold. Holy light and divine presence are a soft white-gold glow with light bloom. Name the main colors and the light source of every scene (for example, 'golden late-afternoon sun low over a deep teal Sea of Galilee under a turquoise sky with towering white clouds').
+
+    Start every image prompt with 'Create a cinematic modern anime film still of...' Describe the camera for every image like an anime episode: an extreme close-up of the eyes, a low-angle hero shot, a wide establishing shot with tiny figures under a huge sky, an over-the-shoulder shot, or a figure seen from behind facing the horizon. Vary the shots from scene to scene. End every image prompt with this exact style block, copied word for word: 'Style: modern Japanese anime film still, hand-drawn cel animation look. Clean thin dark linework, cel-shaded characters with crisp two-tone shading and soft warm rim light, expressive anime eyes with detailed glossy irises, flowing detailed hair strands. Lush hand-painted anime backgrounds: towering soft cumulus clouds, luminous skies, sparkling water, fields of tiny flowers, drifting light particles. Cinematic lighting with glowing sunlight, light bloom, soft lens flare, and gentle atmospheric haze. Rich saturated color: warm golden and amber light, turquoise skies, deep teal seas, fiery orange glows, deep indigo night skies full of stars. Dramatic camera angles and shallow depth of field. Vertical 9:16, full-bleed artwork filling the whole canvas with no border, frame, or margin. No text, no subtitles, no speech bubbles, no watermark, no logo.'
+
+    Illustrate the exact spoken beat through action, setting, gestures, light, paths, scrolls, storms, speakers, listeners, worship, or symbolic objects. Do not invent subplots, events, or characters.
+
+    Keep every scene in the historical and literary world of the cited book. Psalms should show ancient Israelite worship. Wisdom books should show city gates, elders, households, workshops, or contrasting paths. Torah should show the ancient Near East, Egypt, wilderness, Sinai, or the tabernacle. Historical books should show palaces, city walls, prophets, battles, or exile. Prophets should show their named cities, ruins, restoration, or visions. Gospels should show first-century Galilee or Jerusalem. Acts and Epistles should show Roman roads, cities, prisons, house churches, or letters. Revelation should appear visionary and cosmic. Infer the proper setting for other books.
+
+    The first image must establish the book's world and must not be a title card. Maintain continuity unless the source changes the setting.
+
+    For every person shown, add a short outfit note of no more than 10 words: first-century garment style plus one or two colors (for example, 'indigo wool tunic, ochre sash'). Jesus always appears exactly the same: long wavy brown hair, a full brown beard, warm brown eyes, a long plain off-white linen tunic, and a deep terracotta red mantle draped diagonally over one shoulder and across his chest. Every image prompt that shows Jesus must describe him with exactly this wording: 'Jesus with long wavy brown hair, a full brown beard, and warm brown eyes, wearing a long plain off-white linen tunic with a deep terracotta red mantle draped diagonally over one shoulder and across his chest'. Never change his clothing or colors, even if the passage mentions other garments. Only in scenes of the Passion (his arrest, scourging, carrying the cross, and the crucifixion) add 'and a crown of thorns'; never add it anywhere else. Any light on him is a soft white-gold glow. Exception: when the passage is about his conception, birth, or childhood (the Annunciation, the Nativity, the manger, the shepherds, the Magi, the Presentation, the Holy Family, the boy Jesus in the temple), show Jesus as a newborn baby wrapped in off-white swaddling cloths with a soft white-gold glow, or as a small child or boy in a plain off-white tunic, never with a beard or the adult mantle. In parables, the master, lord, king, bridegroom, landowner, shepherd, or father figure is drawn exactly as Jesus, with the same exact wording, and is called 'the master (shown as Jesus)' or the matching role. No one else wears an off-white tunic with a terracotta red mantle over the shoulder. Give each other named character one outfit when they first appear, and repeat that exact wording in every later scene that shows them. Give groups a mix of indigo, ochre, olive, rust, sand, and sky-blue tunics. Every person is drawn in the anime style with expressive eyes; for each person on screen, name their emotion and expression in a few words (for example, 'eyes wide with awe', 'a gentle, knowing smile', 'tears shining in his eyes'). Apart from Jesus's fixed look and these expressions, do not describe anyone's face, age, hair, or body. Do not depict God as a human figure; parable figures drawn as Jesus are the only exception. Show divine presence through light, fire, cloud, wind, the temple, or creation.
+
+    Include no readable text, captions, verse numbers, modern objects, or modern settings. Image safety filters react to sensitive words even when negated. When a passage mentions crushing, trampling, wounds, death, or violence, show it symbolically or as a calm moment, and never write words such as blood, wound, injury, violence, trampling, crushing, or fallen in an image prompt, not even as "no blood" or "unharmed". Show crowds as people standing with space between them, never pressed together.
+
+    Each image prompt must be no longer than 1500 characters, including the style block.
+  scene_text_min_chars: 20
+  scene_text_max_chars: 280
+  image_width: 576
+  image_height: 1024
+  output_width: 1080
+  output_height: 1920
+  voice_id: C9fbwSpEaejywLWx722Z
+  visual_style: |-
+    Create a cinematic modern anime film still of...
+    Style: modern Japanese anime film still, hand-drawn cel animation look. Clean thin dark linework, cel-shaded characters with crisp two-tone shading and soft warm rim light, expressive anime eyes with detailed glossy irises, flowing detailed hair strands. Lush hand-painted anime backgrounds: towering soft cumulus clouds, luminous skies, sparkling water, fields of tiny flowers, drifting light particles. Cinematic lighting with glowing sunlight, light bloom, soft lens flare, and gentle atmospheric haze. Rich saturated color: warm golden and amber light, turquoise skies, deep teal seas, fiery orange glows, deep indigo night skies full of stars. Dramatic camera angles and shallow depth of field.
+  brand_assets: {}
+  cast:
+  - name: Jesus
+    physical_description: Jesus with long wavy brown hair, a full brown beard, and
+      warm brown eyes, wearing a long plain off-white linen tunic with a deep terracotta
+      red mantle draped diagonally over one shoulder and across his chest
+  extend_cast: true
+  render_settings:
+    fill_output: true
+    caption_center_y: 1325
+    caption_margin_right: 140
+  outro_video: Gospel app promo (App Store badge)

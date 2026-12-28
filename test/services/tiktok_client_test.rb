@@ -87,6 +87,13 @@ class TiktokClientTest < ActiveSupport::TestCase
     assert_match "/post/publish/video/init/", sent[0]
     assert_equal({ "title" => "Hi #faith", "privacy_level" => "SELF_ONLY" }, sent[1]["post_info"])
 
+    HTTParty.stub(:post, post_stub) do
+      HTTParty.stub(:put, ->(*, **) { Response.new({}, 201) }) do
+        TiktokClient.upload_video(token: "t", path: file.path, mode: "direct", caption: "Hi", privacy_level: "SELF_ONLY", cover_ms: 8_500)
+      end
+    end
+    assert_equal 8_500, sent[1]["post_info"]["video_cover_timestamp_ms"]
+
     assert_raises(TiktokClient::Error) { TiktokClient.upload_video(token: "t", path: file.path, mode: "direct") }
   ensure
     file&.close!

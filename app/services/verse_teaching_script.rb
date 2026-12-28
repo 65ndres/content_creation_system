@@ -12,6 +12,9 @@
 # The source is SerenityClient::Verse#to_source_text: reference, verse and
 # teaching separated by blank lines.
 #
+# A card video (cards: true, StoryType#verse_cards?) has just two scenes: the
+# verse, then the teaching, each one card with the whole text.
+#
 #   script = VerseTeachingScript.new(source.text)
 #   script.scenes   # => [{ text: "Ephesians chapter 1, …", section: :verse }, …, { text: "Paul is …", section: :teaching }]
 class VerseTeachingScript
@@ -56,7 +59,8 @@ class VerseTeachingScript
 
   attr_reader :reference, :verse, :teaching
 
-  def initialize(source_text)
+  def initialize(source_text, cards: false)
+    @cards = cards
     blocks = source_text.to_s.strip.split(/\n\s*\n/).map { |block| block.gsub(/\s+/, " ").strip }.reject(&:blank?)
     @reference = blocks[0].to_s
     @verse = blocks[1].to_s
@@ -77,6 +81,8 @@ class VerseTeachingScript
 
   # Every caption page in order, with its part of the video.
   def scenes
+    return [ { text: verse, section: :verse }, { text: teaching, section: :teaching } ] if @cards
+
     [ { text: spoken_reference, section: :verse } ] +
       pages(verse).map { |text| { text: text, section: :verse } } +
       pages(teaching).map { |text| { text: text, section: :teaching } }
@@ -84,7 +90,7 @@ class VerseTeachingScript
 
   # The heading for the scene at index (scenes in id order).
   def heading_for_index(index)
-    verse_count = 1 + pages(verse).size
+    verse_count = @cards ? 1 : 1 + pages(verse).size
     heading(index < verse_count ? :verse : :teaching)
   end
 

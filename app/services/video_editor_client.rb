@@ -216,7 +216,8 @@ class VideoEditorClient
     payload = payload.merge(render_settings_payload(scene.story.story_type))
     # A verse + teaching story switches heading where the teaching starts.
     if scene.story.story_type.verse_teaching?
-      script = VerseTeachingScript.new(scene.story.source&.text)
+      payload["karaoke_static"] = true if scene.story.story_type.verse_cards? # every word lit, over music
+      script = VerseTeachingScript.new(scene.story.source&.text, cards: scene.story.story_type.verse_cards?)
       payload["karaoke_heading"] = script.heading_for_index(scene.story.scenes.where("id < ?", scene.id).count) if script.valid?
     end
     payload

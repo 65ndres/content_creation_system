@@ -1,0 +1,594 @@
+# Shared recurring characters (CastMember), created or updated by project,
+# style and name by db/seeds.rb. Story types with the same cast_style use them,
+# and each gets a base portrait (drawn by content_plans/anime-style/build_cast.rb
+# or the Cast page). Looks name an age, hair, beard and clothes so every
+# character is easy to tell apart; the paper relief colors carry over where a
+# character already had them (Peter, Andrew, the Virgin Mary, Juan Diego...).
+# An alias two characters share ("John", "Mary", "James") only picks
+# characters for a story; it never attaches a portrait.
+- project: Promesas
+  style: anime
+  name: Jesus
+  aliases: [Jesus Christ, Christ]
+  look: Jesus, a man of about thirty, with long wavy brown hair, a full brown beard, and warm brown eyes, wearing a long plain off-white linen tunic with a deep terracotta red mantle draped diagonally over one shoulder and across his chest, and simple leather sandals
+- project: Promesas
+  style: anime
+  name: the Virgin Mary
+  aliases: [Mary, Our Lady, the Blessed Virgin, the Blessed Mother, Mother of Jesus]
+  look: a young Jewish woman of about twenty with a gentle oval face, warm brown eyes, and long dark brown hair mostly covered by a sky-blue mantle over her head and shoulders, wearing a long soft pink dress
+- project: Promesas
+  style: anime
+  name: Joseph
+  aliases: [Saint Joseph]
+  look: a strong carpenter in his thirties with short dark brown hair, a short neat dark brown beard, and kind brown eyes, wearing an olive green tunic, a brown wool cloak, and a leather belt
+- project: Promesas
+  style: anime
+  name: Peter
+  aliases: [Simon Peter, Saint Peter, Cephas, Simon son of John]
+  look: a broad-shouldered fisherman of about fifty with short curly silver-white hair, a full rounded silver-white beard, a weathered tanned face, and thick eyebrows, wearing a coral tunic with a rope belt and a lavender cloak
+- project: Promesas
+  style: anime
+  name: Andrew
+  aliases: [Saint Andrew]
+  look: a lean fisherman of about forty-five with short wavy dark navy-black hair, a short rounded dark beard, and a friendly face, wearing a golden yellow tunic and a turquoise cloak
+- project: Promesas
+  style: anime
+  name: James son of Zebedee
+  aliases: [James, James the Greater, Saint James the Greater, James the son of Zebedee]
+  look: a sturdy fisherman of about thirty-five with thick black hair, a short black beard, and intense dark eyes, wearing a dark red tunic and a sand-colored cloak
+- project: Promesas
+  style: anime
+  name: John the Apostle
+  aliases: [John, the beloved disciple, the disciple whom Jesus loved, Saint John the Apostle, John the Evangelist, John son of Zebedee]
+  look: a gentle young man of about twenty with a smooth beardless face, shoulder-length wavy chestnut hair, and soft brown eyes, wearing an emerald green tunic and a light gray cloak
+- project: Promesas
+  style: anime
+  name: Matthew
+  aliases: [Levi, Saint Matthew, Matthew the tax collector]
+  look: a neat, well-groomed man of about forty with short black hair, a trimmed black beard, and sharp attentive eyes, wearing a rich purple tunic with a gold-trimmed hem and a cream cloak
+- project: Promesas
+  style: anime
+  name: Thomas
+  aliases: [Saint Thomas, Doubting Thomas, Didymus, Thomas called Didymus]
+  look: a thoughtful man of about thirty with short messy dark hair, dark stubble, and a furrowed brow, wearing a slate blue tunic and an olive cloak
+- project: Promesas
+  style: anime
+  name: Philip
+  aliases: [Saint Philip, Philip the Apostle]
+  look: a friendly man of about thirty with light brown hair, a short light brown beard, and an open smile, wearing a sky-blue tunic and a sand cloak
+- project: Promesas
+  style: anime
+  name: Bartholomew
+  aliases: [Nathanael, Saint Bartholomew]
+  look: a man of about thirty-five with a shaved bald head, a short dark beard, and calm dark eyes, wearing a rust tunic and an indigo cloak
+- project: Promesas
+  style: anime
+  name: James son of Alphaeus
+  aliases: [James, James the Less, Saint James the Less, James the son of Alphaeus]
+  look: a slim, quiet man of about thirty with straight black hair to his ears and a thin black beard, wearing a gray-blue tunic and an ochre cloak
+- project: Promesas
+  style: anime
+  name: Jude Thaddeus
+  aliases: [Jude, Thaddeus, Saint Jude, Saint Jude Thaddeus]
+  look: a warm-faced man of about thirty-five with wavy dark brown hair and a full dark brown beard, wearing a teal tunic and a rust cloak
+- project: Promesas
+  style: anime
+  name: Simon the Zealot
+  aliases: [Simon the Cananaean, Saint Simon, Simon the Canaanite]
+  look: a rugged man of about forty with short black hair, a thick black beard, and a determined jaw, wearing a dark olive tunic with a red sash and a brown cloak
+- project: Promesas
+  style: anime
+  name: Judas Iscariot
+  aliases: [Judas]
+  look: a thin man of about thirty with short reddish-brown hair, a short reddish beard, and a narrow face, wearing a mustard tunic and a dark gray cloak, with a small leather money bag at his belt
+- project: Promesas
+  style: anime
+  name: Mary Magdalene
+  aliases: [Mary, Saint Mary Magdalene, Mary of Magdala]
+  look: a young woman of about twenty-five with long wavy auburn hair under a loose dusty rose veil and green eyes, wearing a deep red dress
+- project: Promesas
+  style: anime
+  name: Martha
+  aliases: [Saint Martha, Martha of Bethany]
+  look: a practical woman of about thirty-five with dark brown hair tied back under a sand-colored headscarf, wearing an ochre dress with a plain work apron
+- project: Promesas
+  style: anime
+  name: Mary of Bethany
+  aliases: [Mary, Mary the sister of Martha]
+  look: a quiet young woman of about twenty with long straight black hair under a pale lavender veil, wearing a soft violet dress
+- project: Promesas
+  style: anime
+  name: Lazarus
+  aliases: [Saint Lazarus, Lazarus of Bethany]
+  look: a gentle man of about thirty-five with short dark brown hair and a short dark beard, wearing a gray-green tunic and a sand cloak
+- project: Promesas
+  style: anime
+  name: John the Baptist
+  aliases: [John, the Baptist, Saint John the Baptist, John the Baptizer]
+  look: a wiry man of about thirty with long wild dark brown hair, an untamed dark brown beard, and sun-darkened skin, wearing a rough brown camel-hair garment with a leather belt and holding a tall wooden staff
+- project: Promesas
+  style: anime
+  name: Zechariah
+  aliases: [Zacharias, Saint Zechariah, Zachary]
+  look: an elderly Jewish priest of about seventy with silver-white hair, a long silver-white beard down to his chest, and a lined face with kind tired eyes, wearing a long white linen priestly robe with a deep blue sash and a white priestly headdress
+- project: Promesas
+  style: anime
+  name: Elizabeth
+  aliases: [Elisabeth, Saint Elizabeth]
+  look: an elderly woman of about sixty-five with gray hair under a plum veil and a kind lined face, wearing a plum and sand dress
+- project: Promesas
+  style: anime
+  name: the angel Gabriel
+  aliases: [Gabriel, Saint Gabriel, the archangel Gabriel]
+  look: a tall graceful angel with large white feathered wings, a calm ageless face, and long golden-blond hair, wearing a flowing pure white robe with a gold sash, with a soft golden halo of light
+- project: Promesas
+  style: anime
+  name: Nicodemus
+  aliases: [Saint Nicodemus]
+  look: a dignified man of about sixty with short gray hair and a neat gray beard, wearing a dark blue Pharisee's robe and a cream prayer shawl with fringes
+- project: Promesas
+  style: anime
+  name: Zacchaeus
+  aliases: [Zaccheus]
+  look: a short man of about forty-five with a round face, a balding head with dark hair at the sides, and a short black beard, wearing a fine green robe with gold trim
+- project: Promesas
+  style: anime
+  name: Pontius Pilate
+  aliases: [Pilate]
+  look: a stern Roman governor of about fifty, clean-shaven, with short cropped gray hair, wearing a white toga with a broad purple border over a red tunic
+- project: Promesas
+  style: anime
+  name: Caiaphas
+  aliases: [the high priest Caiaphas]
+  look: a proud high priest of about fifty-five with a long dark gray beard, wearing ornate blue and gold high-priestly robes, a jeweled breastplate, and a white linen turban wrapped with a gold band
+- project: Promesas
+  style: anime
+  name: King Herod
+  aliases: [Herod, Herod the Great, Herod Antipas]
+  look: a cold king of about fifty with a curled black beard and a thin gold crown, wearing a deep purple robe over a dark crimson tunic
+- project: Promesas
+  style: anime
+  name: Paul
+  aliases: [Saint Paul, Paul the Apostle, Saul, Saul of Tarsus]
+  look: a wiry man of about forty-five, bald on top with short dark hair at the sides, a long dark pointed beard, and intense dark eyes, wearing a rust red tunic and a dark green cloak
+- project: Promesas
+  style: anime
+  name: Stephen
+  aliases: [Saint Stephen]
+  look: a bright-eyed young man of about twenty-five with short curly black hair and a beardless face, wearing a light gray tunic with a red deacon's stole over one shoulder
+- project: Promesas
+  style: anime
+  name: Simeon
+  aliases: [Saint Simeon]
+  look: a very old, devout man of about eighty with thin white hair and a long white beard, wearing a cream robe and a prayer shawl with blue stripes
+- project: Promesas
+  style: anime
+  name: Anna the prophetess
+  aliases: [Anna, the prophetess Anna, Saint Anna]
+  look: a very old, prayerful woman of about eighty with white hair under a dark blue veil and a lined, joyful face, wearing a plain gray dress
+- project: Promesas
+  style: anime
+  name: Juan Diego
+  aliases: [Saint Juan Diego]
+  look: an Indigenous Mexican man of about fifty with straight shoulder-length black hair, a clean-shaven brown face, and humble dark eyes, wearing a plain lavender tunic and a rough golden tilma cloak knotted at one shoulder, and simple sandals
+- project: Promesas
+  style: anime
+  name: Our Lady of Guadalupe
+  aliases: [the Virgin of Guadalupe, Our Lady]
+  look: a young mestiza woman with long dark hair and a serene downcast gaze, hands joined in prayer, wearing a rose pink dress with small gold flowers and a turquoise mantle covered in small gold stars, surrounded by golden rays of light
+- project: Promesas
+  style: anime
+  name: the praying woman
+  aliases: []
+  look: a woman of about thirty-five with dark navy-black hair in a low bun and a gentle face, wearing a long lavender dress and a soft pink shawl
+
+# The ink comic cast (style "ink"): the same characters in the palette colors,
+# drawn on Nano Banana 2 (content_plans/palette-test/build_ink_cast.rb), plus
+# the characters of the week of Dec 28 (the Wise Men, the young and child Jesus,
+# the Signs & Symbols family and bishop, the two Galilean disciples).
+- project: Promesas
+  style: ink
+  name: Jesus
+  aliases:
+  - Christ
+  - Jesus Christ
+  look: a man of about thirty with long wavy brown hair, a full brown beard, and warm
+    brown eyes, in a long bone white tunic with a copper mantle over one shoulder,
+    and leather sandals
+- project: Promesas
+  style: ink
+  name: Peter
+  aliases:
+  - Simon Peter
+  - Saint Peter
+  - Simon son of John
+  look: a broad-shouldered fisherman of about fifty with short curly gray-white hair,
+    a full rounded gray-white beard, and a weathered face, in a steel blue tunic with
+    a rope belt and a leather brown cloak
+- project: Promesas
+  style: ink
+  name: John the Apostle
+  aliases:
+  - the beloved disciple
+  - the disciple whom Jesus loved
+  - John son of Zebedee
+  - John
+  - Saint John the Apostle
+  - John the Evangelist
+  look: a gentle young man of about twenty with a smooth beardless face, shoulder-length
+    wavy copper brown hair, and soft brown eyes, in a pale gold tunic and a steel
+    blue cloak
+- project: Promesas
+  style: ink
+  name: Young Galilean disciple
+  aliases:
+  - Unnamed Galilean Disciple One
+  look: a lean young fisherman of about twenty-five with thick curly black hair to
+    the nape, a close-trimmed black beard, and olive skin, in a deep teal knee-length
+    tunic with an antique gold sash and a bone white shoulder wrap
+- project: Promesas
+  style: ink
+  name: Older Galilean disciple
+  aliases:
+  - Unnamed Galilean Disciple Two
+  look: a sturdy fisherman of about forty with wavy dark brown hair graying at the
+    temples, a short full dark brown beard with gray flecks, and thick brows, in a
+    slate teal tunic with a copper belt and a leather brown cloak, a coil of rope
+    at his belt
+- project: Promesas
+  style: ink
+  name: the Virgin Mary
+  aliases:
+  - Our Lady
+  - the Blessed Mother
+  - Mother of Jesus
+  - Mary
+  - the Blessed Virgin
+  look: a young woman of about twenty with a gentle oval face, warm brown eyes, and
+    long dark brown hair under a steel blue mantle over her head and shoulders, in
+    a long bone white dress
+- project: Promesas
+  style: ink
+  name: Baby Jesus
+  aliases:
+  - the Christ Child
+  - the newborn Jesus
+  look: the newborn baby Jesus, a few weeks old, with a small round smooth baby face,
+    a little dark hair, and closed peaceful eyes, wrapped in bone white swaddling
+    cloths; a tiny baby only, never a child or a man
+- project: Promesas
+  style: ink
+  name: Child Jesus
+  aliases:
+  - the young child Jesus
+  look: the child Jesus at about two years old, a small toddler with short dark brown
+    curly hair, round cheeks, and bright brown eyes, in a plain bone white tunic,
+    barefoot; a small child only, no beard
+- project: Promesas
+  style: ink
+  name: Elder Wise Man
+  aliases:
+  - Elder Magus
+  - Elderly Wise Man
+  look: an elderly wise man of about seventy, tall and slender, with deep brown skin,
+    a long narrow face, a long silver-gray beard to his chest, and silver hair under
+    a deep teal headcloth, in a deep teal robe with an antique gold sash and a bone
+    white travel cloak, holding a gold vessel, no crown
+- project: Promesas
+  style: ink
+  name: Middle Wise Man
+  aliases:
+  - Middle Magus
+  - Middle-Aged Wise Man
+  look: a broad-shouldered wise man of about fifty with olive skin, thick brows, and
+    a short full dark brown beard, in a copper turban, a copper robe with a steel
+    blue sash, and a leather brown cloak, holding a carved incense box, no crown
+- project: Promesas
+  style: ink
+  name: Young Wise Man
+  aliases:
+  - Young Magus
+  look: a slim clean-shaven young wise man of about thirty with warm light brown skin
+    (not gold or yellow) and long straight black hair under an antique gold headwrap,
+    in a steel blue tunic with a slate teal over-robe and a leather brown cloak, holding
+    a small sealed myrrh jar, no crown
+- project: Promesas
+  style: ink
+  name: King Herod
+  aliases:
+  - Herod
+  - Herod the Great
+  look: a cold, suspicious king of about fifty with narrow eyes, a curled black beard,
+    and a thin antique gold crown, in a deep teal royal robe with antique gold trim
+    over a copper tunic, rings on his fingers
+- project: Promesas
+  style: ink
+  name: the praying woman
+  aliases: []
+  look: a woman of about thirty-five with dark hair in a low bun and a gentle face,
+    in a long steel blue dress and a pale gold shawl
+- project: Promesas
+  style: ink
+  name: Bishop
+  aliases: []
+  look: an elderly bishop of about sixty-five with a mostly bald crown, short silver-white
+    hair at the sides, a neat silver-white beard, and a kind solemn face, in deep
+    teal and antique gold vestments over a bone white alb, a plain bishop's mitre
+    with no symbols, holding a metal censer on chains
+- project: Promesas
+  style: ink
+  name: Family father
+  aliases:
+  - Family Father
+  look: a sturdy man of about forty with short wavy dark brown hair, a close-cropped
+    dark brown beard, and large work-worn hands, in a copper tunic with a slate teal
+    outer wrap and a leather belt
+- project: Promesas
+  style: ink
+  name: Family mother
+  aliases:
+  - Family Mother
+  look: a gentle woman of about thirty-five with dark brown hair mostly under a slate
+    teal headscarf, in a long pale gold dress and a steel blue shawl
+- project: Promesas
+  style: ink
+  name: Family child
+  aliases:
+  - Family Child
+  look: a shy boy of about eight with short tousled black hair, round cheeks, and
+    wide dark brown eyes, in a steel blue tunic with a small copper shoulder wrap
+    and simple sandals
+- project: Promesas
+  style: ink
+  name: Joseph
+  aliases:
+  - Saint Joseph
+  look: a strong carpenter in his thirties with short dark brown hair, a short neat
+    dark brown beard, and kind brown eyes, in a slate teal tunic, a leather brown
+    wool cloak, and a leather belt
+- project: Promesas
+  style: ink
+  name: Andrew
+  aliases:
+  - Saint Andrew
+  look: a lean fisherman of about forty-five with short wavy black hair, a short rounded
+    black beard, and a friendly face, in an antique gold tunic and a slate teal cloak
+- project: Promesas
+  style: ink
+  name: James son of Zebedee
+  aliases:
+  - James the Greater
+  - Saint James the Greater
+  - James the son of Zebedee
+  - James
+  look: a sturdy fisherman of about thirty-five with thick black hair, a short black
+    beard, and intense dark eyes, in a deep teal tunic and a pale gold cloak
+- project: Promesas
+  style: ink
+  name: Matthew
+  aliases:
+  - Levi
+  - Saint Matthew
+  - Matthew the tax collector
+  look: a neat, well-groomed man of about forty with short black hair, a trimmed black
+    beard, and sharp attentive eyes, in a deep teal tunic with an antique gold trimmed
+    hem and a bone white cloak
+- project: Promesas
+  style: ink
+  name: Thomas
+  aliases:
+  - Saint Thomas
+  - Doubting Thomas
+  - Didymus
+  - Thomas called Didymus
+  look: a thoughtful man of about thirty with short messy dark hair, dark stubble,
+    and a furrowed brow, in a steel blue tunic and a leather brown cloak
+- project: Promesas
+  style: ink
+  name: Philip
+  aliases:
+  - Saint Philip
+  - Philip the Apostle
+  look: a friendly man of about thirty with light brown hair, a short light brown
+    beard, and an open smile, in a pale gold tunic and a slate teal cloak
+- project: Promesas
+  style: ink
+  name: Bartholomew
+  aliases:
+  - Nathanael
+  - Saint Bartholomew
+  look: a man of about thirty-five with a shaved bald head, a short dark beard, and
+    calm dark eyes, in a copper tunic and a deep teal cloak
+- project: Promesas
+  style: ink
+  name: James son of Alphaeus
+  aliases:
+  - James the Less
+  - Saint James the Less
+  - James the son of Alphaeus
+  - James
+  look: a slim, quiet man of about thirty with short straight black hair cut above
+    his ears, a narrow face, and only a thin black chin beard (no full beard, never
+    long hair), in an ash gray tunic and an antique gold cloak
+- project: Promesas
+  style: ink
+  name: Jude Thaddeus
+  aliases:
+  - Jude
+  - Thaddeus
+  - Saint Jude
+  - Saint Jude Thaddeus
+  look: a warm-faced man of about thirty-five with wavy dark brown hair and a full
+    dark brown beard, in a deep teal tunic and a copper cloak
+- project: Promesas
+  style: ink
+  name: Simon the Zealot
+  aliases:
+  - Simon the Cananaean
+  - Saint Simon
+  - Simon the Canaanite
+  look: a rugged man of about forty with short black hair, a thick black beard, and
+    a determined jaw, in a leather brown tunic with a copper sash and an ash gray
+    cloak
+- project: Promesas
+  style: ink
+  name: Judas Iscariot
+  aliases:
+  - Judas
+  look: a thin man of about thirty with short reddish-brown hair, a short reddish-brown
+    beard, and a narrow face, in an antique gold tunic and a dark slate gray cloak,
+    with a small leather money bag at his belt
+- project: Promesas
+  style: ink
+  name: Mary Magdalene
+  aliases:
+  - Saint Mary Magdalene
+  - Mary of Magdala
+  - Mary
+  look: a young woman of about twenty-five with long wavy auburn copper hair under
+    a loose pale gold veil, in a long copper dress
+- project: Promesas
+  style: ink
+  name: Martha
+  aliases:
+  - Saint Martha
+  - Martha of Bethany
+  look: a practical woman of about thirty-five with dark brown hair tied back under
+    a bone white headscarf, in an antique gold dress with a plain ash gray work apron
+- project: Promesas
+  style: ink
+  name: Mary of Bethany
+  aliases:
+  - Mary the sister of Martha
+  - Mary
+  look: a quiet young woman of about twenty with long straight black hair under a
+    pale gold veil, in a long slate teal dress
+- project: Promesas
+  style: ink
+  name: Lazarus
+  aliases:
+  - Saint Lazarus
+  - Lazarus of Bethany
+  look: a gentle man of about thirty-five with short dark brown hair and a short dark
+    beard, in an ash gray tunic and a pale gold cloak
+- project: Promesas
+  style: ink
+  name: John the Baptist
+  aliases:
+  - the Baptist
+  - Saint John the Baptist
+  - John the Baptizer
+  - John
+  look: a wiry man of about thirty with long wild dark brown hair, an untamed dark
+    brown beard, and sun-darkened skin, in a rough leather brown camel-hair garment
+    with a leather belt, holding a tall wooden staff
+- project: Promesas
+  style: ink
+  name: Zechariah
+  aliases:
+  - Zacharias
+  - Saint Zechariah
+  - Zachary
+  look: an elderly priest of about seventy with silver-white hair, a long silver-white
+    beard down to his chest, and a lined face with kind tired eyes, in a long bone
+    white linen priestly robe with a deep teal sash and a bone white priestly headdress
+- project: Promesas
+  style: ink
+  name: Elizabeth
+  aliases:
+  - Elisabeth
+  - Saint Elizabeth
+  look: an elderly woman of about sixty-five with gray hair under a deep teal veil
+    and a kind lined face, in a long pale gold dress
+- project: Promesas
+  style: ink
+  name: the angel Gabriel
+  aliases:
+  - Gabriel
+  - Saint Gabriel
+  - the archangel Gabriel
+  look: a tall graceful angel with large bone white feathered wings, a calm ageless
+    face, and long light brown hair, in a flowing bone white robe with an antique
+    gold sash, with a flat antique gold halo disc behind his head (no glow)
+- project: Promesas
+  style: ink
+  name: Nicodemus
+  aliases:
+  - Saint Nicodemus
+  look: a dignified man of about sixty with short gray hair and a neat gray beard,
+    in a deep teal Pharisee's robe and a bone white prayer shawl with fringes
+- project: Promesas
+  style: ink
+  name: Zacchaeus
+  aliases:
+  - Zaccheus
+  look: a short man of about forty-five with a round face, a balding head with dark
+    hair at the sides, and a short black beard, in a fine slate teal robe with antique
+    gold trim
+- project: Promesas
+  style: ink
+  name: Pontius Pilate
+  aliases:
+  - Pilate
+  look: a stern Roman governor of about fifty, clean-shaven, with short cropped gray
+    hair, in a bone white toga with a broad copper border over a leather brown tunic
+- project: Promesas
+  style: ink
+  name: Caiaphas
+  aliases:
+  - the high priest Caiaphas
+  look: a proud high priest of about fifty-five with a long dark gray beard, in ornate
+    deep teal and antique gold high-priestly robes, a jeweled breastplate, and a bone
+    white linen turban wrapped with an antique gold band
+- project: Promesas
+  style: ink
+  name: Paul
+  aliases:
+  - Saint Paul
+  - Paul the Apostle
+  - Saul
+  - Saul of Tarsus
+  look: a wiry man of about forty-five, bald on top with short dark hair at the sides,
+    a long dark pointed beard, and intense dark eyes, in a copper tunic and a deep
+    teal cloak
+- project: Promesas
+  style: ink
+  name: Stephen
+  aliases:
+  - Saint Stephen
+  look: a bright-eyed young man of about twenty-five with short curly black hair and
+    a beardless face, in an ash gray tunic with a copper deacon's stole over one shoulder
+- project: Promesas
+  style: ink
+  name: Simeon
+  aliases:
+  - Saint Simeon
+  look: a very old, devout man of about eighty with thin white hair and a long white
+    beard, in a bone white robe and a prayer shawl with steel blue stripes
+- project: Promesas
+  style: ink
+  name: Anna the prophetess
+  aliases:
+  - Anna
+  - the prophetess Anna
+  - Saint Anna
+  look: a very old, prayerful woman of about eighty with white hair under a deep teal
+    veil and a lined, joyful face, in a plain ash gray dress
+- project: Promesas
+  style: ink
+  name: Juan Diego
+  aliases:
+  - Saint Juan Diego
+  look: an Indigenous Mexican man of about fifty with straight shoulder-length black
+    hair, a clean-shaven brown face, and humble dark eyes, in a plain steel blue tunic
+    and a rough antique gold tilma cloak knotted at one shoulder, and simple sandals
+- project: Promesas
+  style: ink
+  name: Our Lady of Guadalupe
+  aliases:
+  - the Virgin of Guadalupe
+  - Our Lady
+  look: a young mestiza woman with long dark hair and a serene downcast gaze, hands
+    joined in prayer, in a copper dress with small antique gold flowers and a deep
+    teal mantle covered in small antique gold stars, with flat antique gold rays around
+    her (no glow)

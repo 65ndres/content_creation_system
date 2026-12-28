@@ -36,6 +36,15 @@ class VerseVideosControllerTest < ActionDispatch::IntegrationTest
     assert story.auto_produce?
   end
 
+  test "verse videos use Lucid Origin even when the project defaults to Nano Banana 2" do
+    @type.project.update!(default_image_generation_model: "nano-banana-2")
+    SerenityClient.stub(:verse_of_the_day, ->(**) { @verse }) do
+      post create_verse_video_url, params: { date: "2026-12-10", locale: "en" }
+    end
+
+    assert_equal "lucid", Story.order(:id).last.image_generation_model
+  end
+
   test "a verse without a teaching can't become a video" do
     @verse.explanation = nil
     SerenityClient.stub(:verse_of_the_day, ->(**) { @verse }) do
@@ -54,5 +63,16 @@ class VerseVideosControllerTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     assert_includes response.body, "Serenity has no verse planned for March 1, 2027."
+  end
+
+  test "the style picker queues the 10-second cards type" do
+    cards = @type.dup.tap { |t| t.update!(name: "Verse cards", render_settings: { "karaoke" => true, "verse_teaching" => true, "cards" => true }) }
+    SerenityClient.stub(:verse_of_the_day, ->(**) { @verse }) do
+      get verse_video_url(date: "2026-12-10", locale: "en", style: "cards")
+      assert_includes response.body, "two cards, 5 seconds each"
+      post create_verse_video_url, params: { date: "2026-12-10", locale: "en", style: "cards" }
+    end
+
+    assert_equal cards, Story.order(:id).last.story_type
   end
 end

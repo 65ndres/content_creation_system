@@ -67,9 +67,12 @@ class Scene < ApplicationRecord
     end
   end
 
-  def regenerate_leonardo_generation!(prompt: nil)
+  # A redraw someone asks for starts a fresh round of image reviews; a redraw
+  # the review itself asks for keeps counting (see SceneImageReview).
+  def regenerate_leonardo_generation!(prompt: nil, keep_reviews: false)
     apply_prompt_text!(prompt)
     reset_visual_generation!
+    self.image_reviews = [] unless keep_reviews
     save!
     clear_story_video!
     enqueue_leonardo_generation!
@@ -115,6 +118,22 @@ class Scene < ApplicationRecord
     true
   end
 
+  # What the image review made of this scene's current images: nil before any
+  # review, "passed", "fixed" (passed after a redraw) or "flagged" (problems
+  # remained after the last redraw, the images were kept anyway).
+  def image_review_status
+    return if image_reviews.blank?
+    return "flagged" if image_reviews.any? { |review| review["action"] == "kept" }
+
+    image_reviews.any? { |review| review["action"] == "redrawn" } ? "fixed" : "passed"
+  end
+
+  # The problems the review found, newest round first.
+  def image_review_problems
+    image_reviews.reject { |review| review["ok"] }.sort_by { |review| -review["round"].to_i }
+                 .flat_map { |review| Array(review["problems"]) }.uniq
+  end
+
   def generation_status_label
     return "Complete" if merged?
     return "Generating" if leonardo_generation_in_flight? || video_ready?
@@ -135,6 +154,11 @@ class Scene < ApplicationRecord
 
   def has_generated_stills?
     images_data.any? { |image_data| image_data["static_url"].present? }
+  end
+
+  # The scene's first drawn picture (a post's cover can be any scene's).
+  def still_url
+    Array(images_data).filter_map { |image_data| image_data.is_a?(Hash) ? image_data["static_url"].presence : nil }.first
   end
 
   def assign_audio_too_long(value)

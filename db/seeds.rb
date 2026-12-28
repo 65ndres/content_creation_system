@@ -27,6 +27,16 @@ YAML.load_file(Rails.root.join("db/seeds/story_types.yml")).each do |attrs|
   puts "Seeded story type: #{type.name}#{" (outro '#{outro_name}' not found)" if outro_name && type.outro_video.nil?}"
 end
 
+# Shared recurring characters (CastMember). Portraits are drawn afterwards, from the Cast page.
+YAML.load_file(Rails.root.join("db/seeds/cast_members.yml")).each do |attrs|
+  attrs = attrs.dup
+  project = Project.find_by!(name: attrs.delete("project"))
+  member = project.cast_members.find_or_initialize_by(style: attrs["style"], name: attrs["name"])
+  member.assign_attributes(attrs)
+  member.save!
+end
+puts "Seeded #{CastMember.count} cast members"
+
 # Project defaults point at story types and outros, so they are set once those exist.
 projects.each do |project, default_type, default_outro|
   project.default_story_type = project.story_types.find_by(name: default_type) if default_type

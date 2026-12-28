@@ -50,6 +50,58 @@ class ChatGPTClientTest < ActiveSupport::TestCase
     ChatGPTClient.stub(:responses_request, ->(input) { sent = input; "A caption" }) do
       ChatGPTClient.generate_post_caption(story)
     end
-    assert sent.end_with?("Teaching (use word for word):\nJesus tells Nicodemus how much God loves people.")
+    assert_includes sent, "Teaching (use word for word):\nJesus tells Nicodemus how much God loves people."
+    assert sent.end_with?("Include this hashtag with the others on the last line: #John3")
+  end
+
+  test "bible chapter hashtag joins the book and chapter of the opening reference" do
+    assert_equal "#Luke1", ChatGPTClient.bible_chapter_hashtag("Luke chapter 1, verses 39 to 45. Mary arose in those days.")
+    assert_equal "#Isaiah9", ChatGPTClient.bible_chapter_hashtag("Isaiah 9:6\n\nFor a child is born to us.")
+    assert_equal "#1Corinthians13", ChatGPTClient.bible_chapter_hashtag("1 Corinthians 13:4-7\n\nLove is patient.")
+    assert_equal "#SongOfSongs2", ChatGPTClient.bible_chapter_hashtag("Song of Songs 2:4\n\nHis banner over me is love.")
+    assert_equal "#Lucas2", ChatGPTClient.bible_chapter_hashtag("Lucas capítulo 2, versículos 1 al 14.")
+    assert_nil ChatGPTClient.bible_chapter_hashtag("Almost every home has a nativity scene at Christmas.")
+    assert_nil ChatGPTClient.bible_chapter_hashtag("Day 3 of Advent: 12 days to go.")
+  end
+
+  test "post caption of a passage asks for its book and chapter hashtag and adds it if left out" do
+    story = stories(:one)
+    story.source.update!(text: "Luke chapter 1, verses 39 to 45. Mary arose in those days.")
+    sent = nil
+    ChatGPTClient.stub(:responses_request, ->(input) { sent = input; "A caption\n\n#Gospel #Faith" }) do
+      assert_equal "A caption\n\n#Gospel #Faith #Luke1", ChatGPTClient.generate_post_caption(story)
+    end
+    assert sent.end_with?("Include this hashtag with the others on the last line: #Luke1")
+
+    ChatGPTClient.stub(:responses_request, "A caption\n\n#Luke145 #Gospel") do
+      assert_equal "A caption\n\n#Luke145 #Gospel #Luke1", ChatGPTClient.generate_post_caption(story)
+    end
+    ChatGPTClient.stub(:responses_request, "A caption\n\n#Luke1 #Gospel") do
+      assert_equal "A caption\n\n#Luke1 #Gospel", ChatGPTClient.generate_post_caption(story)
+    end
+  end
+
+  test "an image review shows the model the image with the scene, prompt and character descriptions" do
+    scene = scenes(:one)
+    scene.story.update_columns(characters: [ { "name" => "Zacharias", "physical_description" => "Elderly man with a Soft White beard" } ])
+    sent = nil
+    answer = %(```json\n{"ok": false, "problems": ["Zacharias looks young."], "fixed_prompt": "Old Zacharias prays."}\n```)
+    verdict = ChatGPTClient.stub(:responses_request, ->(input) { sent = input; answer }) do
+      ChatGPTClient.review_scene_image(scene, image_url: "https://cdn.leonardo.ai/z.jpg", prompt: "Zacharias prays.")
+    end
+
+    assert_equal({ "ok" => false, "problems" => [ "Zacharias looks young." ], "notes" => [], "fixed_prompt" => "Old Zacharias prays." }, verdict)
+    content = sent.first["content"]
+    assert_equal({ "type" => "input_image", "image_url" => "https://cdn.leonardo.ai/z.jpg" }, content.last)
+    assert_includes content.first["text"], "Zacharias: Elderly man with a Soft White beard"
+    assert_includes content.first["text"], "Image prompt:\nZacharias prays."
+  end
+
+  test "an image review answer that is not a verdict raises" do
+    ChatGPTClient.stub(:responses_request, "Looks great!") do
+      assert_raises(JSON::ParserError) do
+        ChatGPTClient.review_scene_image(scenes(:one), image_url: "https://cdn.leonardo.ai/z.jpg", prompt: "x")
+      end
+    end
   end
 end

@@ -1,0 +1,78 @@
+<% content_for :title, "Cast" %>
+
+<header class="page-head">
+  <div>
+    <p class="kicker"><%= current_project.name %></p>
+    <h1>Cast<% if @styles.size > 1 %> · <%= @style %><% end %></h1>
+    <p class="muted">
+      The same characters in every video. When a scene names one of them, their portrait goes to the image model as a reference.
+      <% if @story_types.any? %>Used by <%= @story_types.map(&:name).to_sentence %>.<% end %>
+    </p>
+  </div>
+  <% if @styles.size > 1 %>
+    <nav class="tabs">
+      <% @styles.each do |style| %>
+        <%= link_to style, cast_members_path(style: style), class: "tab #{'is-active' if style == @style}" %>
+      <% end %>
+    </nav>
+  <% end %>
+</header>
+
+<% if notice.present? %><p class="is-success"><%= notice %></p><% end %>
+<% if alert.present? %><p class="is-error"><%= alert %></p><% end %>
+
+<% if @cast.any? %>
+  <ul class="cast-grid">
+    <% @cast.each do |member| %>
+      <li class="cast-card" id="cast-<%= member.id %>">
+        <% if member.portrait? %>
+          <a href="<%= member.portrait_url %>" target="_blank" rel="noopener"><img src="<%= member.portrait_url %>" alt="<%= member.name %>" loading="lazy"></a>
+        <% else %>
+          <div class="cast-placeholder muted"><%= member.portrait_pending? ? "Drawing…" : "No portrait yet" %></div>
+        <% end %>
+        <%= form_with model: member, url: cast_member_path(member), method: :post, local: true, class: "cast-form" do |form| %>
+          <strong><%= member.name %></strong>
+          <label>
+            <span class="field-label">Also called</span>
+            <%= form.text_field :aliases, value: member.aliases.join(", "), class: "select", placeholder: "Simon Peter, Cephas" %>
+          </label>
+          <label>
+            <span class="field-label">Look</span>
+            <%= form.text_area :look, class: "box prompt-box", rows: 5 %>
+          </label>
+          <div class="scene-actions">
+            <%= form.submit "Save", class: "btn" %>
+          </div>
+        <% end %>
+        <%= button_to (member.portrait? ? "Redraw portrait" : "Draw portrait"), cast_member_portrait_path(member), class: "btn", form: { class: "cast-redraw" }, disabled: member.portrait_pending? %>
+      </li>
+    <% end %>
+  </ul>
+<% else %>
+  <section class="empty"><p>No characters yet.</p></section>
+<% end %>
+
+<%= form_with model: @cast_member, url: cast_members_path, method: :post, local: true, class: "composer" do |form| %>
+  <% if @cast_member.errors.any? %>
+    <p class="is-error"><%= @cast_member.errors.full_messages.to_sentence %></p>
+  <% end %>
+  <%= form.hidden_field :style %>
+  <div class="form-grid">
+    <label>
+      <span class="field-label">Name</span>
+      <%= form.text_field :name, class: "select", required: true, placeholder: "Nicodemus" %>
+    </label>
+    <label>
+      <span class="field-label">Also called</span>
+      <%= form.text_field :aliases, class: "select", placeholder: "Other names, comma separated" %>
+    </label>
+  </div>
+  <label>
+    <span class="field-label">Look</span>
+    <%= form.text_area :look, class: "box prompt-box", rows: 3, required: true, placeholder: "Age, face, hair and beard, clothes and colors" %>
+  </label>
+  <div class="composer-bar">
+    <p class="muted">The portrait is drawn from this description in the <%= @style %> style.</p>
+    <%= form.submit "Add character", class: "btn btn-primary" %>
+  </div>
+<% end %>

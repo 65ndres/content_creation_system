@@ -1554,6 +1554,10 @@ a.pill:hover {
   background: var(--panel-2);
 }
 
+.cal-card.cal-story {
+  border-style: dashed;
+}
+
 .cal-card[draggable="true"] {
   cursor: grab;
 }
@@ -1702,4 +1706,78 @@ a.cal-card-title:hover {
   margin: 0.6rem 0 0;
   padding-left: 1.4rem;
   line-height: 1.55;
+}
+
+/* Cast page: shared characters and their base portraits */
+.cast-grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
+.cast-card { display: flex; flex-direction: column; gap: 8px; }
+.cast-card img, .cast-placeholder { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 8px; }
+.cast-placeholder { display: grid; place-items: center; border: 1px dashed currentColor; }
+.cast-form { display: flex; flex-direction: column; gap: 6px; }
+
+/* A post's cover: a row of the story's scene pictures to pick from. */
+.cover-picker {
+  margin: 1rem 0 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.cover-choices {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding: 0.25rem 0.125rem 0.5rem;
+  scroll-snap-type: x proximity;
+}
+
+.cover-choice {
+  position: relative;
+  flex: 0 0 auto;
+  width: 64px;
+  cursor: pointer;
+  scroll-snap-align: start;
+}
+
+.cover-choice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.cover-choice img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  object-fit: cover;
+  border-radius: var(--radius);
+  border: 2px solid transparent;
+  opacity: 0.7;
+  transition: opacity 0.15s, border-color 0.15s;
+}
+
+.cover-choice:hover img {
+  opacity: 1;
+}
+
+.cover-choice input:checked + img {
+  border-color: var(--gold);
+  opacity: 1;
+}
+
+.cover-choice input:focus-visible + img {
+  outline: 2px solid var(--gold-soft);
+  outline-offset: 2px;
+}
+
+.cover-number {
+  display: block;
+  margin-top: 0.25rem;
+  font-size: 0.7rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.cover-choice input:checked ~ .cover-number {
+  color: var(--gold-soft);
 }

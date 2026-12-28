@@ -58,4 +58,13 @@ class VerseTeachingScriptTest < ActiveSupport::TestCase
   test "a source without a teaching is not valid" do
     assert_not VerseTeachingScript.new("John 3:16\n\nFor God so loved the world").valid?
   end
+
+  test "a card video has two scenes: the whole verse, then the whole teaching" do
+    script = VerseTeachingScript.new(EN, cards: true)
+
+    assert_equal [ :verse, :teaching ], script.scenes.map { |scene| scene[:section] }
+    assert_equal script.verse, script.scenes.first[:text]
+    assert_equal script.teaching, script.scenes.last[:text]
+    assert_equal [ "Verse of the day", "Teaching of the day" ], [ 0, 1 ].map { |i| script.heading_for_index(i) }
+  end
 end

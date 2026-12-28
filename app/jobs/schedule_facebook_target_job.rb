@@ -27,7 +27,8 @@ class ScheduleFacebookTargetJob < ApplicationJob
       video_id = MetaClient.schedule_facebook_video(
         page_id: account.external_id, token: account.access_token,
         video_url: video_url, description: post.caption,
-        duration: VideoDuration.seconds(post.story.video_url), at: target.scheduled_at
+        duration: VideoDuration.seconds(post.story.video_url), at: target.scheduled_at,
+        cover_url: post.cover_image_url
       )
       target.update!(platform_post_id: video_id, platform_scheduled_for: target.scheduled_at,
                      platform_digest: target.platform_digest_now, note: "Scheduled on Facebook.")
